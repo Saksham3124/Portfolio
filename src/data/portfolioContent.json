@@ -182,10 +182,10 @@
   "featuredProjectsPill": "Flagship Projects",
   "featuredProjectsHeading": "Work & Flagship Projects",
   "featuredProjectsSubtitle": "Selected projects where I have applied product thinking, AI workflows, and growth analytics to solve real-world business problems.",
-  "supportingProjectsHeading": "Supporting Analytical Projects",
-  "supportingProjectsSubtitle": "Additional data engineering, risk analytics, and secondary pipelines (GST Risk, E-Way Bill, Credit Risk, Rail Telemetry).",
-  "supportingProjectsButtonText": "Inspect Supporting Pipelines (GST Risk, E-Way Bill, Credit Risk, Rail Telemetry)",
-  "updatedAt": "2026-12-09T12:00:00.000Z",
+  "supportingProjectsHeading": "Additional Projects & Builds",
+  "supportingProjectsSubtitle": "Selected product prototypes, operational systems, and analytics builds across domains.",
+  "supportingProjectsButtonText": "Explore Additional Projects",
+  "updatedAt": "2026-12-09T12:25:00.000Z",
   "featuredProjects": [
     {
       "id": "propflow",
@@ -228,10 +228,31 @@
       "liveUrl": "https://propflow-chi-pink.vercel.app/",
       "featured": true,
       "preview": {
-        "type": "static",
-        "src": "",
-        "alt": "PropFlow AI B2B Proposal & Request Changes Negotiation UI Preview",
-        "isExpandable": true
+        "type": "carousel",
+        "isExpandable": true,
+        "views": [
+          {
+            "id": "discovery",
+            "label": "Discovery Notes",
+            "src": "",
+            "alt": "PropFlow Discovery Notes Ingestion UI Preview",
+            "description": "Raw unstructured client discovery call notes with extracted scope tags"
+          },
+          {
+            "id": "proposal",
+            "label": "Generated Proposal",
+            "src": "",
+            "alt": "PropFlow Generated B2B Proposal UI Preview",
+            "description": "Structured B2B proposal deliverables, timeline, and pricing synced via Claude MCP"
+          },
+          {
+            "id": "changes",
+            "label": "Request Changes",
+            "src": "",
+            "alt": "PropFlow Request Changes Client Negotiation UI Preview",
+            "description": "Interactive client negotiation view showing section comments and revision status"
+          }
+        ]
       }
     },
     {
@@ -275,10 +296,31 @@
       "liveUrl": "https://composio-app-research-theta.vercel.app/",
       "featured": true,
       "preview": {
-        "type": "static",
-        "src": "",
-        "alt": "100-App API & MCP Readiness Explorer Matrix UI Preview",
-        "isExpandable": true
+        "type": "carousel",
+        "isExpandable": true,
+        "views": [
+          {
+            "id": "matrix",
+            "label": "Ecosystem Matrix",
+            "src": "",
+            "alt": "100-App Ecosystem Matrix UI Preview",
+            "description": "Searchable table of SaaS apps with Auth Type and MCP Readiness badges"
+          },
+          {
+            "id": "filters",
+            "label": "Auth & API Filters",
+            "src": "",
+            "alt": "100-App Auth and API Filters UI Preview",
+            "description": "Filtered view isolating OAuth 2.0 + Webhook-supported tools with buildability scores"
+          },
+          {
+            "id": "detail",
+            "label": "MCP Audit Detail",
+            "src": "",
+            "alt": "100-App Single-App MCP Audit Detail UI Preview",
+            "description": "Single-app breakdown card showing endpoint coverage, auth blockers, and integration notes"
+          }
+        ]
       }
     },
     {
@@ -403,11 +445,11 @@
       "category": "Risk Analytics & AI",
       "targetRoleRelevance": [
         "Risk Analytics",
-        "Fraud Detection",
-        "Applied AI"
+        "AI Narratives",
+        "Tableau"
       ],
       "tagline": "Four-layer forensic framework (Detect → Score → Explain) with statistical anomaly detection and Gemini AI narratives in Tableau",
-      "description": "An end-to-end invoice analytics and vendor risk solution analyzing 50K+ GST invoices across 210 vendors to detect anomalies, quantify vendor risk, and support audit prioritization.",
+      "description": "Four-layer forensic audit framework (Detect → Score → Explain) analyzing 50K+ GST invoices across 210 vendors using statistical anomaly detection, deterministic risk scoring, and Gemini AI narratives.",
       "architectureHighlights": [
         "Engineered a four-layer risk architecture (Detect → Score → Explain) combining deterministic rule validation with Z-Score and IQR statistical anomaly detection.",
         "Formulated deterministic vendor risk scoring across four signals (anomaly frequency, deviation magnitude, validation failures, recency), flagging 7,500+ invoices and 32 HIGH-risk vendors.",
@@ -452,11 +494,11 @@
       "category": "Data Quality & Reliability",
       "targetRoleRelevance": [
         "Data Quality",
-        "Statistical Analysis",
-        "Reliability"
+        "Statistical Testing",
+        "Airflow"
       ],
       "tagline": "Automated reliability validation, KS and PSI statistical analysis, and Airflow PASS/FAIL gate for regulatory datasets",
-      "description": "An analytical data-quality and reliability system evaluating 10,089 E-Way Bill records across FY2022-23 and FY2023-24 to ensure statistical integrity and data quality.",
+      "description": "Automated validation and cross-table reconciliation pipeline evaluating 10,089 E-Way Bill records with KS/PSI drift detection, Airflow PASS/FAIL gates, and 125 automated tests.",
       "architectureHighlights": [
         "Built multi-layer reliability validation and cross-table reconciliation for 10,089 regulatory records across FY2022-23 and FY2023-24.",
         "Conducted Kolmogorov-Smirnov (KS) tests and Population Stability Index (PSI) year-over-year statistical analysis generating 204 statistical results.",
@@ -663,5 +705,69 @@
       "tableauUrl": "https://public.tableau.com/app/profile/kumar.saksham2703/viz/OlistDeliveryPerformanceAnalysis_17789432992130/OlistDeliverryAnalysis?publish=yes",
       "featured": false
     }
+  ],
+  "skillGroups": [
+    {
+      "name": "Product & Growth",
+      "description": "User discovery, structured scoping, go-to-market research, and funnel optimization",
+      "skills": [
+        "User Discovery",
+        "PRD & Spec Writing",
+        "GTM & Positioning",
+        "Competitive Research",
+        "Workflow Design",
+        "Funnel & Cohort Analysis"
+      ]
+    },
+    {
+      "name": "AI Workflows & Prototyping",
+      "description": "LLM pipelines, MCP integrations, API orchestration, and 0-to-1 tool building",
+      "skills": [
+        "Claude & Gemini",
+        "Model Context Protocol (MCP)",
+        "LLM APIs",
+        "Prompt Engineering",
+        "REST APIs",
+        "Supabase",
+        "Vercel"
+      ]
+    },
+    {
+      "name": "Data & Product Analytics",
+      "description": "Quantitative querying, customer segmentation, and decision-support modeling",
+      "skills": [
+        "SQL",
+        "Python",
+        "PostgreSQL",
+        "Pandas & NumPy",
+        "Statistical Analysis",
+        "EDA"
+      ]
+    },
+    {
+      "name": "BI, Reporting & Tools",
+      "description": "Executive dashboards, operational reporting, version control, and creative execution",
+      "skills": [
+        "Power BI",
+        "Tableau",
+        "MS Excel",
+        "Git & GitHub",
+        "Streamlit",
+        "Canva"
+      ]
+    }
+  ],
+  "skillsSection": {
+    "pill": "Capabilities & Stack",
+    "heading": "Skills & Capabilities",
+    "subheading": "Cross-functional toolkit spanning product execution, AI-native workflows, rapid prototyping, and growth analytics."
+  },
+  "areasOfInterest": [
+    "Product Strategy & Execution",
+    "AI-Native Workflows & Tooling",
+    "Growth & Product Marketing",
+    "Business & Operational Analysis",
+    "Data-Driven Decision Making",
+    "0-to-1 Prototyping"
   ]
 }

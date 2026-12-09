@@ -1992,12 +1992,12 @@ export default function AdminPage() {
 
                       {/* Supporting Section Settings */}
                       <div className="space-y-3 p-4 rounded-xl bg-white/[0.02] border border-white/[0.04]">
-                        <div className="text-[11px] font-mono uppercase text-violet-400 font-semibold">Supporting Projects Section</div>
+                        <div className="text-[11px] font-mono uppercase text-violet-400 font-semibold">Additional Projects Drawer</div>
                         <div>
                           <label className="text-[10px] font-mono text-zinc-400 uppercase block mb-1">Section Heading</label>
                           <input
                             type="text"
-                            value={data.supportingProjectsHeading ?? "Supporting Analytical Projects"}
+                            value={data.supportingProjectsHeading ?? "Additional Projects & Builds"}
                             onChange={(e) => {
                               setData({ ...data, supportingProjectsHeading: e.target.value });
                               setIsDirty(true);
@@ -2009,7 +2009,7 @@ export default function AdminPage() {
                           <label className="text-[10px] font-mono text-zinc-400 uppercase block mb-1">Expandable Button Text</label>
                           <input
                             type="text"
-                            value={data.supportingProjectsButtonText ?? "Inspect Supporting Pipelines (GST Risk, E-Way Bill, Credit Risk, Rail Telemetry)"}
+                            value={data.supportingProjectsButtonText ?? "Explore Additional Projects"}
                             onChange={(e) => {
                               setData({ ...data, supportingProjectsButtonText: e.target.value });
                               setIsDirty(true);
@@ -2021,7 +2021,7 @@ export default function AdminPage() {
                           <label className="text-[10px] font-mono text-zinc-400 uppercase block mb-1">Section Context Note</label>
                           <textarea
                             rows={2}
-                            value={data.supportingProjectsSubtitle ?? "Additional data engineering, risk analytics, and secondary pipelines (GST Risk, E-Way Bill, Credit Risk, Rail Telemetry)."}
+                            value={data.supportingProjectsSubtitle ?? "Selected product prototypes, operational systems, and analytics builds across domains."}
                             onChange={(e) => {
                               setData({ ...data, supportingProjectsSubtitle: e.target.value });
                               setIsDirty(true);
@@ -2136,7 +2136,11 @@ export default function AdminPage() {
 
                       let thumbSrc = "";
                       if (isCarousel) {
-                        thumbSrc = preview?.views?.[0]?.src || "/projects/customer-segmentation-overview.png";
+                        thumbSrc =
+                          preview?.views?.[0]?.src ||
+                          (project.id === "dunnhumby-promotional-analytics"
+                            ? "/projects/customer-segmentation-overview.png"
+                            : "");
                       } else if (preview?.src) {
                         thumbSrc = preview.src;
                       } else if (project.id === "gst-anomaly-detection") {
@@ -3643,7 +3647,7 @@ export default function AdminPage() {
                       <input
                         type="text"
                         value={data.skillsSection?.pill || ""}
-                        placeholder="Technical Tooling"
+                        placeholder="Capabilities & Stack"
                         onChange={(e) => {
                           setData({
                             ...data,
@@ -3686,7 +3690,7 @@ export default function AdminPage() {
                     <textarea
                       rows={2}
                       value={data.skillsSection?.subheading || ""}
-                      placeholder="Focused toolchain built around analytics, statistical modeling, data workflows, and decision support."
+                      placeholder="Cross-functional toolkit spanning product execution, AI-native workflows, rapid prototyping, and growth analytics."
                       onChange={(e) => {
                         setData({
                           ...data,

@@ -187,17 +187,16 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContentData = {
   featuredProjectsHeading: "Work & Flagship Projects",
   featuredProjectsSubtitle:
     "Selected projects where I have applied product thinking, AI workflows, and growth analytics to solve real-world business problems.",
-  supportingProjectsHeading: "Supporting Analytical Projects",
+  supportingProjectsHeading: "Additional Projects & Builds",
   supportingProjectsSubtitle:
-    "Additional data engineering, risk analytics, and secondary pipelines (GST Risk, E-Way Bill, Credit Risk, Rail Telemetry).",
-  supportingProjectsButtonText:
-    "Inspect Supporting Pipelines (GST Risk, E-Way Bill, Credit Risk, Rail Telemetry)",
+    "Selected product prototypes, operational systems, and analytics builds across domains.",
+  supportingProjectsButtonText: "Explore Additional Projects",
   skillGroups: SKILL_GROUPS,
   skillsSection: {
-    pill: "Technical Tooling",
+    pill: "Capabilities & Stack",
     heading: "Skills & Capabilities",
     subheading:
-      "Focused toolchain built around analytics, statistical modeling, data workflows, and decision support.",
+      "Cross-functional toolkit spanning product execution, AI-native workflows, rapid prototyping, and growth analytics.",
   },
   areasOfInterest: AREAS_OF_INTEREST,
   areasOfInterestSubtitle:

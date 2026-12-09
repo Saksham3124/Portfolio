@@ -199,17 +199,26 @@ const InteractivePreviewFrame: React.FC<{
 };
 
 /**
- * Customer Segmentation Dashboard Carousel Component:
- * - 3 authentic views: Overview, Customer Segmentation, Promotional Analysis
- * - Auto-rotates every 3 seconds (paused on hover / interaction)
- * - 3 compact, clearly labelled selectors immediately below preview
- * - Clickable to open high-res modal
- * - Fixed aspect ratio & selector dimensions so switching never shifts card height
+ * Shared Multi-View Carousel / Interactive Tab Switcher:
+ * - Used by Customer Segmentation (autoRotate=true, 2s interval), PropFlow, and 100-App Explorer
+ * - Preloads any image-backed slides before auto-rotation commences
+ * - Supports dynamic screenshot replacement per tab via `view.src`, or coded mockup fallback via `renderMockView`
  */
-const CustomerSegmentationCarousel: React.FC<{
+const MultiViewPreviewCarousel: React.FC<{
+  title: string;
+  views: ProjectPreviewItem[];
   onOpenModal: (item: ModalItem) => void;
-  customViews?: ProjectPreviewItem[];
-}> = ({ onOpenModal, customViews }) => {
+  autoRotate?: boolean;
+  selectorGridClass?: string;
+  renderMockView?: (view: ProjectPreviewItem, isModal?: boolean) => React.ReactNode;
+}> = ({
+  title,
+  views,
+  onOpenModal,
+  autoRotate = false,
+  selectorGridClass = "grid-cols-3",
+  renderMockView,
+}) => {
   const shouldReduceMotion = useReducedMotion();
   const containerRef = React.useRef<HTMLDivElement>(null);
   const isInView = useInView(containerRef, { margin: "100px" });
@@ -221,7 +230,191 @@ const CustomerSegmentationCarousel: React.FC<{
   const [allPreloaded, setAllPreloaded] = useState(false);
   const interactionTimerRef = React.useRef<NodeJS.Timeout | null>(null);
 
-  const defaultViews = useMemo(
+  // Preload image-backed views before auto-rotation commences
+  useEffect(() => {
+    const imageViews = views.filter((v) => Boolean(v.src));
+    if (imageViews.length === 0) {
+      setAllPreloaded(true);
+      return;
+    }
+
+    let loadedCount = 0;
+    const total = imageViews.length;
+
+    imageViews.forEach((view) => {
+      const img = new Image();
+      img.src = view.src;
+      const onDone = () => {
+        loadedCount++;
+        if (loadedCount >= total) {
+          setAllPreloaded(true);
+        }
+      };
+
+      if (img.complete) {
+        onDone();
+      } else {
+        img.onload = onDone;
+        img.onerror = onDone;
+      }
+    });
+  }, [views]);
+
+  const triggerInteractionPause = () => {
+    setIsInteracting(true);
+    if (interactionTimerRef.current) {
+      clearTimeout(interactionTimerRef.current);
+    }
+    interactionTimerRef.current = setTimeout(() => {
+      setIsInteracting(false);
+    }, 6000);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (interactionTimerRef.current) clearTimeout(interactionTimerRef.current);
+    };
+  }, []);
+
+  // Automatic rotation between dashboards every 2 seconds when enabled
+  useEffect(() => {
+    if (
+      !autoRotate ||
+      !allPreloaded ||
+      !isInView ||
+      isHovered ||
+      isInteracting ||
+      shouldReduceMotion
+    ) {
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setDirection(1);
+      setActiveIndex((prev) => (prev + 1) % views.length);
+    }, 2000);
+
+    return () => clearInterval(timer);
+  }, [autoRotate, allPreloaded, isInView, isHovered, isInteracting, shouldReduceMotion, views.length]);
+
+  const activeView = views[activeIndex] || views[0];
+
+  const slideVariants = {
+    enter: (dir: number) => ({
+      x: shouldReduceMotion ? "0%" : dir >= 0 ? "100%" : "-100%",
+    }),
+    center: {
+      x: "0%",
+    },
+    exit: (dir: number) => ({
+      x: shouldReduceMotion ? "0%" : dir >= 0 ? "-100%" : "100%",
+    }),
+  };
+
+  const handleSelectTab = (idx: number) => {
+    if (idx === activeIndex) return;
+    setDirection(idx > activeIndex ? 1 : -1);
+    setActiveIndex(idx);
+    triggerInteractionPause();
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      className="mb-5"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <InteractivePreviewFrame
+        onClick={() => {
+          triggerInteractionPause();
+          if (activeView.src) {
+            onOpenModal({
+              title,
+              subtitle: activeView.description || activeView.label,
+              src: activeView.src,
+              alt: activeView.alt || activeView.label || title,
+            });
+          } else if (renderMockView) {
+            onOpenModal({
+              title,
+              subtitle: activeView.description || activeView.label,
+              alt: activeView.alt || activeView.label || title,
+              customPreview: renderMockView(activeView, true),
+            });
+          }
+        }}
+        title={`Click to view full-size ${activeView.label}`}
+      >
+        <AnimatePresence initial={false} custom={direction}>
+          <motion.div
+            key={activeView.id}
+            custom={direction}
+            variants={slideVariants}
+            initial={shouldReduceMotion ? false : "enter"}
+            animate="center"
+            exit={shouldReduceMotion ? undefined : "exit"}
+            transition={{
+              x: {
+                type: "tween",
+                ease: [0.25, 1, 0.5, 1],
+                duration: shouldReduceMotion ? 0 : 0.4,
+              },
+            }}
+            className="absolute inset-0 w-full h-full flex items-center justify-center bg-[#06080e] select-none"
+          >
+            {activeView.src ? (
+              <img
+                src={activeView.src}
+                alt={activeView.alt || activeView.label}
+                className="w-full h-full object-contain pointer-events-none"
+                draggable={false}
+                loading="eager"
+              />
+            ) : renderMockView ? (
+              renderMockView(activeView, false)
+            ) : null}
+          </motion.div>
+        </AnimatePresence>
+      </InteractivePreviewFrame>
+
+      {/* 3 Compact Selectors Immediately Below Preview */}
+      <div className={`grid ${selectorGridClass} gap-1.5 mt-2.5 h-8`}>
+        {views.map((view, idx) => {
+          const isActive = idx === activeIndex;
+          return (
+            <button
+              key={view.id}
+              type="button"
+              onClick={() => handleSelectTab(idx)}
+              onFocus={() => setIsHovered(true)}
+              onBlur={() => setIsHovered(false)}
+              className={`px-2 py-1 rounded-lg text-[9.5px] sm:text-[10.5px] font-mono font-medium transition-all text-center truncate border ${
+                isActive
+                  ? "bg-white/[0.12] text-white border-cyan-400/40 shadow-[0_0_12px_rgba(34,211,238,0.15)]"
+                  : "bg-white/[0.03] text-zinc-400 border-white/[0.06] hover:bg-white/[0.06] hover:text-zinc-200"
+              }`}
+              title={view.label}
+            >
+              {view.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Customer Segmentation Dashboard Carousel Component:
+ * - 3 authentic views: Overview, Customer Segmentation, Promotions
+ * - Auto-rotates every 2 seconds (paused on hover / interaction)
+ */
+const CustomerSegmentationCarousel: React.FC<{
+  onOpenModal: (item: ModalItem) => void;
+  customViews?: ProjectPreviewItem[];
+}> = ({ onOpenModal, customViews }) => {
+  const defaultViews = useMemo<ProjectPreviewItem[]>(
     () => [
       {
         id: "overview",
@@ -262,161 +455,218 @@ const CustomerSegmentationCarousel: React.FC<{
     [rawViews]
   );
 
-  // Preload all 3 dashboard images in the browser before auto-rotation commences
-  useEffect(() => {
-    let loadedCount = 0;
-    const total = views.length;
-
-    views.forEach((view) => {
-      const img = new Image();
-      img.src = view.src;
-      const onDone = () => {
-        loadedCount++;
-        if (loadedCount >= total) {
-          setAllPreloaded(true);
-        }
-      };
-
-      if (img.complete) {
-        onDone();
-      } else {
-        img.onload = onDone;
-        img.onerror = onDone;
-      }
-    });
-  }, [views]);
-
-  // Handle interaction pause (e.g. touch or tab click)
-  const triggerInteractionPause = () => {
-    setIsInteracting(true);
-    if (interactionTimerRef.current) {
-      clearTimeout(interactionTimerRef.current);
-    }
-    interactionTimerRef.current = setTimeout(() => {
-      setIsInteracting(false);
-    }, 6000); // 6-second calm window while user is interacting
-  };
-
-  useEffect(() => {
-    return () => {
-      if (interactionTimerRef.current) clearTimeout(interactionTimerRef.current);
-    };
-  }, []);
-
-  // Automatic rotation between dashboards every 2 seconds
-  // Only runs when preloaded, in viewport, not hovered, not actively interacting, and not reduced motion
-  useEffect(() => {
-    if (!allPreloaded || !isInView || isHovered || isInteracting || shouldReduceMotion) {
-      return;
-    }
-
-    const timer = setInterval(() => {
-      setDirection(1); // strictly right-to-left
-      setActiveIndex((prev) => (prev + 1) % views.length);
-    }, 2000);
-
-    return () => clearInterval(timer);
-  }, [allPreloaded, isInView, isHovered, isInteracting, shouldReduceMotion, views.length]);
-
-  const activeView = views[activeIndex] || views[0];
-
-  const slideVariants = {
-    enter: (dir: number) => ({
-      x: shouldReduceMotion ? "0%" : dir >= 0 ? "100%" : "-100%",
-    }),
-    center: {
-      x: "0%",
-    },
-    exit: (dir: number) => ({
-      x: shouldReduceMotion ? "0%" : dir >= 0 ? "-100%" : "100%",
-    }),
-  };
-
-  const handleSelectTab = (idx: number) => {
-    if (idx === activeIndex) return;
-    setDirection(idx > activeIndex ? 1 : -1);
-    setActiveIndex(idx);
-    triggerInteractionPause();
-  };
-
   return (
-    <div
-      ref={containerRef}
-      className="mb-5"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <InteractivePreviewFrame
-        onClick={() => {
-          triggerInteractionPause();
-          onOpenModal({
-            title: "Promotional Opportunity & Customer Segmentation Analysis",
-            subtitle: activeView.description,
-            src: activeView.src,
-            alt: activeView.alt || activeView.label || "Customer Segmentation Dashboard",
-          });
-        }}
-        title="Click to view full-size dashboard"
-      >
-        <AnimatePresence initial={false} custom={direction}>
-          <motion.div
-            key={activeView.id}
-            custom={direction}
-            variants={slideVariants}
-            initial={shouldReduceMotion ? false : "enter"}
-            animate="center"
-            exit={shouldReduceMotion ? undefined : "exit"}
-            transition={{
-              x: {
-                type: "tween",
-                ease: [0.25, 1, 0.5, 1],
-                duration: shouldReduceMotion ? 0 : 0.4,
-              },
-            }}
-            className="absolute inset-0 w-full h-full flex items-center justify-center bg-[#06080e] select-none"
-          >
-            <img
-              src={activeView.src}
-              alt={activeView.alt}
-              className="w-full h-full object-contain pointer-events-none"
-              draggable={false}
-              loading="eager"
-            />
-          </motion.div>
-        </AnimatePresence>
-      </InteractivePreviewFrame>
-
-      {/* 3 Compact Selectors Immediately Below Preview */}
-      <div className="grid grid-cols-[minmax(0,0.75fr)_minmax(0,1.45fr)_minmax(0,0.8fr)] gap-1.5 mt-2.5 h-8">
-        {views.map((view, idx) => {
-          const isActive = idx === activeIndex;
-          return (
-            <button
-              key={view.id}
-              type="button"
-              onClick={() => handleSelectTab(idx)}
-              onFocus={() => setIsHovered(true)}
-              onBlur={() => setIsHovered(false)}
-              className={`px-2 py-1 rounded-lg text-[9.5px] sm:text-[10.5px] font-mono font-medium transition-all text-center truncate border ${
-                isActive
-                  ? "bg-white/[0.12] text-white border-cyan-400/40 shadow-[0_0_12px_rgba(34,211,238,0.15)]"
-                  : "bg-white/[0.03] text-zinc-400 border-white/[0.06] hover:bg-white/[0.06] hover:text-zinc-200"
-              }`}
-              title={view.label}
-            >
-              {view.label}
-            </button>
-          );
-        })}
-      </div>
-    </div>
+    <MultiViewPreviewCarousel
+      title="Promotional Opportunity & Customer Segmentation Analysis"
+      views={views}
+      onOpenModal={onOpenModal}
+      autoRotate={true}
+      selectorGridClass="grid-cols-[minmax(0,0.75fr)_minmax(0,1.45fr)_minmax(0,0.8fr)]"
+    />
   );
 };
 
 /**
- * Dark-Mode UI Mockup Preview for PropFlow (Card 1)
+ * Dark-Mode UI Mockup Preview for PropFlow (Card 1) - Supports 3 interactive tabs
  */
-const PropFlowMockPreview: React.FC<{ isModal?: boolean }> = ({ isModal = false }) => {
+const PropFlowMockPreview: React.FC<{ viewId?: string; isModal?: boolean }> = ({
+  viewId = "changes",
+  isModal = false,
+}) => {
+  if (viewId === "discovery") {
+    return (
+      <div
+        className={`w-full h-full bg-[#090b12] text-left flex flex-col justify-between select-none overflow-hidden ${
+          isModal ? "p-4 sm:p-6 gap-4" : "p-2.5 sm:p-3 gap-2"
+        }`}
+      >
+        <div
+          className={`flex items-center justify-between border-b border-white/[0.08] shrink-0 ${
+            isModal ? "pb-3" : "pb-1.5"
+          }`}
+        >
+          <div className="flex items-center gap-1.5 min-w-0">
+            <div className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/10">
+              <Sparkles className={`${isModal ? "w-3.5 h-3.5" : "w-2.5 h-2.5"} text-cyan-400`} />
+              <span className={`${isModal ? "text-xs" : "text-[9px] sm:text-[10px]"} font-semibold text-white tracking-tight`}>
+                PropFlow
+              </span>
+            </div>
+            <span
+              className={`${
+                isModal ? "text-[11px] px-2 py-0.5" : "text-[7.5px] sm:text-[8.5px] px-1.5 py-0.5"
+              } font-mono rounded bg-white/[0.05] text-zinc-300 border border-white/10 truncate`}
+            >
+              Discovery Ingestion
+            </span>
+          </div>
+          <span
+            className={`inline-flex items-center gap-1 rounded-full font-mono font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-400/35 shrink-0 ${
+              isModal ? "text-xs px-3 py-1" : "text-[8px] sm:text-[9px] px-2 py-0.5"
+            }`}
+          >
+            Notes Parsed
+          </span>
+        </div>
+
+        <div className={`grid grid-cols-12 flex-1 min-h-0 ${isModal ? "gap-4" : "gap-2"}`}>
+          <div
+            className={`col-span-7 rounded-lg bg-white/[0.025] border border-white/[0.07] flex flex-col justify-between overflow-hidden ${
+              isModal ? "p-4" : "p-2"
+            }`}
+          >
+            <div>
+              <div className={`${isModal ? "text-xs mb-2" : "text-[8px] sm:text-[8.5px] mb-1"} font-mono uppercase tracking-wider text-zinc-400`}>
+                Raw Client Call Transcript
+              </div>
+              <div className={`rounded bg-black/40 border border-white/[0.06] ${isModal ? "p-3 space-y-2" : "p-1.5 space-y-1"}`}>
+                <p className={`${isModal ? "text-xs leading-relaxed" : "text-[7.5px] sm:text-[8.5px] leading-snug"} text-zinc-200`}>
+                  “We have 12 ops teams needing automated onboarding, SSO before Q2, and weekly Phase 2 rollout milestones.”
+                </p>
+                <p className={`${isModal ? "text-xs leading-relaxed" : "text-[7.5px] sm:text-[8px] leading-snug"} text-zinc-400 hidden sm:block`}>
+                  “Target fixed budget around $25K with zero manual handoffs.”
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center justify-between pt-1">
+              <span className={`${isModal ? "text-[11px]" : "text-[7.5px]"} font-mono text-zinc-500`}>
+                Call Duration: 34m
+              </span>
+              <span className={`${isModal ? "text-[11px]" : "text-[7.5px]"} font-mono text-cyan-300`}>
+                Synced to Claude MCP
+              </span>
+            </div>
+          </div>
+
+          <div
+            className={`col-span-5 rounded-lg bg-cyan-500/[0.04] border border-cyan-400/20 flex flex-col justify-between overflow-hidden ${
+              isModal ? "p-4" : "p-2"
+            }`}
+          >
+            <div>
+              <div className={`${isModal ? "text-xs mb-2" : "text-[8px] sm:text-[8.5px] mb-1.5"} font-mono uppercase tracking-wide text-cyan-300 font-semibold`}>
+                Extracted Scope Tags
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {["12 Teams", "SSO Required", "Q2 Launch", "Weekly Sprints", "~$25K Cap"].map((tag) => (
+                  <span
+                    key={tag}
+                    className={`rounded-full font-mono bg-white/[0.05] text-zinc-200 border border-white/10 ${
+                      isModal ? "text-[11px] px-2.5 py-1" : "text-[7px] sm:text-[7.5px] px-1.5 py-0.5"
+                    }`}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <span
+              className={`w-full text-center rounded bg-white text-zinc-950 font-semibold ${
+                isModal ? "text-xs py-1.5 px-3" : "text-[7.5px] sm:text-[8px] py-1 px-1.5"
+              }`}
+            >
+              Generate Proposal
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (viewId === "proposal") {
+    return (
+      <div
+        className={`w-full h-full bg-[#090b12] text-left flex flex-col justify-between select-none overflow-hidden ${
+          isModal ? "p-4 sm:p-6 gap-4" : "p-2.5 sm:p-3 gap-2"
+        }`}
+      >
+        <div
+          className={`flex items-center justify-between border-b border-white/[0.08] shrink-0 ${
+            isModal ? "pb-3" : "pb-1.5"
+          }`}
+        >
+          <div className="flex items-center gap-1.5 min-w-0">
+            <div className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/10">
+              <Sparkles className={`${isModal ? "w-3.5 h-3.5" : "w-2.5 h-2.5"} text-cyan-400`} />
+              <span className={`${isModal ? "text-xs" : "text-[9px] sm:text-[10px]"} font-semibold text-white tracking-tight`}>
+                PropFlow
+              </span>
+            </div>
+            <span
+              className={`${
+                isModal ? "text-[11px] px-2 py-0.5" : "text-[7.5px] sm:text-[8.5px] px-1.5 py-0.5"
+              } font-mono rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 truncate`}
+            >
+              Claude MCP · Synced
+            </span>
+          </div>
+          <span
+            className={`inline-flex items-center gap-1 rounded-full font-mono font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 shrink-0 ${
+              isModal ? "text-xs px-3 py-1" : "text-[8px] sm:text-[9px] px-2 py-0.5"
+            }`}
+          >
+            Proposal v2.1
+          </span>
+        </div>
+
+        <div
+          className={`flex-1 min-h-0 rounded-lg bg-white/[0.025] border border-white/[0.07] flex flex-col justify-between overflow-hidden ${
+            isModal ? "p-4" : "p-2"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <span className={`${isModal ? "text-sm" : "text-[9px] sm:text-[10px]"} font-semibold text-white truncate`}>
+              Acme Corp · Structured B2B Deliverables & Pricing
+            </span>
+            <span className={`${isModal ? "text-xs" : "text-[7.5px]"} font-mono text-zinc-400 shrink-0`}>
+              6 Weeks
+            </span>
+          </div>
+
+          <div className={isModal ? "space-y-2" : "space-y-1"}>
+            {[
+              { step: "01", label: "Discovery & Supabase Schema", timeline: "Wk 1–2", price: "$6,500" },
+              { step: "02", label: "MCP Workflow & SSO Rollout", timeline: "Wk 3–5", price: "$12,000" },
+              { step: "03", label: "QA, Load Test & Handoff", timeline: "Wk 6", price: "$6,000" },
+            ].map((row) => (
+              <div
+                key={row.step}
+                className={`grid grid-cols-12 items-center rounded bg-white/[0.03] border border-white/[0.05] ${
+                  isModal ? "px-3 py-2" : "px-2 py-1"
+                }`}
+              >
+                <div className="col-span-7 flex items-center gap-1.5 min-w-0">
+                  <span className={`${isModal ? "text-[11px]" : "text-[7.5px]"} font-mono text-cyan-400 shrink-0`}>
+                    {row.step}
+                  </span>
+                  <span className={`${isModal ? "text-xs" : "text-[8px] sm:text-[9px]"} text-zinc-200 truncate`}>
+                    {row.label}
+                  </span>
+                </div>
+                <span className={`col-span-3 text-center font-mono text-zinc-400 ${isModal ? "text-[11px]" : "text-[7.5px]"}`}>
+                  {row.timeline}
+                </span>
+                <span className={`col-span-2 text-right font-mono text-zinc-200 ${isModal ? "text-xs" : "text-[8px] sm:text-[8.5px]"}`}>
+                  {row.price}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <div className={`flex items-center justify-between border-t border-white/[0.06] ${isModal ? "pt-2.5 mt-2" : "pt-1 mt-1"}`}>
+            <span className={`${isModal ? "text-xs" : "text-[8px]"} font-mono text-zinc-400`}>
+              Fixed Scope Total · Supabase Persisted
+            </span>
+            <span className={`${isModal ? "text-sm" : "text-[9.5px] sm:text-[10.5px]"} font-bold text-white font-mono`}>
+              $24,500
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Default: Tab 3 ("changes" / Request Changes)
   return (
     <div
       className={`w-full h-full bg-[#090b12] text-left flex flex-col justify-between select-none overflow-hidden ${
@@ -458,7 +708,7 @@ const PropFlowMockPreview: React.FC<{ isModal?: boolean }> = ({ isModal = false 
 
       {/* Main Split Workspace */}
       <div className={`grid grid-cols-12 flex-1 min-h-0 ${isModal ? "gap-4" : "gap-2"}`}>
-        {/* Left: Proposal Builder */}
+        {/* Left: Section Revision Status */}
         <div
           className={`col-span-7 rounded-lg bg-white/[0.025] border border-white/[0.07] flex flex-col justify-between overflow-hidden ${
             isModal ? "p-4" : "p-2"
@@ -470,18 +720,18 @@ const PropFlowMockPreview: React.FC<{ isModal?: boolean }> = ({ isModal = false 
                 B2B Scope · Acme Corp
               </span>
               <span className={`${isModal ? "text-xs" : "text-[8px]"} font-mono text-zinc-400 shrink-0`}>
-                v2.1
+                Round 2
               </span>
             </div>
             <p className={`${isModal ? "text-xs mb-3" : "text-[7.5px] sm:text-[8px] mb-1.5"} text-zinc-400 truncate`}>
-              Generated from discovery call transcript
+              Section-level client sign-off tracker
             </p>
 
             <div className={isModal ? "space-y-2" : "space-y-1"}>
               {[
-                { step: "01", label: "Discovery & MCP Schema", price: "$6,500" },
-                { step: "02", label: "Workflow & SSO Rollout", price: "$12,000" },
-                { step: "03", label: "QA & Handoff Playbook", price: "$6,000" },
+                { step: "01", label: "Discovery & Schema", status: "Approved", tone: "emerald" },
+                { step: "02", label: "Workflow & SSO", status: "Revise", tone: "amber" },
+                { step: "03", label: "QA & Handoff", status: "Approved", tone: "emerald" },
               ].map((row) => (
                 <div
                   key={row.step}
@@ -497,8 +747,14 @@ const PropFlowMockPreview: React.FC<{ isModal?: boolean }> = ({ isModal = false 
                       {row.label}
                     </span>
                   </div>
-                  <span className={`${isModal ? "text-xs" : "text-[8px]"} font-mono text-zinc-300 shrink-0 ml-1`}>
-                    {row.price}
+                  <span
+                    className={`rounded-full font-mono border shrink-0 ml-1 ${
+                      row.tone === "amber"
+                        ? "bg-amber-500/15 text-amber-300 border-amber-400/30"
+                        : "bg-emerald-500/15 text-emerald-300 border-emerald-400/30"
+                    } ${isModal ? "text-[11px] px-2 py-0.5" : "text-[7px] px-1.5 py-px"}`}
+                  >
+                    {row.status}
                   </span>
                 </div>
               ))}
@@ -511,7 +767,7 @@ const PropFlowMockPreview: React.FC<{ isModal?: boolean }> = ({ isModal = false 
             }`}
           >
             <span className={`${isModal ? "text-xs" : "text-[8px]"} font-mono text-zinc-400`}>
-              Fixed Total
+              Revision Scope
             </span>
             <span className={`${isModal ? "text-sm" : "text-[9.5px] sm:text-[10px]"} font-bold text-white font-mono`}>
               $24,500
@@ -538,7 +794,7 @@ const PropFlowMockPreview: React.FC<{ isModal?: boolean }> = ({ isModal = false 
                 “Can we split Phase 2 into weekly milestones and include SSO?”
               </p>
               <div className={`${isModal ? "text-[11px] mt-2" : "text-[7px] mt-1"} font-mono text-zinc-500`}>
-                Round 2 · Revision Log
+                Section 02 · Status: Active
               </div>
             </div>
           </div>
@@ -559,9 +815,159 @@ const PropFlowMockPreview: React.FC<{ isModal?: boolean }> = ({ isModal = false 
 };
 
 /**
- * Dark-Mode UI Mockup Preview for 100-App API & MCP Readiness Explorer (Card 2)
+ * Dark-Mode UI Mockup Preview for 100-App API & MCP Readiness Explorer (Card 2) - Supports 3 interactive tabs
  */
-const AppExplorerMockPreview: React.FC<{ isModal?: boolean }> = ({ isModal = false }) => {
+const AppExplorerMockPreview: React.FC<{ viewId?: string; isModal?: boolean }> = ({
+  viewId = "matrix",
+  isModal = false,
+}) => {
+  if (viewId === "filters") {
+    const filteredApps = [
+      { app: "GitHub", auth: "OAuth 2.0", webhook: "Events + Webhooks", score: "98" },
+      { app: "Slack", auth: "OAuth 2.0", webhook: "Events API", score: "95" },
+      { app: "Linear", auth: "OAuth 2.0", webhook: "GraphQL Hooks", score: "94" },
+      { app: "Stripe", auth: "OAuth 2.0", webhook: "Signed Hooks", score: "92" },
+    ];
+
+    return (
+      <div
+        className={`w-full h-full bg-[#090b12] text-left flex flex-col justify-between select-none overflow-hidden ${
+          isModal ? "p-4 sm:p-6 gap-3.5" : "p-2 sm:p-2.5 gap-1"
+        }`}
+      >
+        <div className="flex items-center justify-between gap-1.5 shrink-0 flex-wrap">
+          <div className="flex items-center gap-1 flex-wrap">
+            <span
+              className={`rounded-full font-mono bg-blue-500/15 text-blue-300 border border-blue-400/35 ${
+                isModal ? "text-[11px] px-2.5 py-0.5" : "text-[7.5px] px-1.5 py-0.5"
+              }`}
+            >
+              ✓ Auth: OAuth 2.0
+            </span>
+            <span
+              className={`rounded-full font-mono bg-cyan-500/15 text-cyan-300 border border-cyan-400/35 ${
+                isModal ? "text-[11px] px-2.5 py-0.5" : "text-[7.5px] px-1.5 py-0.5"
+              }`}
+            >
+              ✓ Webhooks: Yes
+            </span>
+          </div>
+          <span className={`${isModal ? "text-[11px]" : "text-[7.5px]"} font-mono text-emerald-300`}>
+            38 Matched Tools
+          </span>
+        </div>
+
+        <div className="flex-1 min-h-0 rounded-lg border border-white/[0.07] bg-white/[0.015] overflow-hidden flex flex-col">
+          <div
+            className={`grid grid-cols-12 items-center border-b border-white/[0.07] bg-white/[0.03] font-mono uppercase text-zinc-400 shrink-0 ${
+              isModal ? "px-3.5 py-2 text-[11px]" : "px-2 py-0.5 text-[7px] sm:text-[7.5px]"
+            }`}
+          >
+            <span className="col-span-3">SaaS Tool</span>
+            <span className="col-span-3">Auth</span>
+            <span className="col-span-4">Webhook Support</span>
+            <span className="col-span-2 text-right">Score</span>
+          </div>
+          <div className="flex-1 min-h-0 flex flex-col justify-evenly divide-y divide-white/[0.05]">
+            {filteredApps.map((item) => (
+              <div
+                key={item.app}
+                className={`grid grid-cols-12 items-center ${
+                  isModal ? "px-3.5 py-2" : "px-2 py-0.5"
+                }`}
+              >
+                <span className={`col-span-3 font-semibold text-white truncate ${isModal ? "text-xs" : "text-[8px] sm:text-[9px]"}`}>
+                  {item.app}
+                </span>
+                <span className="col-span-3 pr-1">
+                  <span
+                    className={`inline-block rounded font-mono bg-blue-500/10 text-blue-300 border border-blue-500/20 ${
+                      isModal ? "text-[11px] px-2 py-0.5" : "text-[7px] sm:text-[7.5px] px-1 py-px"
+                    }`}
+                  >
+                    {item.auth}
+                  </span>
+                </span>
+                <span className={`col-span-4 font-mono text-zinc-300 truncate ${isModal ? "text-[11px]" : "text-[7.5px] sm:text-[8px]"}`}>
+                  {item.webhook}
+                </span>
+                <span className="col-span-2 text-right font-mono font-semibold text-emerald-300 text-[8px] sm:text-[9px]">
+                  {item.score}/100
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between text-zinc-500 font-mono shrink-0">
+          <span className={isModal ? "text-[11px]" : "text-[7.5px]"}>
+            Buildability Rubric · Filtered Cohort
+          </span>
+          <span className={isModal ? "text-[11px] text-zinc-400" : "text-[7.5px] text-zinc-400"}>
+            Zero-Setup Filter
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  if (viewId === "detail") {
+    return (
+      <div
+        className={`w-full h-full bg-[#090b12] text-left flex flex-col justify-between select-none overflow-hidden ${
+          isModal ? "p-4 sm:p-6 gap-3.5" : "p-2.5 sm:p-3 gap-1.5"
+        }`}
+      >
+        <div className={`flex items-center justify-between border-b border-white/[0.08] shrink-0 ${isModal ? "pb-3" : "pb-1.5"}`}>
+          <div className="flex items-center gap-2 min-w-0">
+            <span className={`${isModal ? "text-sm" : "text-[9.5px] sm:text-[10.5px]"} font-semibold text-white truncate`}>
+              Linear · Single-App Audit
+            </span>
+            <span className={`rounded font-mono bg-blue-500/10 text-blue-300 border border-blue-500/20 ${isModal ? "text-[11px] px-2 py-0.5" : "text-[7.5px] px-1.5 py-px"}`}>
+              OAuth 2.0
+            </span>
+          </div>
+          <span className={`rounded-full font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0 ${isModal ? "text-xs px-3 py-0.5" : "text-[8px] px-2 py-0.5"}`}>
+            MCP Score: 94/100
+          </span>
+        </div>
+
+        <div className={`grid grid-cols-3 shrink-0 ${isModal ? "gap-3" : "gap-1.5"}`}>
+          {[
+            { label: "Endpoints", val: "42 / 45 Ops", sub: "GraphQL Typed" },
+            { label: "Auth Blockers", val: "None", sub: "Standard PKCE" },
+            { label: "Webhooks", val: "Supported", sub: "Real-Time Events" },
+          ].map((stat) => (
+            <div
+              key={stat.label}
+              className={`rounded-lg bg-white/[0.03] border border-white/[0.07] ${isModal ? "p-3" : "p-1.5"}`}
+            >
+              <div className={`${isModal ? "text-[11px]" : "text-[7px]"} font-mono uppercase text-zinc-400 truncate`}>
+                {stat.label}
+              </div>
+              <div className={`${isModal ? "text-sm mt-1" : "text-[8.5px] sm:text-[9.5px] mt-0.5"} font-bold text-white truncate`}>
+                {stat.val}
+              </div>
+              <div className={`${isModal ? "text-[11px]" : "text-[7px]"} font-mono text-cyan-300/80 truncate`}>
+                {stat.sub}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className={`flex-1 min-h-0 rounded-lg bg-white/[0.02] border border-white/[0.06] flex flex-col justify-center ${isModal ? "p-3.5" : "p-2"}`}>
+          <div className={`${isModal ? "text-[11px] mb-1" : "text-[7px] mb-0.5"} font-mono uppercase text-zinc-400`}>
+            Integration Feasibility Notes
+          </div>
+          <p className={`${isModal ? "text-xs leading-relaxed" : "text-[7.5px] sm:text-[8.5px] leading-snug"} text-zinc-200`}>
+            Introspectable GraphQL schema, granular issue/team mutations, and scoped OAuth 2.0 tokens allow deterministic MCP server generation with zero manual polling.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Default: Tab 1 ("matrix" / Ecosystem Matrix)
   const rows = [
     { app: "GitHub", auth: "OAuth 2.0", api: "REST + GraphQL", mcp: "MCP Ready", mcpTone: "emerald" },
     { app: "Slack", auth: "OAuth 2.0", api: "Web API + Events", mcp: "MCP Ready", mcpTone: "emerald" },
@@ -675,7 +1081,7 @@ const AppExplorerMockPreview: React.FC<{ isModal?: boolean }> = ({ isModal = fal
 
 /**
  * Visual Preview Renderer for Project Cards:
- * Supports dynamic admin preview configurations and default fallbacks.
+ * Supports dynamic admin preview configurations, multi-view tab switchers, and default fallbacks.
  */
 const ProjectVisualPreview: React.FC<{
   project: Project;
@@ -683,12 +1089,108 @@ const ProjectVisualPreview: React.FC<{
 }> = ({ project, onOpenModal }) => {
   const preview = project.preview;
 
-  // 1. Carousel View (e.g. Dunnhumby Customer Segmentation)
-  if (preview?.type === "carousel" || project.id === "dunnhumby-promotional-analytics") {
+  // 1A. Customer Segmentation Carousel (2s auto-rotate)
+  if (project.id === "dunnhumby-promotional-analytics") {
     return (
       <CustomerSegmentationCarousel
         onOpenModal={onOpenModal}
         customViews={preview?.views}
+      />
+    );
+  }
+
+  // 1B. PropFlow Interactive Multi-View Tabs (Discovery Notes | Generated Proposal | Request Changes)
+  if (project.id === "propflow") {
+    const defaultPropFlowViews: ProjectPreviewItem[] = [
+      {
+        id: "discovery",
+        label: "Discovery Notes",
+        src: "",
+        alt: "PropFlow Discovery Notes Ingestion UI Preview",
+        description: "Raw unstructured client discovery call notes with extracted scope tags",
+      },
+      {
+        id: "proposal",
+        label: "Generated Proposal",
+        src: "",
+        alt: "PropFlow Generated B2B Proposal UI Preview",
+        description: "Structured B2B proposal deliverables, timeline, and pricing synced via Claude MCP",
+      },
+      {
+        id: "changes",
+        label: "Request Changes",
+        src: "",
+        alt: "PropFlow Request Changes Client Negotiation UI Preview",
+        description: "Interactive client negotiation view showing section comments and revision status",
+      },
+    ];
+    const views =
+      preview?.views && preview.views.length > 0 ? preview.views : defaultPropFlowViews;
+
+    return (
+      <MultiViewPreviewCarousel
+        title={project.title}
+        views={views}
+        onOpenModal={onOpenModal}
+        autoRotate={false}
+        selectorGridClass="grid-cols-[minmax(0,0.95fr)_minmax(0,1.1fr)_minmax(0,0.95fr)]"
+        renderMockView={(view, isModal) => (
+          <PropFlowMockPreview viewId={view.id} isModal={isModal} />
+        )}
+      />
+    );
+  }
+
+  // 1C. 100-App API & MCP Readiness Explorer Multi-View Tabs
+  if (project.id === "composio-app-research") {
+    const defaultExplorerViews: ProjectPreviewItem[] = [
+      {
+        id: "matrix",
+        label: "Ecosystem Matrix",
+        src: "",
+        alt: "100-App Ecosystem Matrix UI Preview",
+        description: "Searchable table of SaaS apps with Auth Type and MCP Readiness badges",
+      },
+      {
+        id: "filters",
+        label: "Auth & API Filters",
+        src: "",
+        alt: "100-App Auth and API Filters UI Preview",
+        description: "Filtered view isolating OAuth 2.0 + Webhook-supported tools with buildability scores",
+      },
+      {
+        id: "detail",
+        label: "MCP Audit Detail",
+        src: "",
+        alt: "100-App Single-App MCP Audit Detail UI Preview",
+        description: "Single-app breakdown card showing endpoint coverage, auth blockers, and integration notes",
+      },
+    ];
+    const views =
+      preview?.views && preview.views.length > 0 ? preview.views : defaultExplorerViews;
+
+    return (
+      <MultiViewPreviewCarousel
+        title={project.title}
+        views={views}
+        onOpenModal={onOpenModal}
+        autoRotate={false}
+        selectorGridClass="grid-cols-[minmax(0,0.98fr)_minmax(0,1.06fr)_minmax(0,0.96fr)]"
+        renderMockView={(view, isModal) => (
+          <AppExplorerMockPreview viewId={view.id} isModal={isModal} />
+        )}
+      />
+    );
+  }
+
+  // 1D. Generic Custom Carousel (any newly added admin carousel project)
+  if (preview?.type === "carousel" && preview.views && preview.views.length > 0) {
+    return (
+      <MultiViewPreviewCarousel
+        title={project.title}
+        views={preview.views}
+        onOpenModal={onOpenModal}
+        autoRotate={false}
       />
     );
   }
@@ -735,49 +1237,7 @@ const ProjectVisualPreview: React.FC<{
     );
   }
 
-  // 3. Built-in Dark-Mode UI Mockups & Default Fallbacks (active when no custom screenshot URL is uploaded)
-  if (project.id === "propflow") {
-    return (
-      <div className="mb-5">
-        <InteractivePreviewFrame
-          onClick={() =>
-            onOpenModal({
-              title: project.title,
-              subtitle: project.tagline,
-              alt: "PropFlow AI B2B Proposal & Negotiation Workflow Preview",
-              customPreview: <PropFlowMockPreview isModal />,
-            })
-          }
-          isExpandable={preview?.isExpandable !== false}
-          title="Click to expand PropFlow UI preview"
-        >
-          <PropFlowMockPreview />
-        </InteractivePreviewFrame>
-      </div>
-    );
-  }
-
-  if (project.id === "composio-app-research") {
-    return (
-      <div className="mb-5">
-        <InteractivePreviewFrame
-          onClick={() =>
-            onOpenModal({
-              title: project.title,
-              subtitle: project.tagline,
-              alt: "100-App API & MCP Readiness Explorer Preview",
-              customPreview: <AppExplorerMockPreview isModal />,
-            })
-          }
-          isExpandable={preview?.isExpandable !== false}
-          title="Click to expand 100-App Explorer UI preview"
-        >
-          <AppExplorerMockPreview />
-        </InteractivePreviewFrame>
-      </div>
-    );
-  }
-
+  // 3. Default Fallbacks for static/gif projects if preview is omitted:
   if (project.id === "gst-anomaly-detection") {
     return (
       <div className="mb-5">
@@ -1136,26 +1596,16 @@ export const Projects: React.FC = () => {
   const featuredProjects = data?.featuredProjects || FEATURED_PROJECTS;
   const supportingProjects = data?.supportingProjects || SUPPORTING_PROJECTS;
 
-  const richSupportingProjects = useMemo(
-    () => supportingProjects.filter((sp) => sp.preview && sp.preview.type !== "none"),
-    [supportingProjects]
-  );
-  const compactSupportingProjects = useMemo(
-    () => supportingProjects.filter((sp) => !sp.preview || sp.preview.type === "none"),
-    [supportingProjects]
-  );
-
   const featuredHeading = data?.featuredProjectsHeading || "Work & Flagship Projects";
   const featuredSubtitle =
     data?.featuredProjectsSubtitle ||
     "Selected projects where I have applied product thinking, AI workflows, and growth analytics to solve real-world business problems.";
-  const supportingHeading = data?.supportingProjectsHeading || "Supporting Analytical Projects";
+  const supportingHeading = data?.supportingProjectsHeading || "Additional Projects & Builds";
   const supportingSubtitle =
     data?.supportingProjectsSubtitle ||
-    "Additional data engineering, risk analytics, and secondary pipelines (GST Risk, E-Way Bill, Credit Risk, Rail Telemetry).";
+    "Selected product prototypes, operational systems, and analytics builds across domains.";
   const supportingBtnText =
-    data?.supportingProjectsButtonText ||
-    "Inspect Supporting Pipelines (GST Risk, E-Way Bill, Credit Risk, Rail Telemetry)";
+    data?.supportingProjectsButtonText || "Explore Additional Projects";
 
   const fadeUp = (delay = 0) => ({
     initial: shouldReduceMotion ? false : { opacity: 0, y: 14 },
@@ -1194,7 +1644,7 @@ export const Projects: React.FC = () => {
           ))}
         </div>
 
-        {/* Collapsible Secondary Technical Pipelines */}
+        {/* Collapsible Additional Projects Drawer */}
         <motion.div {...fadeUp(0.24)} className="mt-14 text-center">
           <motion.button
             type="button"
@@ -1206,7 +1656,7 @@ export const Projects: React.FC = () => {
             transition={{ type: "spring", stiffness: 450, damping: 20 }}
             className="group inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full text-xs font-mono font-medium text-zinc-300 bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 hover:border-white/20 hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 focus-visible:border-white/30 active:bg-white/[0.05] transition-all duration-200 cursor-pointer backdrop-blur-md"
           >
-            <span>{showSupporting ? "Hide Supporting Pipelines" : supportingBtnText}</span>
+            <span>{showSupporting ? "Hide Additional Projects" : supportingBtnText}</span>
             <ChevronDown
               className={`w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-200 transition-transform duration-200 ${
                 showSupporting ? "rotate-180" : ""
@@ -1219,85 +1669,116 @@ export const Projects: React.FC = () => {
               initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ type: "spring", stiffness: 350, damping: 25 }}
-              className="overflow-hidden mt-8 text-left space-y-6"
+              className="overflow-hidden mt-8 text-left space-y-4"
             >
               <div className="mb-4 pb-3 border-b border-white/[0.06]">
                 <h4 className="text-sm font-semibold text-white tracking-tight">{supportingHeading}</h4>
                 <p className="text-xs text-zinc-400 mt-0.5">{supportingSubtitle}</p>
               </div>
 
-              {richSupportingProjects.length > 0 && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-                  {richSupportingProjects.map((sp, idx) => (
-                    <ProjectCard
-                      key={sp.id}
-                      project={sp}
-                      idx={idx}
-                      onOpenModal={(item) => setModalItem(item)}
-                    />
-                  ))}
-                </div>
-              )}
+              <div className="space-y-4">
+                {supportingProjects.map((sp) => {
+                  const thumbSrc =
+                    sp.preview && sp.preview.type !== "none"
+                      ? sp.preview.src ||
+                        (sp.id === "gst-anomaly-detection"
+                          ? "/projects/gst-invoice-anomaly-dashboard.png"
+                          : sp.id === "ewaybill-data-reliability"
+                          ? "/projects/ewaybill-architecture-pipeline.jpg"
+                          : "")
+                      : "";
 
-              {compactSupportingProjects.length > 0 && (
-                <div className="space-y-4">
-                  {compactSupportingProjects.map((sp) => (
+                  return (
                     <motion.div
                       key={sp.id}
                       whileHover={shouldReduceMotion ? {} : { y: -3, scale: 1.008 }}
                       transition={{ type: "spring", stiffness: 350, damping: 22 }}
                       className="clean-card p-6 rounded-xl border border-white/[0.06]"
                     >
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                        <h4 className="text-base font-semibold text-white">{sp.title}</h4>
-                        <div className="flex flex-wrap gap-1">
-                          {sp.targetRoleRelevance.map((r) => (
-                            <span
-                              key={r}
-                              className="text-[10px] font-mono text-zinc-400 bg-white/[0.03] px-2 py-0.5 rounded border border-white/5"
-                            >
-                              {r}
-                            </span>
-                          ))}
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                        {thumbSrc && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setModalItem({
+                                title: sp.title,
+                                subtitle: sp.tagline,
+                                src: thumbSrc,
+                                alt: sp.preview?.alt || sp.title,
+                              })
+                            }
+                            data-cursor="preview"
+                            className="group relative w-full sm:w-[140px] h-[160px] sm:h-[88px] shrink-0 rounded-lg border border-white/10 hover:border-cyan-400/40 bg-[#06080e] overflow-hidden cursor-zoom-in transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400/50"
+                            aria-label={`Expand preview for ${sp.title}`}
+                          >
+                            <img
+                              src={thumbSrc}
+                              alt={sp.preview?.alt || sp.title}
+                              className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                              loading="lazy"
+                            />
+                            <div className="absolute inset-0 bg-black/55 backdrop-blur-[1px] opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/85 border border-white/20 text-[10px] font-mono font-medium text-white shadow-lg">
+                                <Maximize2 className="w-3 h-3 text-cyan-400" />
+                                <span>Expand</span>
+                              </span>
+                            </div>
+                          </button>
+                        )}
+
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                            <h4 className="text-base font-semibold text-white">{sp.title}</h4>
+                            <div className="flex flex-wrap gap-1 shrink-0">
+                              {sp.targetRoleRelevance.map((r) => (
+                                <span
+                                  key={r}
+                                  className="text-[10px] font-mono text-zinc-400 bg-white/[0.03] px-2 py-0.5 rounded border border-white/5"
+                                >
+                                  {r}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                          <p className="text-xs text-zinc-400 mb-3 leading-relaxed">{sp.description}</p>
+                          <div className="flex items-center gap-4">
+                            {sp.tableauUrl && (
+                              <motion.a
+                                href={sp.tableauUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                data-cursor="project"
+                                whileHover={shouldReduceMotion ? {} : { scale: 1.05, x: 2 }}
+                                whileTap={shouldReduceMotion ? {} : { scale: 0.96 }}
+                                transition={{ type: "spring", stiffness: 450, damping: 18 }}
+                                className="inline-flex items-center gap-1.5 text-xs text-blue-400 hover:text-blue-300 transition-colors cursor-pointer"
+                              >
+                                <TableauIcon className="w-3.5 h-3.5" />
+                                <span>View Dashboard ↗</span>
+                              </motion.a>
+                            )}
+                            {sp.githubUrl && (
+                              <motion.a
+                                href={sp.githubUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                data-cursor="project"
+                                whileHover={shouldReduceMotion ? {} : { scale: 1.05, x: 2 }}
+                                whileTap={shouldReduceMotion ? {} : { scale: 0.96 }}
+                                transition={{ type: "spring", stiffness: 450, damping: 18 }}
+                                className="inline-flex items-center gap-1.5 text-xs text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                              >
+                                <GithubIcon className="w-3.5 h-3.5" />
+                                <span>View Codebase ↗</span>
+                              </motion.a>
+                            )}
+                          </div>
                         </div>
                       </div>
-                      <p className="text-xs text-zinc-400 mb-3">{sp.description}</p>
-                      <div className="flex items-center gap-4">
-                        {sp.tableauUrl && (
-                          <motion.a
-                            href={sp.tableauUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            data-cursor="project"
-                            whileHover={shouldReduceMotion ? {} : { scale: 1.05, x: 2 }}
-                            whileTap={shouldReduceMotion ? {} : { scale: 0.96 }}
-                            transition={{ type: "spring", stiffness: 450, damping: 18 }}
-                            className="inline-flex items-center gap-1.5 text-xs text-blue-400 hover:text-blue-300 transition-colors cursor-pointer"
-                          >
-                            <TableauIcon className="w-3.5 h-3.5" />
-                            <span>View Dashboard ↗</span>
-                          </motion.a>
-                        )}
-                        {sp.githubUrl && (
-                          <motion.a
-                            href={sp.githubUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            data-cursor="project"
-                            whileHover={shouldReduceMotion ? {} : { scale: 1.05, x: 2 }}
-                            whileTap={shouldReduceMotion ? {} : { scale: 0.96 }}
-                            transition={{ type: "spring", stiffness: 450, damping: 18 }}
-                            className="inline-flex items-center gap-1.5 text-xs text-zinc-300 hover:text-white transition-colors cursor-pointer"
-                          >
-                            <GithubIcon className="w-3.5 h-3.5" />
-                            <span>View Codebase ↗</span>
-                          </motion.a>
-                        )}
-                      </div>
                     </motion.div>
-                  ))}
-                </div>
-              )}
+                  );
+                })}
+              </div>
             </motion.div>
           )}
         </motion.div>

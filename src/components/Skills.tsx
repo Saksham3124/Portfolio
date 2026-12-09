@@ -28,7 +28,7 @@ export const Skills: React.FC = () => {
         {/* Section Pill & Header */}
         <motion.div {...fadeUp(0)} className="text-center mb-6 sm:mb-8">
           <div className="inline-block px-3.5 py-1 rounded-full bg-white/[0.04] border border-white/10 text-xs font-medium text-zinc-400 mb-3 font-mono">
-            {data?.skillsSection?.pill || "Technical Tooling"}
+            {data?.skillsSection?.pill || "Capabilities & Stack"}
           </div>
 
           <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-4">
@@ -36,7 +36,8 @@ export const Skills: React.FC = () => {
           </h2>
 
           <p className="text-zinc-400 text-base max-w-xl mx-auto leading-relaxed">
-            {data?.skillsSection?.subheading || "Focused toolchain built around analytics, statistical modeling, data workflows, and decision support."}
+            {data?.skillsSection?.subheading ||
+              "Cross-functional toolkit spanning product execution, AI-native workflows, rapid prototyping, and growth analytics."}
           </p>
         </motion.div>
 
