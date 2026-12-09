@@ -200,8 +200,9 @@ const InteractivePreviewFrame: React.FC<{
 
 /**
  * Shared Multi-View Carousel / Interactive Tab Switcher:
- * - Used by Customer Segmentation (autoRotate=true, 2s interval), PropFlow, and 100-App Explorer
+ * - Used by Customer Segmentation (2s interval), PropFlow (3.5s interval), and 100-App Explorer (3.5s interval)
  * - Preloads any image-backed slides before auto-rotation commences
+ * - Pauses on hover and resets timer on manual tab selection
  * - Supports dynamic screenshot replacement per tab via `view.src`, or coded mockup fallback via `renderMockView`
  */
 const MultiViewPreviewCarousel: React.FC<{
@@ -209,6 +210,7 @@ const MultiViewPreviewCarousel: React.FC<{
   views: ProjectPreviewItem[];
   onOpenModal: (item: ModalItem) => void;
   autoRotate?: boolean;
+  rotateIntervalMs?: number;
   selectorGridClass?: string;
   renderMockView?: (view: ProjectPreviewItem, isModal?: boolean) => React.ReactNode;
 }> = ({
@@ -216,6 +218,7 @@ const MultiViewPreviewCarousel: React.FC<{
   views,
   onOpenModal,
   autoRotate = false,
+  rotateIntervalMs = 2000,
   selectorGridClass = "grid-cols-3",
   renderMockView,
 }) => {
@@ -276,7 +279,7 @@ const MultiViewPreviewCarousel: React.FC<{
     };
   }, []);
 
-  // Automatic rotation between dashboards every 2 seconds when enabled
+  // Automatic rotation between tabs at the configured interval when enabled
   useEffect(() => {
     if (
       !autoRotate ||
@@ -292,10 +295,19 @@ const MultiViewPreviewCarousel: React.FC<{
     const timer = setInterval(() => {
       setDirection(1);
       setActiveIndex((prev) => (prev + 1) % views.length);
-    }, 2000);
+    }, rotateIntervalMs);
 
     return () => clearInterval(timer);
-  }, [autoRotate, allPreloaded, isInView, isHovered, isInteracting, shouldReduceMotion, views.length]);
+  }, [
+    autoRotate,
+    rotateIntervalMs,
+    allPreloaded,
+    isInView,
+    isHovered,
+    isInteracting,
+    shouldReduceMotion,
+    views.length,
+  ]);
 
   const activeView = views[activeIndex] || views[0];
 
@@ -312,10 +324,10 @@ const MultiViewPreviewCarousel: React.FC<{
   };
 
   const handleSelectTab = (idx: number) => {
+    triggerInteractionPause();
     if (idx === activeIndex) return;
     setDirection(idx > activeIndex ? 1 : -1);
     setActiveIndex(idx);
-    triggerInteractionPause();
   };
 
   return (
@@ -1132,7 +1144,8 @@ const ProjectVisualPreview: React.FC<{
         title={project.title}
         views={views}
         onOpenModal={onOpenModal}
-        autoRotate={false}
+        autoRotate={true}
+        rotateIntervalMs={3500}
         selectorGridClass="grid-cols-[minmax(0,0.95fr)_minmax(0,1.1fr)_minmax(0,0.95fr)]"
         renderMockView={(view, isModal) => (
           <PropFlowMockPreview viewId={view.id} isModal={isModal} />
@@ -1174,7 +1187,8 @@ const ProjectVisualPreview: React.FC<{
         title={project.title}
         views={views}
         onOpenModal={onOpenModal}
-        autoRotate={false}
+        autoRotate={true}
+        rotateIntervalMs={3500}
         selectorGridClass="grid-cols-[minmax(0,0.98fr)_minmax(0,1.06fr)_minmax(0,0.96fr)]"
         renderMockView={(view, isModal) => (
           <AppExplorerMockPreview viewId={view.id} isModal={isModal} />
