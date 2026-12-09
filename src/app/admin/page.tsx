@@ -1609,7 +1609,6 @@ export default function AdminPage() {
                   <textarea
                     rows={3}
                     value={
-                      data.about?.subheading ??
                       data.personalInfo.heroSubtitle ??
                       data.personalInfo.heroSupporting ??
                       "I combine user empathy, structured problem-solving, and data analysis to uncover opportunities, build practical solutions, and drive measurable growth."
@@ -1618,10 +1617,6 @@ export default function AdminPage() {
                       const val = e.target.value;
                       setData({
                         ...data,
-                        about: {
-                          ...data.about,
-                          subheading: val,
-                        },
                         personalInfo: {
                           ...data.personalInfo,
                           heroSubtitle: val,
@@ -2450,25 +2445,19 @@ export default function AdminPage() {
 
                 <div>
                   <label className="text-[11px] font-mono text-zinc-400 uppercase block mb-1">
-                    Hero Subtitle
+                    Section Subheading
                   </label>
                   <textarea
                     rows={3}
                     value={
                       data.about?.subheading ??
-                      data.personalInfo.heroSubtitle ??
-                      "I combine user empathy, structured problem-solving, and data analysis to uncover opportunities, build practical solutions, and drive measurable growth."
+                      "How I break down ambiguous business and user problems into clear hypotheses, fast prototypes, and measurable outcomes."
                     }
                     onChange={(e) => {
                       const val = e.target.value;
                       setData({
                         ...data,
                         about: { ...data.about, subheading: val },
-                        personalInfo: {
-                          ...data.personalInfo,
-                          heroSubtitle: val,
-                          heroSupporting: val,
-                        },
                       });
                       setIsDirty(true);
                     }}

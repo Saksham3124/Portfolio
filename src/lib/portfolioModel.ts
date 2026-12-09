@@ -56,7 +56,7 @@ export interface ContactSectionContent {
   resumeButtonText: string;
 }
 
-export const CMS_SEED_VERSION = "2026-12-09-pm-growth-v2";
+export const CMS_SEED_VERSION = "2026-12-09-pm-growth-v3";
 
 export interface PortfolioContentData {
   cmsSeedVersion?: string;
@@ -103,7 +103,7 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContentData = {
     pill: "Product Mindset · Execution Focus",
     heading: "From Analytical Thinking to Practical Execution",
     subheading:
-      "I combine user empathy, structured problem-solving, and data analysis to uncover opportunities, build practical solutions, and drive measurable growth.",
+      "How I break down ambiguous business and user problems into clear hypotheses, fast prototypes, and measurable outcomes.",
     narrativeParagraph1:
       "My background in electronics engineering and business analytics trained me to break down messy operational and user problems into clear, testable hypotheses. Rather than stopping at analysis, I focus on understanding what actually blocks users or teams and building practical solutions around those bottlenecks.",
     narrativeParagraph2:

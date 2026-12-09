@@ -1,5 +1,5 @@
 {
-  "cmsSeedVersion": "2026-12-09-pm-growth-v2",
+  "cmsSeedVersion": "2026-12-09-pm-growth-v3",
   "personalInfo": {
     "name": "Kumar Saksham",
     "roleTitle": "PRODUCT · GROWTH · STRATEGY · ANALYTICS",
@@ -23,7 +23,7 @@
   "about": {
     "pill": "Product Mindset · Execution Focus",
     "heading": "From Analytical Thinking to Practical Execution",
-    "subheading": "I combine user empathy, structured problem-solving, and data analysis to uncover opportunities, build practical solutions, and drive measurable growth.",
+    "subheading": "How I break down ambiguous business and user problems into clear hypotheses, fast prototypes, and measurable outcomes.",
     "narrativeParagraph1": "My background in electronics engineering and business analytics trained me to break down messy operational and user problems into clear, testable hypotheses. Rather than stopping at analysis, I focus on understanding what actually blocks users or teams and building practical solutions around those bottlenecks.",
     "narrativeParagraph2": "Today, I work across product discovery, AI-assisted workflows, and growth analytics, combining structured problem-solving with rapid prototyping to take ideas from raw notes to live, measurable tools.",
     "pillarsEyebrow": "OPERATING FRAMEWORK",
@@ -222,7 +222,7 @@
   "supportingProjectsHeading": "Additional Projects & Builds",
   "supportingProjectsSubtitle": "Selected product prototypes, operational systems, and analytics builds across domains.",
   "supportingProjectsButtonText": "Explore Additional Projects",
-  "updatedAt": "2026-12-09T17:00:00.000Z",
+  "updatedAt": "2026-12-09T17:40:00.000Z",
   "featuredProjects": [
     {
       "id": "propflow",
