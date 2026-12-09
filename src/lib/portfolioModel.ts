@@ -18,7 +18,7 @@ import {
 export interface AboutPillar {
   title: string;
   description: string;
-  iconName: string; // "LineChart" | "ShieldCheck" | "Cpu" | "Database"
+  iconName: string; // "Compass" | "Cpu" | "TrendingUp" | "Search" | "BarChart3" | "LineChart" | "ShieldCheck" | "Database"
 }
 
 export interface AboutContent {
@@ -27,6 +27,8 @@ export interface AboutContent {
   subheading: string;
   narrativeParagraph1: string;
   narrativeParagraph2: string;
+  pillarsEyebrow?: string;
+  pillarsHeading?: string;
   pillars: AboutPillar[];
 }
 
@@ -94,77 +96,76 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContentData = {
     heroVideoEnabled: true,
   },
   about: {
-    pill: "Analytical Foundation · Decision Focus",
+    pill: "Product Mindset · Execution Focus",
     heading: "From Analytical Thinking to Practical Execution",
     subheading:
       "I combine structured analysis, statistical methods, and reliable data workflows to solve customer, risk, and data-quality problems and support better decisions.",
     narrativeParagraph1:
-      "My academic and research experience has helped me develop a strong foundation in quantitative reasoning, research methodology, and structured problem-solving. I approach complex problems by breaking them down, examining the available evidence, and identifying meaningful patterns.",
+      "My background in electronics engineering and business analytics trained me to break down messy operational and user problems into clear, testable hypotheses. Rather than stopping at analysis, I focus on understanding what actually blocks users or teams and building practical solutions around those bottlenecks.",
     narrativeParagraph2:
-      "I apply this approach to business and product problems across risk, operations, and data systems. I enjoy understanding business requirements, evaluating opportunities, and translating analytical findings into practical solutions.",
+      "Today, I work across product discovery, AI-assisted workflows, and growth analytics, combining structured problem-solving with rapid prototyping to take ideas from raw notes to live, measurable tools.",
+    pillarsEyebrow: "OPERATING FRAMEWORK",
+    pillarsHeading: "How I Think & Build",
     pillars: [
       {
-        title: "Product Thinking & Execution",
+        title: "Discover & Frame",
         description:
-          "Problem framing, prioritisation, metrics definition, and delivery.",
-        iconName: "LineChart",
+          "Start with the user and operational bottleneck, talk to stakeholders, and narrow ambiguous problems into a clear, testable scope.",
+        iconName: "Compass",
       },
       {
-        title: "Risk & Decision Science",
+        title: "Prototype & Ship Fast",
         description:
-          "Risk modelling, anomaly detection, hypothesis testing, and validation.",
-        iconName: "ShieldCheck",
-      },
-      {
-        title: "Applied AI & Automation",
-        description:
-          "LLM APIs, structured AI outputs, and task-specific automation.",
+          "Use AI workflows, APIs, and rapid prototyping tools to turn specs into working, live products in days instead of waiting for heavy engineering cycles.",
         iconName: "Cpu",
       },
       {
-        title: "Data Systems & Reliability",
+        title: "Measure & Iterate",
         description:
-          "SQL, data pipelines, validation, and analytics engineering.",
-        iconName: "Database",
+          "Track real usage, conversion, and operational metrics with SQL and analytics to validate impact and refine what ships next.",
+        iconName: "TrendingUp",
       },
     ],
   },
   telemetry: [
     {
-      end: 50,
+      end: 18,
       decimals: 0,
-      suffix: "K+",
-      label: "Invoice Records",
-      sub: "GST Forensic Audit",
+      prefix: "+",
+      suffix: "%",
+      label: "Planning Efficiency",
+      sub: "BA Internship Operations",
+    },
+    {
+      end: 100,
+      decimals: 0,
+      prefix: "",
+      suffix: "+",
+      label: "SaaS Tools Audited",
+      sub: "AI & MCP Readiness",
     },
     {
       end: 2.6,
       decimals: 1,
+      prefix: "",
       suffix: "M+",
-      label: "Transactions",
-      sub: "Customer Segmentation",
+      label: "Transactions Analyzed",
+      sub: "Customer & Promo Strategy",
     },
     {
-      end: 8.06,
-      decimals: 2,
-      prefix: "$",
-      suffix: "M",
-      label: "Sales Analyzed",
-      sub: "Promotional Uplift",
-    },
-    {
-      end: 10,
+      end: 4,
       decimals: 0,
-      suffix: "K+",
-      label: "E-Way Bill Records",
-      sub: "Data Reliability Pipeline",
+      prefix: "",
+      suffix: "+",
+      label: "Live Tools Shipped",
+      sub: "0 to Production Builds",
     },
   ],
   telemetrySection: {
     pill: "Evidence & Scale",
     heading: "Audited Portfolio Telemetry & Impact",
     subheading:
-      "Real dataset scale analyzed across forensic invoice audit, regulatory data reliability pipelines, and multi-million transaction retail lakes.",
+      "Real operational scale and product impact across business workflows, AI ecosystem audits, and multi-million transaction retail datasets.",
   },
   experience: EXPERIENCE,
   experienceSection: {

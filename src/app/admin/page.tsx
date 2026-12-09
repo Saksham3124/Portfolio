@@ -2403,7 +2403,7 @@ export default function AdminPage() {
                 <div>
                   <h2 className="text-lg font-semibold text-white tracking-tight">About & Narrative</h2>
                   <p className="text-xs text-zinc-400 mt-1">
-                    Editorial positioning paragraphs and the 4 core analytical pillars.
+                    Editorial positioning paragraphs and the 3-step &quot;How I Think & Build&quot; operating framework.
                   </p>
                 </div>
 
@@ -2506,18 +2506,56 @@ export default function AdminPage() {
                 </div>
 
                 <div className="pt-4 border-t border-white/[0.06]">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                    <div>
+                      <label className="text-[10px] font-mono text-zinc-500 uppercase block mb-1">
+                        Framework Eyebrow Label
+                      </label>
+                      <input
+                        type="text"
+                        value={data.about.pillarsEyebrow || ""}
+                        placeholder="OPERATING FRAMEWORK"
+                        onChange={(e) => {
+                          setData({
+                            ...data,
+                            about: { ...data.about, pillarsEyebrow: e.target.value },
+                          });
+                          setIsDirty(true);
+                        }}
+                        className="w-full px-3 py-1.5 rounded-lg bg-white/[0.03] border border-white/10 text-xs font-mono text-white focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-mono text-zinc-500 uppercase block mb-1">
+                        Framework Section Heading
+                      </label>
+                      <input
+                        type="text"
+                        value={data.about.pillarsHeading || ""}
+                        placeholder="How I Think & Build"
+                        onChange={(e) => {
+                          setData({
+                            ...data,
+                            about: { ...data.about, pillarsHeading: e.target.value },
+                          });
+                          setIsDirty(true);
+                        }}
+                        className="w-full px-3 py-1.5 rounded-lg bg-white/[0.03] border border-white/10 text-xs font-semibold text-white focus:outline-none"
+                      />
+                    </div>
+                  </div>
                   <h3 className="text-xs font-mono uppercase text-zinc-400 tracking-wider mb-4">
-                    4 Core Analytical Pillars
+                    3 Operating Framework Cards (How I Think & Build)
                   </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {data.about.pillars.map((pillar, pilIdx) => (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    {(data.about.pillars || []).slice(0, 3).map((pillar, pilIdx) => (
                       <div
                         key={pilIdx}
                         className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.08] space-y-2.5"
                       >
                         <div>
                           <label className="text-[10px] font-mono text-zinc-500 uppercase block mb-1">
-                            Pillar {pilIdx + 1} Title
+                            Step 0{pilIdx + 1} Title
                           </label>
                           <input
                             type="text"
@@ -2621,7 +2659,7 @@ export default function AdminPage() {
                     <textarea
                       rows={2}
                       value={data.telemetrySection?.subheading || ""}
-                      placeholder="Real dataset scale analyzed across forensic invoice audit, regulatory data reliability pipelines, and multi-million transaction retail lakes."
+                      placeholder="Real operational scale and product impact across business workflows, AI ecosystem audits, and multi-million transaction retail datasets."
                       onChange={(e) => {
                         setData({
                           ...data,
@@ -2645,7 +2683,23 @@ export default function AdminPage() {
                     >
                       <div className="text-xs font-mono text-blue-400 uppercase">Metric #{tIdx + 1}</div>
 
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-3 gap-3">
+                        <div>
+                          <label className="text-[10px] font-mono text-zinc-500 uppercase block mb-1">
+                            Prefix (e.g. +, $)
+                          </label>
+                          <input
+                            type="text"
+                            value={tel.prefix || ""}
+                            onChange={(e) => {
+                              const updated = [...data.telemetry];
+                              updated[tIdx].prefix = e.target.value;
+                              setData({ ...data, telemetry: updated });
+                              setIsDirty(true);
+                            }}
+                            className="w-full px-3 py-1.5 rounded-lg bg-white/[0.03] border border-white/10 text-xs text-white focus:outline-none font-mono"
+                          />
+                        </div>
                         <div>
                           <label className="text-[10px] font-mono text-zinc-500 uppercase block mb-1">
                             End Number

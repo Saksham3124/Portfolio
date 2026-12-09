@@ -158,18 +158,18 @@ export const PERSONAL_INFO = {
     location: "India",
   },
   keyMetrics: [
-    { label: "Invoice Records", value: "50K+", detail: "Forensic GST anomaly detection" },
-    { label: "Transactions", value: "2.6M+", detail: "Behavioral retail customer clustering" },
-    { label: "Sales Analyzed", value: "$8.06M", detail: "Promotional elasticity & sales uplift" },
-    { label: "E-Way Bill Records", value: "10K+", detail: "Regulatory data reliability pipeline" },
+    { label: "Planning Efficiency", value: "+18%", detail: "BA Internship Operations" },
+    { label: "SaaS Tools Audited", value: "100+", detail: "AI & MCP Readiness" },
+    { label: "Transactions Analyzed", value: "2.6M+", detail: "Customer & Promo Strategy" },
+    { label: "Live Tools Shipped", value: "4+", detail: "0 to Production Builds" },
   ],
 };
 
 export const IMPACT_METRICS = [
-  { value: "50K+", label: "Invoice Records", sub: "GST Forensic Audit" },
-  { value: "2.6M+", label: "Transactions", sub: "Customer Segmentation" },
-  { value: "$8.06M", label: "Sales Analyzed", sub: "Promotional Uplift" },
-  { value: "10K+", label: "E-Way Bill Records", sub: "Data Reliability Pipeline" },
+  { value: "+18%", label: "Planning Efficiency", sub: "BA Internship Operations" },
+  { value: "100+", label: "SaaS Tools Audited", sub: "AI & MCP Readiness" },
+  { value: "2.6M+", label: "Transactions Analyzed", sub: "Customer & Promo Strategy" },
+  { value: "4+", label: "Live Tools Shipped", sub: "0 to Production Builds" },
 ];
 
 export const HERO_METRICS = IMPACT_METRICS;

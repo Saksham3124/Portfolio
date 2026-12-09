@@ -2,7 +2,17 @@
 
 import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ShieldCheck, Database, LineChart, Cpu } from "lucide-react";
+import {
+  BarChart3,
+  Compass,
+  Cpu,
+  Database,
+  LineChart,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  TrendingUp,
+} from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { DOMAIN_PINS } from "@/components/Hero";
 
@@ -18,32 +28,48 @@ export const About: React.FC = () => {
     transition: { duration: 0.45, delay, ease: "easeOut" as const },
   });
 
-  const getPillarIcon = (iconName: string) => {
+  const getPillarIcon = (iconName: string, idx: number) => {
     switch (iconName) {
-      case "LineChart":
-        return <LineChart className="w-4 h-4 text-zinc-300" />;
-      case "ShieldCheck":
-        return <ShieldCheck className="w-4 h-4 text-zinc-300" />;
+      case "Compass":
+        return <Compass className="w-4 h-4 text-cyan-300" />;
+      case "Search":
+        return <Search className="w-4 h-4 text-cyan-300" />;
+      case "Sparkles":
+        return <Sparkles className="w-4 h-4 text-cyan-300" />;
       case "Cpu":
-        return <Cpu className="w-4 h-4 text-zinc-300" />;
+        return <Cpu className="w-4 h-4 text-cyan-300" />;
+      case "TrendingUp":
+        return <TrendingUp className="w-4 h-4 text-cyan-300" />;
+      case "BarChart3":
+      case "BarChart":
+        return <BarChart3 className="w-4 h-4 text-cyan-300" />;
+      case "LineChart":
+        return <LineChart className="w-4 h-4 text-cyan-300" />;
+      case "ShieldCheck":
+        return <ShieldCheck className="w-4 h-4 text-cyan-300" />;
       case "Database":
+        return <Database className="w-4 h-4 text-cyan-300" />;
       default:
-        return <Database className="w-4 h-4 text-zinc-300" />;
+        if (idx === 0) return <Compass className="w-4 h-4 text-cyan-300" />;
+        if (idx === 1) return <Cpu className="w-4 h-4 text-cyan-300" />;
+        return <TrendingUp className="w-4 h-4 text-cyan-300" />;
     }
   };
+
+  const frameworkSteps = (about.pillars || []).slice(0, 3);
 
   return (
     <div className="pt-2 sm:pt-4 pb-12 sm:pb-16 px-4 sm:px-8">
       <div className="max-w-4xl mx-auto">
         
-        {/* Mobile Domain Focus Cards: Analytics, Data, Risk, Product (Visible only on mobile screens < sm, revealing naturally on vertical scroll) */}
+        {/* Mobile Domain Focus Cards: Product, AI, Growth, Analytics (Visible only on mobile screens < sm, revealing naturally on vertical scroll) */}
         <motion.div {...fadeUp(0)} className="block sm:hidden mb-12">
           <div className="text-center mb-4">
             <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-cyan-400/90 inline-block px-3 py-1 rounded-full bg-cyan-950/40 border border-cyan-800/40">
               CORE DOMAINS
             </span>
             <h2 className="text-xl font-bold text-white tracking-tight mt-2">
-              Analytics · Data · Risk · Product
+              Product · AI · Growth · Analytics
             </h2>
           </div>
           <div className="grid grid-cols-2 gap-2.5">
@@ -91,7 +117,7 @@ export const About: React.FC = () => {
           {...fadeUp(0.08)}
           whileHover={shouldReduceMotion ? {} : { y: -3, scale: 1.006 }}
           transition={{ type: "spring", stiffness: 350, damping: 25 }}
-          className="clean-card p-7 sm:p-9 rounded-2xl mb-8 border border-white/[0.08]"
+          className="clean-card p-7 sm:p-9 rounded-2xl mb-10 border border-white/[0.08]"
         >
           <div className="space-y-4 text-zinc-300 text-sm sm:text-base leading-relaxed">
             <p>{about.narrativeParagraph1}</p>
@@ -99,26 +125,44 @@ export const About: React.FC = () => {
           </div>
         </motion.div>
 
-        {/* Analytical Pillars */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {about.pillars.map((pillar, i) => (
+        {/* 3-Column Operating Framework Strip ("How I Think & Build") */}
+        <motion.div {...fadeUp(0.1)} className="mb-4 text-left">
+          <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-zinc-400 mb-1">
+            {about.pillarsEyebrow || "OPERATING FRAMEWORK"}
+          </div>
+          <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-white">
+            {about.pillarsHeading || "How I Think & Build"}
+          </h3>
+        </motion.div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {frameworkSteps.map((step, i) => (
             <motion.div
               key={i}
               {...fadeUp(0.12 + i * 0.05)}
-              whileHover={shouldReduceMotion ? {} : { y: -5, scale: 1.02 }}
+              whileHover={shouldReduceMotion ? {} : { y: -5, scale: 1.015 }}
               transition={{ type: "spring", stiffness: 380, damping: 20 }}
-              className="clean-card p-5 rounded-xl flex flex-col justify-between cursor-default"
+              className="clean-card p-6 rounded-xl border border-white/[0.08] flex flex-col justify-between cursor-default"
             >
               <div>
-                <motion.div
-                  whileHover={shouldReduceMotion ? {} : { scale: 1.12, rotate: -4 }}
-                  transition={{ type: "spring", stiffness: 500, damping: 15 }}
-                  className="p-2 rounded-lg bg-white/[0.05] border border-white/10 w-fit mb-3 inline-block"
-                >
-                  {getPillarIcon(pillar.iconName)}
-                </motion.div>
-                <h3 className="text-xs font-semibold text-white mb-1.5">{pillar.title}</h3>
-                <p className="text-[11px] text-zinc-400 leading-relaxed">{pillar.description}</p>
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <span className="text-[11px] font-mono font-semibold text-cyan-400 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/25">
+                    {`0${i + 1}`}
+                  </span>
+                  <motion.div
+                    whileHover={shouldReduceMotion ? {} : { scale: 1.12, rotate: -4 }}
+                    transition={{ type: "spring", stiffness: 500, damping: 15 }}
+                    className="p-2 rounded-lg bg-white/[0.05] border border-white/10 w-fit inline-flex items-center justify-center"
+                  >
+                    {getPillarIcon(step.iconName, i)}
+                  </motion.div>
+                </div>
+                <h4 className="text-sm sm:text-base font-semibold text-white mb-2">
+                  {step.title}
+                </h4>
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  {step.description}
+                </p>
               </div>
             </motion.div>
           ))}

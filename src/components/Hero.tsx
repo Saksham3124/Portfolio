@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { ArrowUpRight, Mail, BarChart3, Database, ShieldCheck, Box } from "lucide-react";
+import { ArrowUpRight, Mail, BarChart3, Box, Sparkles, TrendingUp } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { PERSONAL_INFO } from "@/data/portfolioData";
 import { usePortfolio } from "@/context/PortfolioContext";
@@ -33,10 +33,10 @@ export interface DomainPin {
  */
 export const DOMAIN_PINS: DomainPin[] = [
   {
-    id: "analytics",
-    title: "Analytics",
-    subtitle: "Customer insights, segmentation and statistical analysis.",
-    icon: BarChart3,
+    id: "product",
+    title: "Product",
+    subtitle: "Problem framing, user discovery, and roadmap execution.",
+    icon: Box,
     nodeX: 50,
     nodeY: 50,
     pinX: 47,
@@ -46,10 +46,10 @@ export const DOMAIN_PINS: DomainPin[] = [
     style: { top: "6%", left: "26%" },
   },
   {
-    id: "data",
-    title: "Data",
-    subtitle: "Reliable pipelines, SQL and data quality.",
-    icon: Database,
+    id: "ai",
+    title: "AI & Prototyping",
+    subtitle: "LLM workflows, MCP integrations, and 0-to-1 tool building.",
+    icon: Sparkles,
     nodeX: 50,
     nodeY: 50,
     pinX: 42,
@@ -59,10 +59,10 @@ export const DOMAIN_PINS: DomainPin[] = [
     style: { top: "41%", left: "0%" },
   },
   {
-    id: "risk",
-    title: "Risk",
-    subtitle: "Anomaly detection, scoring and validation.",
-    icon: ShieldCheck,
+    id: "analytics",
+    title: "Analytics",
+    subtitle: "Customer segmentation, SQL querying, and metric-driven decisions.",
+    icon: BarChart3,
     nodeX: 50,
     nodeY: 50,
     pinX: 47,
@@ -72,10 +72,10 @@ export const DOMAIN_PINS: DomainPin[] = [
     style: { top: "76%", left: "26%" },
   },
   {
-    id: "product",
-    title: "Product",
-    subtitle: "Problem framing, prioritization and decision support.",
-    icon: Box,
+    id: "growth",
+    title: "Growth & Strategy",
+    subtitle: "Go-to-market positioning, funnel optimization, and adoption.",
+    icon: TrendingUp,
     nodeX: 50,
     nodeY: 50,
     pinX: 58,
@@ -419,9 +419,9 @@ export const Hero: React.FC<HeroProps> = ({ onRequestResume }) => {
             </div>
 
             {/* Dominant Left-Aligned Headline with Full-Sentence Typewriter Animation */}
-            {/* Dedicated CSS Grid wrapper: All sentences occupy the same cell to establish natural max height and prevent layout shift */}
-            <div className="w-full mb-3.5 sm:mb-8">
-              <div className="grid grid-cols-1 grid-rows-1 items-start w-full">
+            {/* Dedicated fixed-min-height + CSS Grid wrapper so 2-line and 3-line headlines never cause vertical layout shift */}
+            <div className="w-full mb-3 sm:mb-7">
+              <div className="grid grid-cols-1 grid-rows-1 items-start w-full min-h-[108px] sm:min-h-[124px] md:min-h-[146px] lg:min-h-[158px] xl:min-h-[176px]">
                 {/* Phantom Invisible Sizers: All complete sentences rendered invisibly in the same cell */}
                 {typingSentences.map((s, idx) => (
                   <div
@@ -429,7 +429,7 @@ export const Hero: React.FC<HeroProps> = ({ onRequestResume }) => {
                     aria-hidden="true"
                     className="col-start-1 row-start-1 w-full invisible select-none pointer-events-none"
                   >
-                    <div className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] xl:text-[3.75rem] font-bold tracking-tight text-transparent leading-[1.08] max-w-full">
+                    <div className="text-3xl sm:text-4xl md:text-[2.75rem] lg:text-[3rem] xl:text-[3.35rem] font-bold tracking-tight text-transparent leading-[1.08] max-w-full">
                       <span className="w-full break-words inline">
                         <span>{s.prefix}</span>
                         <span>{s.highlight}</span>
@@ -442,7 +442,7 @@ export const Hero: React.FC<HeroProps> = ({ onRequestResume }) => {
 
                 {/* Visible Typing Headline in the same grid cell */}
                 <h1
-                  className="col-start-1 row-start-1 w-full text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] xl:text-[3.75rem] font-bold tracking-tight text-white leading-[1.08] max-w-full"
+                  className="col-start-1 row-start-1 w-full text-3xl sm:text-4xl md:text-[2.75rem] lg:text-[3rem] xl:text-[3.35rem] font-bold tracking-tight text-white leading-[1.08] max-w-full"
                   aria-label={currentSentence.text}
                 >
                   {/* Screen reader static announcement */}
