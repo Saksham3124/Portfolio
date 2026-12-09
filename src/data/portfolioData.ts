@@ -135,21 +135,21 @@ export const HERO_VIDEO_PRESETS: HeroVideoPreset[] = [
 
 export const PERSONAL_INFO = {
   name: "Kumar Saksham",
-  roleTitle: "DATA · ANALYTICS · RISK · PRODUCT",
-  heroHeadline: "Turning Complex Data into Clear, Defensible Decisions.",
+  roleTitle: "PRODUCT · GROWTH · STRATEGY · ANALYTICS",
+  heroHeadline: "Bridging User Needs, Business Goals, and Smart Execution.",
   heroRotatingHeadlines: [
+    "Bridging User Needs, Business Goals, and Smart Execution.",
     "Turning Complex Data into Clear, Defensible Decisions.",
-    "Connecting Customer Insights, Product Strategy, and Execution.",
-    "Building Reliable Data Systems for Better Decisions.",
+    "Turning Ambiguous Problems into Simple, Scalable Solutions.",
   ],
   heroSubtitle:
-    "I combine structured analysis, statistical methods, and reliable data workflows to solve customer, risk, and data-quality problems and support better decisions.",
+    "I combine user empathy, structured problem-solving, and data analysis to uncover opportunities, build practical solutions, and drive measurable growth.",
   heroSupporting:
-    "I combine structured analysis, statistical methods, and reliable data workflows to solve customer, risk, and data-quality problems and support better decisions.",
+    "I combine user empathy, structured problem-solving, and data analysis to uncover opportunities, build practical solutions, and drive measurable growth.",
   heroVideoEnabled: true,
   heroVideoUrl: "/videos/hero-background.mp4",
   coreNarrative:
-    "I combine structured analysis, statistical methods, and reliable data workflows to solve customer, risk, and data-quality problems and support better decisions.",
+    "I sit at the intersection of product thinking, business analytics, and fast execution. With hands-on experience diagnosing operational bottlenecks, analyzing customer behavior, and shipping practical digital tools, I focus on turning ambiguous user and business problems into clear, scalable outcomes.",
   contact: {
     phone: "+91 9166552458",
     email: "kumarsaksham560@gmail.com",

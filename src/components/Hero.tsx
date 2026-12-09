@@ -78,11 +78,11 @@ export const DOMAIN_PINS: DomainPin[] = [
     icon: TrendingUp,
     nodeX: 50,
     nodeY: 50,
-    pinX: 58,
+    pinX: 56,
     pinY: 50,
-    controlX: 54,
+    controlX: 53,
     controlY: 50,
-    style: { top: "41%", left: "58%" },
+    style: { top: "41%", left: "54%" },
   },
 ];
 
@@ -101,23 +101,31 @@ const HIGHLIGHT_GRADIENT_CLASS =
   "text-transparent bg-clip-text bg-gradient-to-r from-[#42B6FF] to-[#63D9E8] [box-decoration-break:clone] [-webkit-box-decoration-break:clone]";
 
 const DEFAULT_ROTATING_HEADLINES: string[] = [
+  "Bridging User Needs, Business Goals, and Smart Execution.",
   "Turning Complex Data into Clear, Defensible Decisions.",
-  "Connecting Customer Insights, Product Strategy, and Execution.",
-  "Building Reliable Data Systems for Better Decisions.",
+  "Turning Ambiguous Problems into Simple, Scalable Solutions.",
 ];
 
 export function parseHeadline(rawText: string): TypingSentence {
   const text = (rawText || "").trim();
   if (!text) {
     return {
-      text: "Turning Complex Data into Clear, Defensible Decisions.",
-      prefix: "Turning Complex Data into ",
-      highlight: "Clear, Defensible Decisions",
+      text: "Bridging User Needs, Business Goals, and Smart Execution.",
+      prefix: "Bridging User Needs, ",
+      highlight: "Business Goals, and Smart Execution",
       suffix: ".",
     };
   }
 
   // Exact known matches for precision
+  if (text === "Bridging User Needs, Business Goals, and Smart Execution.") {
+    return {
+      text,
+      prefix: "Bridging User Needs, ",
+      highlight: "Business Goals, and Smart Execution",
+      suffix: ".",
+    };
+  }
   if (text === "Turning Complex Data into Clear, Defensible Decisions.") {
     return {
       text,
@@ -126,11 +134,11 @@ export function parseHeadline(rawText: string): TypingSentence {
       suffix: ".",
     };
   }
-  if (text === "Connecting Customer Insights, Product Strategy, and Execution.") {
+  if (text === "Turning Ambiguous Problems into Simple, Scalable Solutions.") {
     return {
       text,
-      prefix: "Connecting Customer Insights, ",
-      highlight: "Product Strategy, and Execution",
+      prefix: "Turning Ambiguous Problems into ",
+      highlight: "Simple, Scalable Solutions",
       suffix: ".",
     };
   }
@@ -405,23 +413,23 @@ export const Hero: React.FC<HeroProps> = ({ onRequestResume }) => {
       <HeroCanvas containerRef={containerRef} />
 
       {/* 4. Main Two-Column Hero Composition (Consistent Top Inset & Decoupled Grid) */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex-1 flex flex-col justify-center pt-[calc(env(safe-area-inset-top,0px)+4.5rem)] sm:pt-20 lg:pt-24 xl:pt-24 pb-3 sm:pb-2">
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-10">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex-1 flex flex-col justify-center pt-[calc(env(safe-area-inset-top,0px)+4rem)] sm:pt-16 lg:pt-20 xl:pt-20 pb-2">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8">
           
-          {/* LEFT COLUMN: Left-Aligned Headline, Positioning & Action CTAs */}
-          <div className="w-full lg:col-span-6 xl:col-span-6 flex flex-col items-start text-left z-20 max-w-2xl">
+          {/* LEFT COLUMN: Widened Left-Aligned Headline, Positioning & Action CTAs */}
+          <div className="w-full lg:col-span-7 xl:col-span-7 flex flex-col items-start text-left z-20 max-w-3xl">
             
-            {/* Eyebrow Positioning: DATA · RISK · ENGINEERING · PRODUCT */}
-            <div className="inline-flex items-center gap-2 mb-3 sm:mb-5">
+            {/* Eyebrow Positioning: PRODUCT · GROWTH · STRATEGY · ANALYTICS */}
+            <div className="inline-flex items-center gap-2 mb-2.5 sm:mb-4">
               <span className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.22em] sm:tracking-[0.28em] text-zinc-400">
-                {personalInfo.roleTitle || "DATA · RISK · ENGINEERING · PRODUCT"}
+                {personalInfo.roleTitle || "PRODUCT · GROWTH · STRATEGY · ANALYTICS"}
               </span>
             </div>
 
             {/* Dominant Left-Aligned Headline with Full-Sentence Typewriter Animation */}
-            {/* Dedicated fixed-min-height + CSS Grid wrapper so 2-line and 3-line headlines never cause vertical layout shift */}
-            <div className="w-full mb-3 sm:mb-7">
-              <div className="grid grid-cols-1 grid-rows-1 items-start w-full min-h-[108px] sm:min-h-[124px] md:min-h-[146px] lg:min-h-[158px] xl:min-h-[176px]">
+            {/* Dedicated fixed-min-height + CSS Grid wrapper with generous leading-[1.2] so 2-line headlines never cause vertical layout shift or descender collision */}
+            <div className="w-full mb-3 sm:mb-6">
+              <div className="grid grid-cols-1 grid-rows-1 items-start w-full min-h-[118px] sm:min-h-[126px] md:min-h-[138px] lg:min-h-[148px] xl:min-h-[112px]">
                 {/* Phantom Invisible Sizers: All complete sentences rendered invisibly in the same cell */}
                 {typingSentences.map((s, idx) => (
                   <div
@@ -429,7 +437,7 @@ export const Hero: React.FC<HeroProps> = ({ onRequestResume }) => {
                     aria-hidden="true"
                     className="col-start-1 row-start-1 w-full invisible select-none pointer-events-none"
                   >
-                    <div className="text-3xl sm:text-4xl md:text-[2.75rem] lg:text-[3rem] xl:text-[3.35rem] font-bold tracking-tight text-transparent leading-[1.08] max-w-full">
+                    <div className="text-3xl/[1.2] sm:text-4xl/[1.2] md:text-[2.4rem]/[1.2] lg:text-[2.55rem]/[1.2] xl:text-[2.75rem]/[1.2] font-bold tracking-tight text-transparent max-w-full">
                       <span className="w-full break-words inline">
                         <span>{s.prefix}</span>
                         <span>{s.highlight}</span>
@@ -442,7 +450,7 @@ export const Hero: React.FC<HeroProps> = ({ onRequestResume }) => {
 
                 {/* Visible Typing Headline in the same grid cell */}
                 <h1
-                  className="col-start-1 row-start-1 w-full text-3xl sm:text-4xl md:text-[2.75rem] lg:text-[3rem] xl:text-[3.35rem] font-bold tracking-tight text-white leading-[1.08] max-w-full"
+                  className="col-start-1 row-start-1 w-full text-3xl/[1.2] sm:text-4xl/[1.2] md:text-[2.4rem]/[1.2] lg:text-[2.55rem]/[1.2] xl:text-[2.75rem]/[1.2] font-bold tracking-tight text-white max-w-full"
                   aria-label={currentSentence.text}
                 >
                   {/* Screen reader static announcement */}
@@ -471,16 +479,16 @@ export const Hero: React.FC<HeroProps> = ({ onRequestResume }) => {
             </div>
 
             {/* Supporting Narrative Text (Dynamically loaded from Admin CMS Studio) */}
-            <p className="text-[13.5px] sm:text-lg md:text-xl text-zinc-400 font-normal leading-relaxed max-w-xl mb-4 sm:mb-9">
+            <p className="text-[13.5px] sm:text-base lg:text-lg text-zinc-400 font-normal leading-relaxed max-w-xl mb-4 sm:mb-7">
               {(personalInfo as { heroSubtitle?: string }).heroSubtitle ||
                 personalInfo.heroSupporting ||
                 data?.about?.subheading ||
                 personalInfo.coreNarrative ||
-                "I combine structured analysis, statistical methods, and reliable data workflows to solve customer, risk, and data-quality problems and support better decisions."}
+                "I combine user empathy, structured problem-solving, and data analysis to uncover opportunities, build practical solutions, and drive measurable growth."}
             </p>
 
             {/* Action Control Buttons Matching Mockup */}
-            <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-4 sm:mb-8">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
               <motion.a
                 href="#projects"
                 onClick={handleScrollToWork}
@@ -551,10 +559,10 @@ export const Hero: React.FC<HeroProps> = ({ onRequestResume }) => {
           </div>
 
           {/* RIGHT COLUMN: Dedicated Vertically-Centered Domain Visualization (Desktop & Tablet only) */}
-          <div className="hidden sm:flex w-full lg:col-span-6 xl:col-span-6 items-center justify-center relative pointer-events-auto sm:h-[460px] lg:h-[490px] xl:h-[530px]">
+          <div className="hidden sm:flex w-full lg:col-span-5 xl:col-span-5 items-center justify-center relative pointer-events-auto sm:h-[420px] lg:h-[450px] xl:h-[480px]">
             
             {/* Desktop Floating Constellation Visualization Container */}
-            <div className="relative w-full max-w-[480px] sm:max-w-[500px] xl:max-w-[540px] h-full flex items-center justify-center">
+            <div className="relative w-full max-w-[460px] sm:max-w-[480px] xl:max-w-[500px] h-full flex items-center justify-center">
               
               {/* Curved Connecting SVG Lines Layer */}
               <svg
@@ -635,7 +643,7 @@ export const Hero: React.FC<HeroProps> = ({ onRequestResume }) => {
                       style={pin.style}
                       whileHover={shouldReduceMotion ? {} : { scale: 1.03 }}
                       transition={{ type: "spring", stiffness: 400, damping: 22 }}
-                      className={`absolute z-20 flex items-center gap-3 p-2.5 lg:p-3 rounded-2xl bg-[#070b14]/85 backdrop-blur-md border transition-all duration-300 cursor-default select-none w-[200px] sm:w-[210px] max-w-[210px] ${
+                      className={`absolute z-20 flex items-center gap-2.5 p-2.5 lg:p-3 rounded-2xl bg-[#070b14]/85 backdrop-blur-md border transition-all duration-300 cursor-default select-none w-[195px] sm:w-[202px] max-w-[202px] ${
                         isHovered
                           ? "border-cyan-400/70 shadow-[0_0_25px_rgba(6,182,212,0.35)] opacity-100 z-30"
                           : isOtherHovered
@@ -675,7 +683,7 @@ export const Hero: React.FC<HeroProps> = ({ onRequestResume }) => {
       </div>
 
       {/* 5. Bottom-Left Scroll Indicator Matching Reference Mockup */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-1 sm:pt-0 pb-3 sm:pb-6 lg:pb-7 flex items-center justify-start shrink-0">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-1 sm:pt-0 pb-3 sm:pb-5 lg:pb-5 flex items-center justify-start shrink-0">
         <motion.a
           href="#about"
           onClick={handleScrollToAbout}

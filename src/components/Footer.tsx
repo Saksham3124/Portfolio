@@ -26,7 +26,7 @@ export const Footer: React.FC<FooterProps> = ({ onRequestResume }) => {
               {personalInfo.name || "Kumar Saksham"}<span className="text-zinc-500">.</span>
             </div>
             <p className="text-xs text-zinc-400 font-mono tracking-wider mt-1 uppercase">
-              {personalInfo.roleTitle || "DATA · ANALYTICS · RISK · PRODUCT"}
+              {personalInfo.roleTitle || "PRODUCT · GROWTH · STRATEGY · ANALYTICS"}
             </p>
           </div>
 

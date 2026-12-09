@@ -20,38 +20,40 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Kumar Saksham: Data · Analytics · Risk · Product",
+  title: "Kumar Saksham | Product · Growth · Strategy · Analytics",
   description:
-    "Engineering graduate focused on analytics, risk, customer insights, and AI-assisted decision systems.",
+    "Portfolio of Kumar Saksham, working across product thinking, AI workflows, growth strategy, and business analytics to build practical, metric-driven solutions.",
   keywords: [
     "Kumar Saksham",
-    "Analytics",
-    "Risk Analytics",
-    "Customer Analytics",
+    "Product Management",
+    "Growth Strategy",
+    "AI Workflows",
+    "Claude MCP",
     "Product Analytics",
-    "Data Quality",
+    "Business Analytics",
+    "Customer Analytics",
+    "Prototyping",
     "PostgreSQL",
-    "Tableau",
+    "SQL",
+    "Python",
     "Power BI",
+    "Tableau",
     "BIT Mesra",
-    "LNMIIT",
-    "LNMIIT Research",
-    "ETL Pipelines",
-    "Anomaly Detection",
-    "Decision Support",
   ],
   authors: [{ name: "Kumar Saksham", url: "https://github.com/Saksham3124" }],
   openGraph: {
-    title: "Kumar Saksham: Data · Analytics · Risk · Product",
-    description: "Turning Complex Data into Clear, Defensible Decisions.",
+    title: "Kumar Saksham | Product · Growth · Strategy · Analytics",
+    description:
+      "Portfolio of Kumar Saksham, working across product thinking, AI workflows, growth strategy, and business analytics to build practical, metric-driven solutions.",
     url: "https://github.com/Saksham3124",
     siteName: "Kumar Saksham Portfolio",
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: "Kumar Saksham: Data · Analytics · Risk · Product",
-    description: "Turning Complex Data into Clear, Defensible Decisions.",
+    title: "Kumar Saksham | Product · Growth · Strategy · Analytics",
+    description:
+      "Portfolio of Kumar Saksham, working across product thinking, AI workflows, growth strategy, and business analytics to build practical, metric-driven solutions.",
   },
   icons: {
     icon: [

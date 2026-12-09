@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 import {
   PortfolioContentData,
   DEFAULT_PORTFOLIO_CONTENT,
+  CMS_SEED_VERSION,
 } from "@/lib/portfolioModel";
 
 interface PortfolioContextType {
@@ -24,46 +25,10 @@ export const PortfolioProvider: React.FC<{
   children: React.ReactNode;
   initialData?: PortfolioContentData;
 }> = ({ children, initialData }) => {
+  // Always initialize from SSR initialData (or matching defaults) so initial client render matches SSR 100%
+  // with zero hydration mismatch and zero flash of stale localStorage text.
   const [data, setData] = useState<PortfolioContentData>(() => {
-    let base = initialData || DEFAULT_PORTFOLIO_CONTENT;
-    if (typeof window !== "undefined") {
-      try {
-        const cached = localStorage.getItem("portfolio_cached_data");
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          if (parsed && typeof parsed === "object") {
-            base = {
-              ...DEFAULT_PORTFOLIO_CONTENT,
-              ...base,
-              ...parsed,
-              personalInfo: {
-                ...DEFAULT_PORTFOLIO_CONTENT.personalInfo,
-                ...base.personalInfo,
-                ...(parsed.personalInfo || {}),
-                contact: {
-                  ...DEFAULT_PORTFOLIO_CONTENT.personalInfo.contact,
-                  ...(base.personalInfo?.contact || {}),
-                  ...(parsed.personalInfo?.contact || {}),
-                },
-              },
-            };
-          }
-        }
-        const savedVideo = localStorage.getItem("portfolio_hero_video");
-        if (savedVideo && (savedVideo.startsWith("/") || savedVideo.startsWith("http"))) {
-          base = {
-            ...base,
-            personalInfo: {
-              ...base.personalInfo,
-              heroVideoUrl: savedVideo,
-            },
-          };
-        }
-      } catch {
-        // Ignore JSON parse errors
-      }
-    }
-    return base;
+    return initialData || DEFAULT_PORTFOLIO_CONTENT;
   });
 
   const [isLoading, setIsLoading] = useState<boolean>(!initialData);
@@ -73,7 +38,7 @@ export const PortfolioProvider: React.FC<{
       const res = await fetch("/api/portfolio-data", { cache: "no-store" });
       if (res.ok) {
         const json = await res.json();
-        
+
         let shouldApplyServer = true;
         if (typeof window !== "undefined") {
           try {
@@ -82,10 +47,9 @@ export const PortfolioProvider: React.FC<{
               const localData = JSON.parse(cached);
               const localTime = localData?.updatedAt ? new Date(localData.updatedAt).getTime() : 0;
               const serverTime = json?.updatedAt ? new Date(json.updatedAt).getTime() : 0;
-              
-              // If local edits are newer than the server response (e.g. serverless container restarted with old defaults),
-              // PRESERVE the user's edits! Do NOT let the server wipe them out.
-              if (localTime > serverTime) {
+
+              // Only preserve local edits if they match the current seed schema AND are strictly newer than the server response
+              if (localData?.cmsSeedVersion === CMS_SEED_VERSION && localTime > serverTime) {
                 shouldApplyServer = false;
                 setData(localData);
               }
@@ -148,15 +112,16 @@ export const PortfolioProvider: React.FC<{
   }, []);
 
   const updateLocalData = (newData: PortfolioContentData) => {
-    setData(newData);
+    const versioned = { ...newData, cmsSeedVersion: CMS_SEED_VERSION };
+    setData(versioned);
     if (typeof window !== "undefined") {
       try {
-        localStorage.setItem("portfolio_cached_data", JSON.stringify(newData));
+        localStorage.setItem("portfolio_cached_data", JSON.stringify(versioned));
       } catch {
         // Ignore
       }
       window.dispatchEvent(
-        new CustomEvent("portfolio_data_updated", { detail: newData })
+        new CustomEvent("portfolio_data_updated", { detail: versioned })
       );
     }
   };

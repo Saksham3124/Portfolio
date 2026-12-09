@@ -1,18 +1,19 @@
 {
+  "cmsSeedVersion": "2026-12-09-pm-growth-v2",
   "personalInfo": {
     "name": "Kumar Saksham",
-    "roleTitle": "DATA · ANALYTICS · RISK · PRODUCT",
-    "heroHeadline": "Turning Complex Data into Clear, Defensible Decisions.",
+    "roleTitle": "PRODUCT · GROWTH · STRATEGY · ANALYTICS",
+    "heroHeadline": "Bridging User Needs, Business Goals, and Smart Execution.",
     "heroRotatingHeadlines": [
+      "Bridging User Needs, Business Goals, and Smart Execution.",
       "Turning Complex Data into Clear, Defensible Decisions.",
-      "Connecting Customer Insights, Product Strategy, and Execution.",
-      "Building Reliable Data Systems for Better Decisions."
+      "Turning Ambiguous Problems into Simple, Scalable Solutions."
     ],
-    "heroSubtitle": "I combine structured analysis, statistical methods, and reliable data workflows to solve customer, risk, and data-quality problems and support better decisions.",
-    "heroSupporting": "I combine structured analysis, statistical methods, and reliable data workflows to solve customer, risk, and data-quality problems and support better decisions.",
+    "heroSubtitle": "I combine user empathy, structured problem-solving, and data analysis to uncover opportunities, build practical solutions, and drive measurable growth.",
+    "heroSupporting": "I combine user empathy, structured problem-solving, and data analysis to uncover opportunities, build practical solutions, and drive measurable growth.",
     "heroVideoEnabled": true,
     "heroVideoUrl": "/videos/hero-background.mp4",
-    "coreNarrative": "I combine structured analysis, statistical methods, and reliable data workflows to solve customer, risk, and data-quality problems and support better decisions.",
+    "coreNarrative": "I sit at the intersection of product thinking, business analytics, and fast execution. With hands-on experience diagnosing operational bottlenecks, analyzing customer behavior, and shipping practical digital tools, I focus on turning ambiguous user and business problems into clear, scalable outcomes.",
     "contact": {
       "email": "kumarsaksham560@gmail.com",
       "github": "https://github.com/Saksham3124",
@@ -22,7 +23,7 @@
   "about": {
     "pill": "Product Mindset · Execution Focus",
     "heading": "From Analytical Thinking to Practical Execution",
-    "subheading": "I combine structured analysis, statistical methods, and reliable data workflows to solve customer, risk, and data-quality problems and support better decisions.",
+    "subheading": "I combine user empathy, structured problem-solving, and data analysis to uncover opportunities, build practical solutions, and drive measurable growth.",
     "narrativeParagraph1": "My background in electronics engineering and business analytics trained me to break down messy operational and user problems into clear, testable hypotheses. Rather than stopping at analysis, I focus on understanding what actually blocks users or teams and building practical solutions around those bottlenecks.",
     "narrativeParagraph2": "Today, I work across product discovery, AI-assisted workflows, and growth analytics, combining structured problem-solving with rapid prototyping to take ideas from raw notes to live, measurable tools.",
     "pillarsEyebrow": "OPERATING FRAMEWORK",
@@ -221,7 +222,7 @@
   "supportingProjectsHeading": "Additional Projects & Builds",
   "supportingProjectsSubtitle": "Selected product prototypes, operational systems, and analytics builds across domains.",
   "supportingProjectsButtonText": "Explore Additional Projects",
-  "updatedAt": "2026-12-09T14:40:00.000Z",
+  "updatedAt": "2026-12-09T17:00:00.000Z",
   "featuredProjects": [
     {
       "id": "propflow",

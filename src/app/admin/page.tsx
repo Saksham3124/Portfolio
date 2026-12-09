@@ -43,6 +43,7 @@ import {
 import {
   PortfolioContentData,
   DEFAULT_PORTFOLIO_CONTENT,
+  CMS_SEED_VERSION,
 } from "@/lib/portfolioModel";
 import {
   Project,
@@ -165,7 +166,7 @@ export default function AdminPage() {
               const localData = JSON.parse(cached);
               const localTime = localData?.updatedAt ? new Date(localData.updatedAt).getTime() : 0;
               const serverTime = fetched?.updatedAt ? new Date(fetched.updatedAt).getTime() : 0;
-              if (localTime > serverTime) {
+              if (localData?.cmsSeedVersion === CMS_SEED_VERSION && localTime > serverTime) {
                 setData(localData);
                 setIsDirty(false);
                 setLoadingData(false);
@@ -271,10 +272,15 @@ export default function AdminPage() {
         }
       }
 
+      const payloadWithSeed = {
+        ...data,
+        cmsSeedVersion: CMS_SEED_VERSION,
+      };
+
       const res = await fetch("/api/admin/portfolio-data", {
         method: "POST",
         headers,
-        body: JSON.stringify(data),
+        body: JSON.stringify(payloadWithSeed),
       });
 
       const resData = await res.json();
@@ -284,7 +290,7 @@ export default function AdminPage() {
         setIsDirty(false);
         const savedTime = resData.savedAt || new Date().toISOString();
         const updatedWithTimestamp = {
-          ...data,
+          ...payloadWithSeed,
           updatedAt: savedTime,
         };
         setData(updatedWithTimestamp);
@@ -716,6 +722,7 @@ export default function AdminPage() {
 
     const updatedData: PortfolioContentData = {
       ...data,
+      cmsSeedVersion: CMS_SEED_VERSION,
       [listKey]: updatedList,
     };
 
@@ -844,6 +851,7 @@ export default function AdminPage() {
 
     const updatedData: PortfolioContentData = {
       ...data,
+      cmsSeedVersion: CMS_SEED_VERSION,
       featuredProjects: updatedFeatured,
       supportingProjects: updatedSupporting,
     };
@@ -883,6 +891,7 @@ export default function AdminPage() {
     const updatedList = (data[listKey] || []).filter((_, i) => i !== index);
     const updatedData: PortfolioContentData = {
       ...data,
+      cmsSeedVersion: CMS_SEED_VERSION,
       [listKey]: updatedList,
     };
 
@@ -925,6 +934,7 @@ export default function AdminPage() {
 
     const updatedData: PortfolioContentData = {
       ...data,
+      cmsSeedVersion: CMS_SEED_VERSION,
       [sourceKey]: updatedSource,
       [targetKey]: updatedTarget,
     };
@@ -1510,7 +1520,7 @@ export default function AdminPage() {
                         setIsDirty(true);
                       }}
                       className="w-full px-3.5 py-2 rounded-xl bg-white/[0.02] border border-white/10 text-sm text-white focus:outline-none focus:border-white/30 font-mono text-xs"
-                      placeholder="e.g. DATA · ANALYTICS · RISK · PRODUCT"
+                      placeholder="e.g. PRODUCT · GROWTH · STRATEGY · ANALYTICS"
                     />
                   </div>
                 </div>
@@ -1602,7 +1612,7 @@ export default function AdminPage() {
                       data.about?.subheading ??
                       data.personalInfo.heroSubtitle ??
                       data.personalInfo.heroSupporting ??
-                      "I combine structured analysis, statistical methods, and reliable data workflows to solve customer, risk, and data-quality problems and support better decisions."
+                      "I combine user empathy, structured problem-solving, and data analysis to uncover opportunities, build practical solutions, and drive measurable growth."
                     }
                     onChange={(e) => {
                       const val = e.target.value;
@@ -2447,7 +2457,7 @@ export default function AdminPage() {
                     value={
                       data.about?.subheading ??
                       data.personalInfo.heroSubtitle ??
-                      "I combine structured analysis, statistical methods, and reliable data workflows to solve customer, risk, and data-quality problems and support better decisions."
+                      "I combine user empathy, structured problem-solving, and data analysis to uncover opportunities, build practical solutions, and drive measurable growth."
                     }
                     onChange={(e) => {
                       const val = e.target.value;

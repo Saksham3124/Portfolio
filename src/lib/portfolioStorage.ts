@@ -3,6 +3,7 @@ import path from "path";
 import {
   PortfolioContentData,
   DEFAULT_PORTFOLIO_CONTENT,
+  CMS_SEED_VERSION,
   AboutPillar,
   AboutContent,
   TelemetryMetric,
@@ -51,9 +52,14 @@ export function getPortfolioData(): PortfolioContentData {
 
   if (hasTemp && hasPrimary) {
     try {
+      const tempRaw = fs.readFileSync(tempPath, "utf-8");
+      const tempParsed = JSON.parse(tempRaw);
       const tempStat = fs.statSync(tempPath);
       const primaryStat = fs.statSync(primaryPath);
-      candidatePath = tempStat.mtimeMs >= primaryStat.mtimeMs ? tempPath : primaryPath;
+      candidatePath =
+        tempParsed?.cmsSeedVersion === CMS_SEED_VERSION && tempStat.mtimeMs >= primaryStat.mtimeMs
+          ? tempPath
+          : primaryPath;
     } catch {
       candidatePath = primaryPath;
     }
@@ -144,6 +150,7 @@ export async function savePortfolioData(
   try {
     const withTimestamp = {
       ...newData,
+      cmsSeedVersion: CMS_SEED_VERSION,
       updatedAt: new Date().toISOString(),
     };
 
