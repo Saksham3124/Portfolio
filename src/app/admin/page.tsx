@@ -1980,7 +1980,7 @@ export default function AdminPage() {
                           <textarea
                             rows={2}
                             value={data.featuredProjectsSubtitle || ""}
-                            placeholder="Evidence-based projects supporting customer opportunity modeling..."
+                            placeholder="Selected projects where I have applied product thinking, AI workflows, and growth analytics..."
                             onChange={(e) => {
                               setData({ ...data, featuredProjectsSubtitle: e.target.value });
                               setIsDirty(true);
@@ -2009,7 +2009,7 @@ export default function AdminPage() {
                           <label className="text-[10px] font-mono text-zinc-400 uppercase block mb-1">Expandable Button Text</label>
                           <input
                             type="text"
-                            value={data.supportingProjectsButtonText ?? "Inspect Supporting Pipelines (Credit Risk, Rail Telemetry, Financial Modeling)"}
+                            value={data.supportingProjectsButtonText ?? "Inspect Supporting Pipelines (GST Risk, E-Way Bill, Credit Risk, Rail Telemetry)"}
                             onChange={(e) => {
                               setData({ ...data, supportingProjectsButtonText: e.target.value });
                               setIsDirty(true);
@@ -2021,7 +2021,7 @@ export default function AdminPage() {
                           <label className="text-[10px] font-mono text-zinc-400 uppercase block mb-1">Section Context Note</label>
                           <textarea
                             rows={2}
-                            value={data.supportingProjectsSubtitle ?? "Secondary systems and analytical pipelines (e.g. Credit Risk Scorecard Engine)."}
+                            value={data.supportingProjectsSubtitle ?? "Additional data engineering, risk analytics, and secondary pipelines (GST Risk, E-Way Bill, Credit Risk, Rail Telemetry)."}
                             onChange={(e) => {
                               setData({ ...data, supportingProjectsSubtitle: e.target.value });
                               setIsDirty(true);
@@ -2259,9 +2259,13 @@ export default function AdminPage() {
                                     <img src={thumbSrc} alt={project.title} className="w-full h-full object-contain pointer-events-none group-hover:scale-105 transition-transform duration-300" />
                                   )
                                 ) : (
-                                  <div className="w-full h-full flex flex-col items-center justify-center text-zinc-600 space-y-1">
-                                    <ImageIcon className="w-8 h-8" />
-                                    <span className="text-[10px] font-mono uppercase tracking-wider">No Preview Configured</span>
+                                  <div className="w-full h-full flex flex-col items-center justify-center text-zinc-500 space-y-1 px-4 text-center">
+                                    <ImageIcon className="w-7 h-7 text-cyan-400/60" />
+                                    <span className="text-[10px] font-mono uppercase tracking-wider">
+                                      {project.id === "propflow" || project.id === "composio-app-research"
+                                        ? "UI Mockup Active · Click to Upload Screenshot"
+                                        : "No Preview Configured"}
+                                    </span>
                                   </div>
                                 )}
 

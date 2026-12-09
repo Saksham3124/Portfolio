@@ -186,12 +186,12 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContentData = {
   featuredProjectsPill: "Flagship Projects",
   featuredProjectsHeading: "Work & Flagship Projects",
   featuredProjectsSubtitle:
-    "Evidence-based projects supporting customer opportunity modeling, forensic anomaly detection, regulatory data reliability, and payment uncertainty recovery.",
+    "Selected projects where I have applied product thinking, AI workflows, and growth analytics to solve real-world business problems.",
   supportingProjectsHeading: "Supporting Analytical Projects",
   supportingProjectsSubtitle:
-    "Secondary systems and analytical pipelines (e.g. Credit Risk Scorecard Engine).",
+    "Additional data engineering, risk analytics, and secondary pipelines (GST Risk, E-Way Bill, Credit Risk, Rail Telemetry).",
   supportingProjectsButtonText:
-    "Inspect Supporting Pipelines (Credit Risk, Rail Telemetry, Financial Modeling)",
+    "Inspect Supporting Pipelines (GST Risk, E-Way Bill, Credit Risk, Rail Telemetry)",
   skillGroups: SKILL_GROUPS,
   skillsSection: {
     pill: "Technical Tooling",

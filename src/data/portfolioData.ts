@@ -342,6 +342,95 @@ export const EDUCATION: EducationItem = {
 // FEATURED FLAGSHIP PROJECTS (EQUAL VISUAL WEIGHT)
 export const FEATURED_PROJECTS: Project[] = [
   {
+    id: "propflow",
+    title: "PropFlow: AI B2B Proposal & Negotiation Workflow",
+    category: "AI Workflow & Product",
+    targetRoleRelevance: ["Claude MCP", "Product Management", "AI Generalist"],
+    tagline:
+      "End-to-end proposal scoping and client revision workflow integrated with Claude Desktop via Model Context Protocol (MCP)",
+    description:
+      "Built a full-stack B2B proposal workflow that turns unstructured client discovery notes into scope-accurate proposals and gives clients an interactive Request Changes negotiation flow to finalize deliverables without email back-and-forth.",
+    architectureHighlights: [
+      "Eliminated manual proposal drafting by structuring raw discovery call notes into clear scope, deliverables, and pricing tables via Claude MCP.",
+      "Designed an interactive Request Changes flow allowing clients to review sections, request revisions, and track scope updates in one place.",
+      "Architected the Supabase backend schema and shipped the live web application on Vercel for instant browser access.",
+    ],
+    metrics: [
+      { label: "End-to-End Build", value: "0 → Live" },
+      { label: "Native Integration", value: "Claude MCP" },
+      { label: "Client Negotiation", value: "Multi-Round" },
+    ],
+    tags: ["Product Design", "Claude MCP", "Next.js", "Supabase", "AI Workflows"],
+    githubUrl: "https://github.com/Saksham3124/propflow",
+    liveUrl: "https://propflow-chi-pink.vercel.app/",
+    featured: true,
+    preview: {
+      type: "static",
+      src: "",
+      alt: "PropFlow AI B2B Proposal & Request Changes Negotiation UI Preview",
+      isExpandable: true,
+    },
+  },
+  {
+    id: "composio-app-research",
+    title: "100-App API & MCP Readiness Explorer",
+    category: "AI Product Ops",
+    targetRoleRelevance: ["Ecosystem Research", "AI Generalist", "Product Ops"],
+    tagline:
+      "Automated research pipeline and interactive web explorer auditing 100 SaaS tools across auth, API surface, and MCP buildability",
+    description:
+      "Built an automated AI Product Ops pipeline and searchable web explorer to evaluate 100 developer and SaaS platforms, helping product and AI teams scope integration complexity and spot authentication blockers in seconds.",
+    architectureHighlights: [
+      "Defined a standardized product evaluation rubric scoring authentication complexity, API surface coverage, and MCP integration feasibility.",
+      "Automated documentation extraction and structured classification using Python and LLM workflows to eliminate hours of manual research.",
+      "Shipped an interactive, filterable web explorer on Vercel so builders can compare integration readiness across tools immediately.",
+    ],
+    metrics: [
+      { label: "Audited & Scored", value: "100 Apps" },
+      { label: "Auth, API, MCP", value: "3 Dimensions" },
+      { label: "Zero-Setup Filter", value: "Live Explorer" },
+    ],
+    tags: ["Product Ops", "Python", "LLM Pipelines", "API Analysis", "MCP"],
+    githubUrl: "https://github.com/Saksham3124/composio-app-research",
+    liveUrl: "https://composio-app-research-theta.vercel.app/",
+    featured: true,
+    preview: {
+      type: "static",
+      src: "",
+      alt: "100-App API & MCP Readiness Explorer Matrix UI Preview",
+      isExpandable: true,
+    },
+  },
+  {
+    id: "payment-status-recovery",
+    title: "Payment Status Recovery",
+    category: "Product Management · Fintech",
+    targetRoleRelevance: ["Payment Reliability", "Product Management", "Fintech"],
+    tagline: "UPI Transaction Uncertainty Engine",
+    description:
+      "Designed a fintech prototype that resolves uncertain UPI payment outcomes using deterministic, evidence-based recovery logic. The system evaluates synthetic payment evidence across the remitter bank, payment switch, and beneficiary bank to distinguish confirmed failures from unresolved transactions and prevent unsafe duplicate retries.",
+    architectureHighlights: [
+      "Designed an evidence-based UPI recovery state machine with explicit retry-safety rules to prevent duplicate debits during uncertain payment states.",
+      "Mapped multi-party transaction telemetry across remitter, switch, and beneficiary banks into clear user-facing resolution statuses.",
+      "Built structured support and investigation workflows validated across 88 automated edge-case scenarios.",
+    ],
+    metrics: [
+      { label: "Synthetic Cases", value: "13" },
+      { label: "Banking Telemetry", value: "4-Party" },
+      { label: "Automated Tests", value: "88" },
+    ],
+    tags: ["Next.js", "TypeScript", "Tailwind CSS", "Vitest"],
+    githubUrl: "https://github.com/Saksham3124/payment-status-recovery",
+    liveUrl: "https://payment-status-recovery.vercel.app",
+    featured: true,
+    preview: {
+      type: "gif",
+      src: "/Payment%20Status%20Recovery%20Walkthrough.gif",
+      alt: "Payment Status Recovery Walkthrough Interface Animation",
+      isExpandable: true,
+    },
+  },
+  {
     id: "dunnhumby-promotional-analytics",
     title: "Promotional Opportunity & Customer Segmentation Analysis",
     category: "Customer & Product Analytics",
@@ -350,10 +439,9 @@ export const FEATURED_PROJECTS: Project[] = [
     description:
       "Analyzed 2.6M+ transactions across 2,500 households representing $8.06M in sales to understand customer behavior and identify promotional opportunities.",
     architectureHighlights: [
-      "Engineered a household-level promotional scoring framework evaluating customer engagement, category affinity, and campaign responsiveness.",
-      "Controlled for analytical zero-inflation bias and department-size distortion across 2,500 households and $8.06M in sales.",
-      "Translated and cross-validated analytical pipelines across Python, PostgreSQL, and AWS Athena.",
-      "Constructed an executive Power BI dashboard, identifying 10 un-campaigned high-affinity households and evaluating an illustrative $18.1K sensitivity case.",
+      "Built a household-level scoring framework combining purchase frequency, category affinity, and discount sensitivity to guide targeted promotions.",
+      "Segmented high-potential buyer cohorts across product categories while controlling for household size differences.",
+      "Surfaced actionable campaign targeting rules in Power BI to reduce blanket discounting and improve promotional ROI.",
     ],
     metrics: [
       { label: "Transactions", value: "2.6M+" },
@@ -383,7 +471,7 @@ export const FEATURED_PROJECTS: Project[] = [
         },
         {
           id: "promotional",
-          label: "Promotional Analysis",
+          label: "Promotions",
           src: "/projects/customer-segmentation-promotional.png",
           alt: "Dunnhumby Customer Segmentation — Promotional Opportunity & Affinity Diagnostic",
           description: "Promotional Opportunity Diagnostic (High-affinity uncampaigned households, lift models)",
@@ -391,6 +479,10 @@ export const FEATURED_PROJECTS: Project[] = [
       ],
     },
   },
+];
+
+// SUPPORTING PROJECTS (Accessible via secondary view for deep dive)
+export const SUPPORTING_PROJECTS: Project[] = [
   {
     id: "gst-anomaly-detection",
     title: "GST Invoice Anomaly Detection & Vendor Risk Scoring",
@@ -413,7 +505,7 @@ export const FEATURED_PROJECTS: Project[] = [
     tags: ["Python", "SQL", "PostgreSQL", "Gemini API", "Tableau", "Risk Scoring"],
     githubUrl: "https://github.com/Saksham3124/gst-invoice-anomaly-detection",
     tableauUrl: "https://public.tableau.com/app/profile/kumar.saksham2703/viz/GST__/Dashboard1",
-    featured: true,
+    featured: false,
     preview: {
       type: "static",
       src: "/projects/gst-invoice-anomaly-dashboard.png",
@@ -451,7 +543,7 @@ export const FEATURED_PROJECTS: Project[] = [
       "Streamlit",
     ],
     githubUrl: "https://github.com/Saksham3124/ewaybill-data-reliability-pipeline",
-    featured: true,
+    featured: false,
     preview: {
       type: "static",
       src: "/projects/ewaybill-architecture-pipeline.jpg",
@@ -459,39 +551,6 @@ export const FEATURED_PROJECTS: Project[] = [
       isExpandable: true,
     },
   },
-  {
-    id: "payment-status-recovery",
-    title: "Payment Status Recovery",
-    category: "Product Management · Fintech",
-    targetRoleRelevance: ["Payment Reliability", "Product Management", "Fintech"],
-    tagline: "UPI Transaction Uncertainty Engine",
-    description:
-      "Designed a fintech prototype that resolves uncertain UPI payment outcomes using deterministic, evidence-based recovery logic. The system evaluates synthetic payment evidence across the remitter bank, payment switch, and beneficiary bank to distinguish confirmed failures from unresolved transactions and prevent unsafe duplicate retries.",
-    architectureHighlights: [
-      "Evidence-based transaction recovery with explicit retry-safety rules.",
-      "Transaction investigation and support-case management workflows.",
-      "Product analytics for recovery outcomes and support funnels.",
-    ],
-    metrics: [
-      { label: "Synthetic Cases", value: "13" },
-      { label: "Banking Telemetry", value: "4-Party" },
-      { label: "Automated Tests", value: "88" },
-    ],
-    tags: ["Next.js", "TypeScript", "Tailwind CSS", "Vitest"],
-    githubUrl: "https://github.com/Saksham3124/payment-status-recovery",
-    liveUrl: "https://payment-status-recovery.vercel.app",
-    featured: true,
-    preview: {
-      type: "gif",
-      src: "/Payment%20Status%20Recovery%20Walkthrough.gif",
-      alt: "Payment Status Recovery Walkthrough Interface Animation",
-      isExpandable: true,
-    },
-  },
-];
-
-// SUPPORTING PROJECTS (Accessible via secondary view for deep dive)
-export const SUPPORTING_PROJECTS: Project[] = [
   {
     id: "credit-risk-analytics",
     title: "Credit Risk Analytics & Default Prediction",

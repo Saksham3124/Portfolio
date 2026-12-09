@@ -17,6 +17,9 @@ import {
   ExternalLink,
   Layers,
   Maximize2,
+  MessageSquare,
+  Search,
+  Sparkles,
   X,
 } from "lucide-react";
 import { GithubIcon, TableauIcon } from "@/components/BrandIcons";
@@ -31,9 +34,10 @@ interface MetricItem {
 interface ModalItem {
   title: string;
   subtitle?: string;
-  src: string;
+  src?: string;
   alt: string;
   isGif?: boolean;
+  customPreview?: React.ReactNode;
 }
 
 const ProjectMetrics: React.FC<{ metrics: MetricItem[] }> = ({ metrics }) => {
@@ -237,7 +241,7 @@ const CustomerSegmentationCarousel: React.FC<{
       },
       {
         id: "promotional",
-        label: "Promotional Analysis",
+        label: "Promotions",
         src: "/projects/customer-segmentation-promotional.png",
         alt: "Dunnhumby Customer Segmentation — Promotional Opportunity & Affinity Diagnostic",
         description:
@@ -247,7 +251,16 @@ const CustomerSegmentationCarousel: React.FC<{
     []
   );
 
-  const views = customViews && customViews.length > 0 ? customViews : defaultViews;
+  const rawViews = customViews && customViews.length > 0 ? customViews : defaultViews;
+  const views = useMemo(
+    () =>
+      rawViews.map((v) =>
+        v.id === "promotional" && v.label === "Promotional Analysis"
+          ? { ...v, label: "Promotions" }
+          : v
+      ),
+    [rawViews]
+  );
 
   // Preload all 3 dashboard images in the browser before auto-rotation commences
   useEffect(() => {
@@ -374,7 +387,7 @@ const CustomerSegmentationCarousel: React.FC<{
       </InteractivePreviewFrame>
 
       {/* 3 Compact Selectors Immediately Below Preview */}
-      <div className="grid grid-cols-3 gap-1.5 mt-2.5 h-8">
+      <div className="grid grid-cols-[minmax(0,0.75fr)_minmax(0,1.45fr)_minmax(0,0.8fr)] gap-1.5 mt-2.5 h-8">
         {views.map((view, idx) => {
           const isActive = idx === activeIndex;
           return (
@@ -401,6 +414,266 @@ const CustomerSegmentationCarousel: React.FC<{
 };
 
 /**
+ * Dark-Mode UI Mockup Preview for PropFlow (Card 1)
+ */
+const PropFlowMockPreview: React.FC<{ isModal?: boolean }> = ({ isModal = false }) => {
+  return (
+    <div
+      className={`w-full h-full bg-[#090b12] text-left flex flex-col justify-between select-none overflow-hidden ${
+        isModal ? "p-4 sm:p-6 gap-4" : "p-2.5 sm:p-3 gap-2"
+      }`}
+    >
+      {/* Top App Bar */}
+      <div
+        className={`flex items-center justify-between border-b border-white/[0.08] shrink-0 ${
+          isModal ? "pb-3" : "pb-1.5"
+        }`}
+      >
+        <div className="flex items-center gap-1.5 min-w-0">
+          <div className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/10">
+            <Sparkles className={`${isModal ? "w-3.5 h-3.5" : "w-2.5 h-2.5"} text-cyan-400`} />
+            <span className={`${isModal ? "text-xs" : "text-[9px] sm:text-[10px]"} font-semibold text-white tracking-tight`}>
+              PropFlow
+            </span>
+          </div>
+          <span
+            className={`${
+              isModal ? "text-[11px] px-2 py-0.5" : "text-[7.5px] sm:text-[8.5px] px-1.5 py-0.5"
+            } font-mono rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 truncate`}
+          >
+            Claude MCP · Synced
+          </span>
+        </div>
+
+        {/* Highlighted Client Negotiation Status Badge */}
+        <span
+          className={`inline-flex items-center gap-1 rounded-full font-mono font-medium bg-amber-500/15 text-amber-300 border border-amber-400/35 shrink-0 ${
+            isModal ? "text-xs px-3 py-1" : "text-[8px] sm:text-[9px] px-2 py-0.5"
+          }`}
+        >
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+          Request Changes
+        </span>
+      </div>
+
+      {/* Main Split Workspace */}
+      <div className={`grid grid-cols-12 flex-1 min-h-0 ${isModal ? "gap-4" : "gap-2"}`}>
+        {/* Left: Proposal Builder */}
+        <div
+          className={`col-span-7 rounded-lg bg-white/[0.025] border border-white/[0.07] flex flex-col justify-between overflow-hidden ${
+            isModal ? "p-4" : "p-2"
+          }`}
+        >
+          <div>
+            <div className="flex items-center justify-between gap-1 mb-1">
+              <span className={`${isModal ? "text-sm" : "text-[9px] sm:text-[10px]"} font-semibold text-white truncate`}>
+                B2B Scope · Acme Corp
+              </span>
+              <span className={`${isModal ? "text-xs" : "text-[8px]"} font-mono text-zinc-400 shrink-0`}>
+                v2.1
+              </span>
+            </div>
+            <p className={`${isModal ? "text-xs mb-3" : "text-[7.5px] sm:text-[8px] mb-1.5"} text-zinc-400 truncate`}>
+              Generated from discovery call transcript
+            </p>
+
+            <div className={isModal ? "space-y-2" : "space-y-1"}>
+              {[
+                { step: "01", label: "Discovery & MCP Schema", price: "$6,500" },
+                { step: "02", label: "Workflow & SSO Rollout", price: "$12,000" },
+                { step: "03", label: "QA & Handoff Playbook", price: "$6,000" },
+              ].map((row) => (
+                <div
+                  key={row.step}
+                  className={`flex items-center justify-between rounded bg-white/[0.03] border border-white/[0.05] ${
+                    isModal ? "px-3 py-2" : "px-1.5 py-1"
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className={`${isModal ? "text-[11px]" : "text-[7.5px]"} font-mono text-cyan-400 shrink-0`}>
+                      {row.step}
+                    </span>
+                    <span className={`${isModal ? "text-xs" : "text-[8px] sm:text-[8.5px]"} text-zinc-200 truncate`}>
+                      {row.label}
+                    </span>
+                  </div>
+                  <span className={`${isModal ? "text-xs" : "text-[8px]"} font-mono text-zinc-300 shrink-0 ml-1`}>
+                    {row.price}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div
+            className={`flex items-center justify-between border-t border-white/[0.06] ${
+              isModal ? "pt-2.5 mt-2" : "pt-1 mt-1"
+            }`}
+          >
+            <span className={`${isModal ? "text-xs" : "text-[8px]"} font-mono text-zinc-400`}>
+              Fixed Total
+            </span>
+            <span className={`${isModal ? "text-sm" : "text-[9.5px] sm:text-[10px]"} font-bold text-white font-mono`}>
+              $24,500
+            </span>
+          </div>
+        </div>
+
+        {/* Right: Client Negotiation Panel */}
+        <div
+          className={`col-span-5 rounded-lg bg-amber-500/[0.04] border border-amber-400/20 flex flex-col justify-between overflow-hidden ${
+            isModal ? "p-4" : "p-2"
+          }`}
+        >
+          <div className={isModal ? "space-y-3" : "space-y-1.5"}>
+            <div className="flex items-center gap-1 text-amber-300">
+              <MessageSquare className={`${isModal ? "w-3.5 h-3.5" : "w-2.5 h-2.5"} shrink-0`} />
+              <span className={`${isModal ? "text-xs" : "text-[8px] sm:text-[8.5px]"} font-mono uppercase tracking-wide font-semibold truncate`}>
+                Client Review
+              </span>
+            </div>
+
+            <div className={`rounded bg-black/40 border border-white/[0.06] ${isModal ? "p-3" : "p-1.5"}`}>
+              <p className={`${isModal ? "text-xs leading-relaxed" : "text-[7.5px] sm:text-[8px] leading-snug"} text-zinc-200`}>
+                “Can we split Phase 2 into weekly milestones and include SSO?”
+              </p>
+              <div className={`${isModal ? "text-[11px] mt-2" : "text-[7px] mt-1"} font-mono text-zinc-500`}>
+                Round 2 · Revision Log
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-1 pt-1">
+            <span
+              className={`w-full text-center rounded bg-white text-zinc-950 font-semibold ${
+                isModal ? "text-xs py-1.5 px-3" : "text-[7.5px] sm:text-[8px] py-1 px-1.5"
+              }`}
+            >
+              Update via MCP
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Dark-Mode UI Mockup Preview for 100-App API & MCP Readiness Explorer (Card 2)
+ */
+const AppExplorerMockPreview: React.FC<{ isModal?: boolean }> = ({ isModal = false }) => {
+  const rows = [
+    { app: "GitHub", auth: "OAuth 2.0", api: "REST + GraphQL", mcp: "MCP Ready", mcpTone: "emerald" },
+    { app: "Slack", auth: "OAuth 2.0", api: "Web API + Events", mcp: "MCP Ready", mcpTone: "emerald" },
+    { app: "Linear", auth: "OAuth 2.0", api: "GraphQL", mcp: "MCP Ready", mcpTone: "emerald" },
+    { app: "Salesforce", auth: "OAuth + Scopes", api: "REST + Bulk", mcp: "Scoped Auth", mcpTone: "amber" },
+  ];
+
+  return (
+    <div
+      className={`w-full h-full bg-[#090b12] text-left flex flex-col justify-between select-none overflow-hidden ${
+        isModal ? "p-4 sm:p-6 gap-3.5" : "p-2 sm:p-2.5 gap-1"
+      }`}
+    >
+      {/* Top Search & Filter Strip */}
+      <div className="flex items-center justify-between gap-2 shrink-0">
+        <div
+          className={`flex items-center gap-1.5 flex-1 min-w-0 rounded-md bg-white/[0.04] border border-white/10 ${
+            isModal ? "px-3 py-1.5" : "px-2 py-0.5"
+          }`}
+        >
+          <Search className={`${isModal ? "w-3.5 h-3.5" : "w-2.5 h-2.5"} text-zinc-400 shrink-0`} />
+          <span className={`${isModal ? "text-xs" : "text-[8px] sm:text-[8.5px]"} font-mono text-zinc-400 truncate`}>
+            Filter 100 SaaS platforms...
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1 shrink-0">
+          <span
+            className={`rounded font-mono bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 ${
+              isModal ? "text-[11px] px-2.5 py-1" : "text-[7.5px] px-1.5 py-0.5"
+            }`}
+          >
+            All (100)
+          </span>
+          <span
+            className={`rounded font-mono bg-white/[0.04] text-zinc-300 border border-white/10 hidden sm:inline-block ${
+              isModal ? "text-[11px] px-2.5 py-1" : "text-[7.5px] px-1.5 py-0.5"
+            }`}
+          >
+            MCP Ready
+          </span>
+        </div>
+      </div>
+
+      {/* Matrix Table */}
+      <div className="flex-1 min-h-0 rounded-lg border border-white/[0.07] bg-white/[0.015] overflow-hidden flex flex-col">
+        {/* Table Header */}
+        <div
+          className={`grid grid-cols-12 items-center border-b border-white/[0.07] bg-white/[0.03] font-mono uppercase text-zinc-400 shrink-0 ${
+            isModal ? "px-3.5 py-2 text-[11px]" : "px-2 py-0.5 text-[7px] sm:text-[7.5px]"
+          }`}
+        >
+          <span className="col-span-3">SaaS Tool</span>
+          <span className="col-span-3">Auth Type</span>
+          <span className="col-span-3">API Surface</span>
+          <span className="col-span-3 text-right">MCP Readiness</span>
+        </div>
+
+        {/* Rows */}
+        <div className="flex-1 min-h-0 flex flex-col justify-evenly divide-y divide-white/[0.05]">
+          {rows.map((r) => (
+            <div
+              key={r.app}
+              className={`grid grid-cols-12 items-center ${
+                isModal ? "px-3.5 py-2" : "px-2 py-0.5"
+              }`}
+            >
+              <span className={`col-span-3 font-semibold text-white truncate ${isModal ? "text-xs" : "text-[8px] sm:text-[9px]"}`}>
+                {r.app}
+              </span>
+              <span className="col-span-3 pr-1">
+                <span
+                  className={`inline-block rounded font-mono bg-blue-500/10 text-blue-300 border border-blue-500/20 truncate max-w-full ${
+                    isModal ? "text-[11px] px-2 py-0.5" : "text-[7px] sm:text-[7.5px] px-1 py-px"
+                  }`}
+                >
+                  {r.auth}
+                </span>
+              </span>
+              <span className={`col-span-3 font-mono text-zinc-300 truncate ${isModal ? "text-[11px]" : "text-[7.5px] sm:text-[8px]"}`}>
+                {r.api}
+              </span>
+              <span className="col-span-3 text-right">
+                <span
+                  className={`inline-block rounded-full font-mono border ${
+                    r.mcpTone === "emerald"
+                      ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                      : "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                  } ${isModal ? "text-[11px] px-2.5 py-0.5" : "text-[7px] sm:text-[7.5px] px-1.5 py-px"}`}
+                >
+                  {r.mcp}
+                </span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Footer Status */}
+      <div className="flex items-center justify-between text-zinc-500 font-mono shrink-0">
+        <span className={isModal ? "text-[11px]" : "text-[7.5px]"}>
+          3 Evaluation Dimensions · Rubric Scored
+        </span>
+        <span className={isModal ? "text-[11px] text-zinc-400" : "text-[7.5px] text-zinc-400"}>
+          Vercel Explorer
+        </span>
+      </div>
+    </div>
+  );
+};
+
+/**
  * Visual Preview Renderer for Project Cards:
  * Supports dynamic admin preview configurations and default fallbacks.
  */
@@ -420,7 +693,7 @@ const ProjectVisualPreview: React.FC<{
     );
   }
 
-  // 2. Explicit preview object from Admin CMS
+  // 2. Explicit preview object from Admin CMS (whenever an image/GIF/video asset URL is set)
   if (preview?.src) {
     const isVideo = preview.type === "video";
     const isGif = preview.type === "gif";
@@ -462,7 +735,49 @@ const ProjectVisualPreview: React.FC<{
     );
   }
 
-  // 3. Fallbacks for original four projects if preview is omitted:
+  // 3. Built-in Dark-Mode UI Mockups & Default Fallbacks (active when no custom screenshot URL is uploaded)
+  if (project.id === "propflow") {
+    return (
+      <div className="mb-5">
+        <InteractivePreviewFrame
+          onClick={() =>
+            onOpenModal({
+              title: project.title,
+              subtitle: project.tagline,
+              alt: "PropFlow AI B2B Proposal & Negotiation Workflow Preview",
+              customPreview: <PropFlowMockPreview isModal />,
+            })
+          }
+          isExpandable={preview?.isExpandable !== false}
+          title="Click to expand PropFlow UI preview"
+        >
+          <PropFlowMockPreview />
+        </InteractivePreviewFrame>
+      </div>
+    );
+  }
+
+  if (project.id === "composio-app-research") {
+    return (
+      <div className="mb-5">
+        <InteractivePreviewFrame
+          onClick={() =>
+            onOpenModal({
+              title: project.title,
+              subtitle: project.tagline,
+              alt: "100-App API & MCP Readiness Explorer Preview",
+              customPreview: <AppExplorerMockPreview isModal />,
+            })
+          }
+          isExpandable={preview?.isExpandable !== false}
+          title="Click to expand 100-App Explorer UI preview"
+        >
+          <AppExplorerMockPreview />
+        </InteractivePreviewFrame>
+      </div>
+    );
+  }
+
   if (project.id === "gst-anomaly-detection") {
     return (
       <div className="mb-5">
@@ -635,17 +950,27 @@ const ImageLightboxModal: React.FC<{
 
             {/* Modal Image Viewport */}
             <div className="relative w-full flex-1 min-h-0 flex items-center justify-center p-2 sm:p-4 bg-black/75 overflow-auto">
-              <img
-                src={item.src}
-                alt={item.alt}
-                className="max-h-[74vh] w-auto max-w-full object-contain rounded-lg shadow-xl"
-              />
+              {item.customPreview ? (
+                <div className="w-full max-w-4xl aspect-[16/9] rounded-xl overflow-hidden border border-white/10 shadow-2xl">
+                  {item.customPreview}
+                </div>
+              ) : (
+                <img
+                  src={item.src}
+                  alt={item.alt}
+                  className="max-h-[74vh] w-auto max-w-full object-contain rounded-lg shadow-xl"
+                />
+              )}
             </div>
 
             {/* Modal Footer */}
             <div className="px-4 py-2 border-t border-white/[0.06] bg-white/[0.02] flex items-center justify-between text-[11px] text-zinc-400 font-mono shrink-0">
               <span>
-                {item.isGif ? "Looping Walkthrough Preview" : "High-Resolution Preview"}
+                {item.isGif
+                  ? "Looping Walkthrough Preview"
+                  : item.customPreview
+                  ? "Interactive UI Preview"
+                  : "High-Resolution Preview"}
               </span>
               <span className="hidden sm:inline">Press Esc or click outside to dismiss</span>
             </div>
@@ -657,6 +982,152 @@ const ImageLightboxModal: React.FC<{
   );
 };
 
+const ProjectCard: React.FC<{
+  project: Project;
+  idx: number;
+  onOpenModal: (item: ModalItem) => void;
+}> = ({ project, idx, onOpenModal }) => {
+  const shouldReduceMotion = useReducedMotion();
+
+  const fadeUp = {
+    initial: shouldReduceMotion ? false : { opacity: 0, y: 14 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, margin: "20px" },
+    transition: { duration: 0.45, delay: 0.08 + idx * 0.08, ease: "easeOut" as const },
+  };
+
+  return (
+    <motion.article
+      {...fadeUp}
+      whileHover={shouldReduceMotion ? {} : { y: -6, scale: 1.008 }}
+      transition={{ type: "spring", stiffness: 350, damping: 25 }}
+      className="clean-card rounded-2xl p-6 sm:p-7 border border-white/[0.08] flex flex-col justify-between"
+    >
+      <div>
+        {/* Category & Badge */}
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <motion.span
+            whileHover={shouldReduceMotion ? {} : { scale: 1.05, y: -1 }}
+            transition={{ type: "spring", stiffness: 450, damping: 18 }}
+            className="text-[11px] font-mono font-medium px-2.5 py-1 rounded-full bg-white/[0.05] text-zinc-300 border border-white/10 inline-block cursor-default"
+          >
+            {project.category}
+          </motion.span>
+          <span className="text-[10px] font-mono text-zinc-400">
+            {project.targetRoleRelevance[0]}
+          </span>
+        </div>
+
+        {/* Title & Tagline */}
+        <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight mb-2">
+          {project.title}
+        </h3>
+        <p className="text-xs font-medium text-zinc-400 mb-4 leading-relaxed">
+          {project.tagline}
+        </p>
+
+        {/* Visual Preview Area */}
+        <ProjectVisualPreview project={project} onOpenModal={onOpenModal} />
+
+        {/* Description */}
+        <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed mb-6">
+          {project.description}
+        </p>
+
+        {/* Metrics Strip */}
+        <ProjectMetrics metrics={project.metrics} />
+
+        {/* Key Outcomes / Architecture Highlights */}
+        <div className="mb-6">
+          <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-2.5 flex items-center gap-1.5">
+            <Layers className="w-3 h-3 text-zinc-400" />
+            <span>Key Outcomes</span>
+          </div>
+          <ul className="space-y-1.5">
+            {project.architectureHighlights.slice(0, 4).map((h, hIdx) => (
+              <li key={hIdx} className="text-xs text-zinc-400 flex items-start gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5" />
+                <span className="leading-snug">{h}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Technology Tags with Bouncy Hover Pop */}
+        <div className="flex flex-wrap gap-1.5 mb-6">
+          {project.tags.map((tag) => (
+            <motion.span
+              key={tag}
+              whileHover={shouldReduceMotion ? {} : { scale: 1.08, y: -1.5 }}
+              transition={{ type: "spring", stiffness: 450, damping: 16 }}
+              className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.03] text-zinc-400 border border-white/10 hover:border-white/30 hover:text-zinc-200 transition-colors inline-block cursor-default"
+            >
+              {tag}
+            </motion.span>
+          ))}
+        </div>
+      </div>
+
+      {/* Action Buttons: Only show links that actually exist */}
+      <div className="pt-4 border-t border-white/[0.07] flex flex-wrap items-center gap-2 mt-auto">
+        {project.liveUrl && (
+          <motion.a
+            href={project.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cursor="project"
+            whileHover={shouldReduceMotion ? {} : { scale: 1.04, y: -1.5 }}
+            whileTap={shouldReduceMotion ? {} : { scale: 0.96 }}
+            transition={{ type: "spring", stiffness: 450, damping: 20 }}
+            className="pill-button pill-button-primary text-xs py-1.5 px-3"
+            title="View Live Demo"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            <span>Live Demo</span>
+            <ArrowUpRight className="w-3 h-3" />
+          </motion.a>
+        )}
+
+        {project.tableauUrl && (
+          <motion.a
+            href={project.tableauUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cursor="project"
+            whileHover={shouldReduceMotion ? {} : { scale: 1.04, y: -1.5 }}
+            whileTap={shouldReduceMotion ? {} : { scale: 0.96 }}
+            transition={{ type: "spring", stiffness: 450, damping: 20 }}
+            className="pill-button pill-button-primary text-xs py-1.5 px-3"
+            title="View live Tableau Dashboard"
+          >
+            <TableauIcon className="w-3.5 h-3.5" />
+            <span>Tableau Dashboard</span>
+            <ArrowUpRight className="w-3 h-3" />
+          </motion.a>
+        )}
+
+        {project.githubUrl && (
+          <motion.a
+            href={project.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cursor="project"
+            whileHover={shouldReduceMotion ? {} : { scale: 1.04, y: -1.5 }}
+            whileTap={shouldReduceMotion ? {} : { scale: 0.96 }}
+            transition={{ type: "spring", stiffness: 450, damping: 20 }}
+            className="pill-button text-xs py-1.5 px-3"
+            title="View GitHub Codebase"
+          >
+            <GithubIcon className="w-3.5 h-3.5 text-zinc-300" />
+            <span>GitHub Codebase</span>
+            <ArrowUpRight className="w-3 h-3 text-zinc-400" />
+          </motion.a>
+        )}
+      </div>
+    </motion.article>
+  );
+};
+
 export const Projects: React.FC = () => {
   const [showSupporting, setShowSupporting] = useState(false);
   const [modalItem, setModalItem] = useState<ModalItem | null>(null);
@@ -665,17 +1136,26 @@ export const Projects: React.FC = () => {
   const featuredProjects = data?.featuredProjects || FEATURED_PROJECTS;
   const supportingProjects = data?.supportingProjects || SUPPORTING_PROJECTS;
 
+  const richSupportingProjects = useMemo(
+    () => supportingProjects.filter((sp) => sp.preview && sp.preview.type !== "none"),
+    [supportingProjects]
+  );
+  const compactSupportingProjects = useMemo(
+    () => supportingProjects.filter((sp) => !sp.preview || sp.preview.type === "none"),
+    [supportingProjects]
+  );
+
   const featuredHeading = data?.featuredProjectsHeading || "Work & Flagship Projects";
   const featuredSubtitle =
     data?.featuredProjectsSubtitle ||
-    "Evidence-based projects supporting customer opportunity modeling, forensic anomaly detection, regulatory data reliability, and payment uncertainty recovery.";
+    "Selected projects where I have applied product thinking, AI workflows, and growth analytics to solve real-world business problems.";
   const supportingHeading = data?.supportingProjectsHeading || "Supporting Analytical Projects";
   const supportingSubtitle =
     data?.supportingProjectsSubtitle ||
-    "Secondary systems and analytical pipelines (e.g. Credit Risk Scorecard Engine).";
+    "Additional data engineering, risk analytics, and secondary pipelines (GST Risk, E-Way Bill, Credit Risk, Rail Telemetry).";
   const supportingBtnText =
     data?.supportingProjectsButtonText ||
-    "Inspect Supporting Pipelines (Credit Risk, Rail Telemetry, Financial Modeling)";
+    "Inspect Supporting Pipelines (GST Risk, E-Way Bill, Credit Risk, Rail Telemetry)";
 
   const fadeUp = (delay = 0) => ({
     initial: shouldReduceMotion ? false : { opacity: 0, y: 14 },
@@ -705,138 +1185,12 @@ export const Projects: React.FC = () => {
         {/* Flagship Projects Grid (Balanced 2x2 on Desktop, Clean Stacking on Mobile) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
           {featuredProjects.map((project, idx) => (
-            <motion.article
+            <ProjectCard
               key={project.id}
-              {...fadeUp(0.08 + idx * 0.08)}
-              whileHover={shouldReduceMotion ? {} : { y: -6, scale: 1.008 }}
-              transition={{ type: "spring", stiffness: 350, damping: 25 }}
-              className="clean-card rounded-2xl p-6 sm:p-7 border border-white/[0.08] flex flex-col justify-between"
-            >
-              <div>
-                {/* Category & Badge */}
-                <div className="flex items-center justify-between gap-2 mb-4">
-                  <motion.span
-                    whileHover={shouldReduceMotion ? {} : { scale: 1.05, y: -1 }}
-                    transition={{ type: "spring", stiffness: 450, damping: 18 }}
-                    className="text-[11px] font-mono font-medium px-2.5 py-1 rounded-full bg-white/[0.05] text-zinc-300 border border-white/10 inline-block cursor-default"
-                  >
-                    {project.category}
-                  </motion.span>
-                  <span className="text-[10px] font-mono text-zinc-400">
-                    {project.targetRoleRelevance[0]}
-                  </span>
-                </div>
-
-                {/* Title & Tagline */}
-                <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight mb-2">
-                  {project.title}
-                </h3>
-                <p className="text-xs font-medium text-zinc-400 mb-4 leading-relaxed">
-                  {project.tagline}
-                </p>
-
-                {/* Visual Preview Area */}
-                <ProjectVisualPreview
-                  project={project}
-                  onOpenModal={(item) => setModalItem(item)}
-                />
-
-                {/* Description */}
-                <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed mb-6">
-                  {project.description}
-                </p>
-
-                {/* Metrics Strip */}
-                <ProjectMetrics metrics={project.metrics} />
-
-                {/* Architecture Highlights */}
-                <div className="mb-6">
-                  <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-2.5 flex items-center gap-1.5">
-                    <Layers className="w-3 h-3 text-zinc-400" />
-                    <span>Technical Highlights</span>
-                  </div>
-                  <ul className="space-y-1.5">
-                    {project.architectureHighlights.slice(0, 4).map((h, hIdx) => (
-                      <li key={hIdx} className="text-xs text-zinc-400 flex items-start gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5" />
-                        <span className="leading-snug">{h}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Technology Tags with Bouncy Hover Pop */}
-                <div className="flex flex-wrap gap-1.5 mb-6">
-                  {project.tags.map((tag) => (
-                    <motion.span
-                      key={tag}
-                      whileHover={shouldReduceMotion ? {} : { scale: 1.08, y: -1.5 }}
-                      transition={{ type: "spring", stiffness: 450, damping: 16 }}
-                      className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.03] text-zinc-400 border border-white/10 hover:border-white/30 hover:text-zinc-200 transition-colors inline-block cursor-default"
-                    >
-                      {tag}
-                    </motion.span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Action Buttons: Only show links that actually exist */}
-              <div className="pt-4 border-t border-white/[0.07] flex flex-wrap items-center gap-2 mt-auto">
-                {project.liveUrl && (
-                  <motion.a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-cursor="project"
-                    whileHover={shouldReduceMotion ? {} : { scale: 1.04, y: -1.5 }}
-                    whileTap={shouldReduceMotion ? {} : { scale: 0.96 }}
-                    transition={{ type: "spring", stiffness: 450, damping: 20 }}
-                    className="pill-button pill-button-primary text-xs py-1.5 px-3"
-                    title="View Live Demo"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                    <span>Live Demo</span>
-                    <ArrowUpRight className="w-3 h-3" />
-                  </motion.a>
-                )}
-
-                {project.tableauUrl && (
-                  <motion.a
-                    href={project.tableauUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-cursor="project"
-                    whileHover={shouldReduceMotion ? {} : { scale: 1.04, y: -1.5 }}
-                    whileTap={shouldReduceMotion ? {} : { scale: 0.96 }}
-                    transition={{ type: "spring", stiffness: 450, damping: 20 }}
-                    className="pill-button pill-button-primary text-xs py-1.5 px-3"
-                    title="View live Tableau Dashboard"
-                  >
-                    <TableauIcon className="w-3.5 h-3.5" />
-                    <span>Tableau Dashboard</span>
-                    <ArrowUpRight className="w-3 h-3" />
-                  </motion.a>
-                )}
-
-                {project.githubUrl && (
-                  <motion.a
-                    href={project.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-cursor="project"
-                    whileHover={shouldReduceMotion ? {} : { scale: 1.04, y: -1.5 }}
-                    whileTap={shouldReduceMotion ? {} : { scale: 0.96 }}
-                    transition={{ type: "spring", stiffness: 450, damping: 20 }}
-                    className="pill-button text-xs py-1.5 px-3"
-                    title="View GitHub Codebase"
-                  >
-                    <GithubIcon className="w-3.5 h-3.5 text-zinc-300" />
-                    <span>GitHub Codebase</span>
-                    <ArrowUpRight className="w-3 h-3 text-zinc-400" />
-                  </motion.a>
-                )}
-              </div>
-            </motion.article>
+              project={project}
+              idx={idx}
+              onOpenModal={(item) => setModalItem(item)}
+            />
           ))}
         </div>
 
@@ -865,67 +1219,85 @@ export const Projects: React.FC = () => {
               initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ type: "spring", stiffness: 350, damping: 25 }}
-              className="overflow-hidden mt-8 text-left space-y-4"
+              className="overflow-hidden mt-8 text-left space-y-6"
             >
               <div className="mb-4 pb-3 border-b border-white/[0.06]">
                 <h4 className="text-sm font-semibold text-white tracking-tight">{supportingHeading}</h4>
                 <p className="text-xs text-zinc-400 mt-0.5">{supportingSubtitle}</p>
               </div>
-              {supportingProjects.map((sp) => (
-                <motion.div
-                  key={sp.id}
-                  whileHover={shouldReduceMotion ? {} : { y: -3, scale: 1.008 }}
-                  transition={{ type: "spring", stiffness: 350, damping: 22 }}
-                  className="clean-card p-6 rounded-xl border border-white/[0.06]"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                    <h4 className="text-base font-semibold text-white">{sp.title}</h4>
-                    <div className="flex flex-wrap gap-1">
-                      {sp.targetRoleRelevance.map((r) => (
-                        <span
-                          key={r}
-                          className="text-[10px] font-mono text-zinc-400 bg-white/[0.03] px-2 py-0.5 rounded border border-white/5"
-                        >
-                          {r}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <p className="text-xs text-zinc-400 mb-3">{sp.description}</p>
-                  <div className="flex items-center gap-4">
-                    {sp.tableauUrl && (
-                      <motion.a
-                        href={sp.tableauUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        data-cursor="project"
-                        whileHover={shouldReduceMotion ? {} : { scale: 1.05, x: 2 }}
-                        whileTap={shouldReduceMotion ? {} : { scale: 0.96 }}
-                        transition={{ type: "spring", stiffness: 450, damping: 18 }}
-                        className="inline-flex items-center gap-1.5 text-xs text-blue-400 hover:text-blue-300 transition-colors cursor-pointer"
-                      >
-                        <TableauIcon className="w-3.5 h-3.5" />
-                        <span>View Dashboard ↗</span>
-                      </motion.a>
-                    )}
-                    {sp.githubUrl && (
-                      <motion.a
-                        href={sp.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        data-cursor="project"
-                        whileHover={shouldReduceMotion ? {} : { scale: 1.05, x: 2 }}
-                        whileTap={shouldReduceMotion ? {} : { scale: 0.96 }}
-                        transition={{ type: "spring", stiffness: 450, damping: 18 }}
-                        className="inline-flex items-center gap-1.5 text-xs text-zinc-300 hover:text-white transition-colors cursor-pointer"
-                      >
-                        <GithubIcon className="w-3.5 h-3.5" />
-                        <span>View Codebase ↗</span>
-                      </motion.a>
-                    )}
-                  </div>
-                </motion.div>
-              ))}
+
+              {richSupportingProjects.length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+                  {richSupportingProjects.map((sp, idx) => (
+                    <ProjectCard
+                      key={sp.id}
+                      project={sp}
+                      idx={idx}
+                      onOpenModal={(item) => setModalItem(item)}
+                    />
+                  ))}
+                </div>
+              )}
+
+              {compactSupportingProjects.length > 0 && (
+                <div className="space-y-4">
+                  {compactSupportingProjects.map((sp) => (
+                    <motion.div
+                      key={sp.id}
+                      whileHover={shouldReduceMotion ? {} : { y: -3, scale: 1.008 }}
+                      transition={{ type: "spring", stiffness: 350, damping: 22 }}
+                      className="clean-card p-6 rounded-xl border border-white/[0.06]"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                        <h4 className="text-base font-semibold text-white">{sp.title}</h4>
+                        <div className="flex flex-wrap gap-1">
+                          {sp.targetRoleRelevance.map((r) => (
+                            <span
+                              key={r}
+                              className="text-[10px] font-mono text-zinc-400 bg-white/[0.03] px-2 py-0.5 rounded border border-white/5"
+                            >
+                              {r}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      <p className="text-xs text-zinc-400 mb-3">{sp.description}</p>
+                      <div className="flex items-center gap-4">
+                        {sp.tableauUrl && (
+                          <motion.a
+                            href={sp.tableauUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            data-cursor="project"
+                            whileHover={shouldReduceMotion ? {} : { scale: 1.05, x: 2 }}
+                            whileTap={shouldReduceMotion ? {} : { scale: 0.96 }}
+                            transition={{ type: "spring", stiffness: 450, damping: 18 }}
+                            className="inline-flex items-center gap-1.5 text-xs text-blue-400 hover:text-blue-300 transition-colors cursor-pointer"
+                          >
+                            <TableauIcon className="w-3.5 h-3.5" />
+                            <span>View Dashboard ↗</span>
+                          </motion.a>
+                        )}
+                        {sp.githubUrl && (
+                          <motion.a
+                            href={sp.githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            data-cursor="project"
+                            whileHover={shouldReduceMotion ? {} : { scale: 1.05, x: 2 }}
+                            whileTap={shouldReduceMotion ? {} : { scale: 0.96 }}
+                            transition={{ type: "spring", stiffness: 450, damping: 18 }}
+                            className="inline-flex items-center gap-1.5 text-xs text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                          >
+                            <GithubIcon className="w-3.5 h-3.5" />
+                            <span>View Codebase ↗</span>
+                          </motion.a>
+                        )}
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              )}
             </motion.div>
           )}
         </motion.div>
