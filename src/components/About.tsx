@@ -108,8 +108,10 @@ export const About: React.FC = () => {
           </h2>
 
           <p className="text-zinc-400 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
-            {about.subheading ||
-              "How I break down ambiguous business and user problems into clear hypotheses, fast prototypes, and measurable outcomes."}
+            {(data.personalInfo as { coreProfessionalNarrative?: string; coreNarrative?: string })
+              ?.coreProfessionalNarrative ||
+              data.personalInfo?.coreNarrative ||
+              about.subheading}
           </p>
         </motion.div>
 
