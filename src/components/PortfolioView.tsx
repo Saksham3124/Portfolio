@@ -59,7 +59,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = () => {
   useEffect(() => {
     const handleScroll = () => {
       if (typeof window === "undefined") return;
-      if (window.innerWidth < 640) {
+      if (window.innerWidth < 1024 || window.innerHeight < 700) {
         setHeroOpacity(1);
         return;
       }
@@ -90,8 +90,12 @@ export const PortfolioView: React.FC<PortfolioViewProps> = () => {
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
     handleScroll();
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   const handleOpenResumeModal = () => {
@@ -129,7 +133,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = () => {
               pointerEvents: heroOpacity < 0.1 ? "none" : "auto",
               transition: "opacity 0.15s ease-out",
             }}
-            className="relative sm:sticky sm:top-0 min-h-[100svh] sm:h-screen w-full z-0 sm:overflow-hidden"
+            className="relative [@media(min-width:1024px)_and_(min-height:700px)]:sticky [@media(min-width:1024px)_and_(min-height:700px)]:top-0 min-h-[100svh] lg:min-h-[700px] [@media(min-width:1024px)_and_(min-height:700px)]:h-screen w-full z-0 overflow-x-hidden [@media(min-width:1024px)_and_(min-height:700px)]:overflow-hidden"
           >
             <Hero onRequestResume={handleOpenResumeModal} />
           </div>

@@ -57,6 +57,10 @@ export const About: React.FC = () => {
   };
 
   const frameworkSteps = (about.pillars || []).slice(0, 3);
+  const mobileDomainOrder = ["product", "ai", "growth", "analytics"];
+  const mobileDomainPins = [...DOMAIN_PINS].sort(
+    (a, b) => mobileDomainOrder.indexOf(a.id) - mobileDomainOrder.indexOf(b.id)
+  );
 
   return (
     <div className="pt-2 sm:pt-4 pb-12 sm:pb-16 px-4 sm:px-8">
@@ -73,7 +77,7 @@ export const About: React.FC = () => {
             </h2>
           </div>
           <div className="grid grid-cols-2 gap-2.5">
-            {DOMAIN_PINS.map((pin) => {
+            {mobileDomainPins.map((pin) => {
               const Icon = pin.icon;
               return (
                 <div

@@ -39,11 +39,11 @@ export const DOMAIN_PINS: DomainPin[] = [
     icon: Box,
     nodeX: 50,
     nodeY: 50,
-    pinX: 47,
-    pinY: 20,
-    controlX: 48,
-    controlY: 34,
-    style: { top: "6%", left: "26%" },
+    pinX: 50,
+    pinY: 21,
+    controlX: 48.5,
+    controlY: 35,
+    style: { top: "3%", left: "0%", right: "0%", marginLeft: "auto", marginRight: "auto" },
   },
   {
     id: "ai",
@@ -56,7 +56,7 @@ export const DOMAIN_PINS: DomainPin[] = [
     pinY: 50,
     controlX: 46,
     controlY: 50,
-    style: { top: "41%", left: "0%" },
+    style: { top: "40%", left: "0%" },
   },
   {
     id: "analytics",
@@ -65,11 +65,11 @@ export const DOMAIN_PINS: DomainPin[] = [
     icon: BarChart3,
     nodeX: 50,
     nodeY: 50,
-    pinX: 47,
-    pinY: 76,
-    controlX: 48,
-    controlY: 64,
-    style: { top: "76%", left: "26%" },
+    pinX: 50,
+    pinY: 73,
+    controlX: 51.5,
+    controlY: 62,
+    style: { top: "73%", left: "0%", right: "0%", marginLeft: "auto", marginRight: "auto" },
   },
   {
     id: "growth",
@@ -78,11 +78,11 @@ export const DOMAIN_PINS: DomainPin[] = [
     icon: TrendingUp,
     nodeX: 50,
     nodeY: 50,
-    pinX: 56,
+    pinX: 58,
     pinY: 50,
-    controlX: 53,
+    controlX: 54,
     controlY: 50,
-    style: { top: "41%", left: "54%" },
+    style: { top: "40%", right: "0%" },
   },
 ];
 
@@ -386,7 +386,7 @@ export const Hero: React.FC<HeroProps> = ({ onRequestResume }) => {
     <section
       ref={containerRef}
       id="hero"
-      className="relative w-full min-h-[100svh] sm:h-screen sm:min-h-[700px] flex flex-col justify-between overflow-x-hidden sm:overflow-hidden bg-[#030304] select-none"
+      className="relative w-full min-h-[100svh] lg:min-h-[700px] [@media(min-width:1024px)_and_(min-height:700px)]:h-screen [@media(min-width:1024px)_and_(min-height:700px)]:overflow-hidden flex flex-col justify-between overflow-x-hidden bg-[#030304] select-none"
     >
       {/* 1. Ambient Background Video (Toned-down opacity so headline is primary) */}
       {videoEnabled && !videoError && (
@@ -413,7 +413,7 @@ export const Hero: React.FC<HeroProps> = ({ onRequestResume }) => {
       <HeroCanvas containerRef={containerRef} />
 
       {/* 4. Main Two-Column Hero Composition (Consistent Top Inset & Decoupled Grid) */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex-1 flex flex-col justify-center pt-[calc(env(safe-area-inset-top,0px)+4rem)] sm:pt-16 lg:pt-20 xl:pt-20 pb-2">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex-1 flex flex-col justify-center pt-[calc(env(safe-area-inset-top,0px)+4rem)] sm:pt-20 lg:pt-20 xl:pt-20 pb-4 sm:pb-6 lg:pb-2">
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8">
           
           {/* LEFT COLUMN: Widened Left-Aligned Headline, Positioning & Action CTAs */}
@@ -490,7 +490,7 @@ export const Hero: React.FC<HeroProps> = ({ onRequestResume }) => {
             {/* Action Control Buttons Matching Mockup */}
             <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
               <motion.a
-                href="#projects"
+                href="#work"
                 onClick={handleScrollToWork}
                 whileHover={shouldReduceMotion ? {} : { scale: 1.04, y: -2 }}
                 whileTap={shouldReduceMotion ? {} : { scale: 0.96 }}
@@ -559,7 +559,7 @@ export const Hero: React.FC<HeroProps> = ({ onRequestResume }) => {
           </div>
 
           {/* RIGHT COLUMN: Dedicated Vertically-Centered Domain Visualization (Desktop & Tablet only) */}
-          <div className="hidden sm:flex w-full lg:col-span-5 xl:col-span-5 items-center justify-center relative pointer-events-auto sm:h-[420px] lg:h-[450px] xl:h-[480px]">
+          <div className="hidden sm:flex w-full lg:col-span-5 xl:col-span-5 items-center justify-center relative pointer-events-auto sm:h-[440px] lg:h-[460px] xl:h-[480px]">
             
             {/* Desktop Floating Constellation Visualization Container */}
             <div className="relative w-full max-w-[460px] sm:max-w-[480px] xl:max-w-[500px] h-full flex items-center justify-center">
@@ -643,7 +643,7 @@ export const Hero: React.FC<HeroProps> = ({ onRequestResume }) => {
                       style={pin.style}
                       whileHover={shouldReduceMotion ? {} : { scale: 1.03 }}
                       transition={{ type: "spring", stiffness: 400, damping: 22 }}
-                      className={`absolute z-20 flex items-center gap-2.5 p-2.5 lg:p-3 rounded-2xl bg-[#070b14]/85 backdrop-blur-md border transition-all duration-300 cursor-default select-none w-[195px] sm:w-[202px] max-w-[202px] ${
+                      className={`absolute z-20 flex items-center gap-2 xl:gap-2.5 p-2.5 xl:p-3 rounded-2xl bg-[#070b14]/85 backdrop-blur-md border transition-all duration-300 cursor-default select-none w-[195px] sm:w-[200px] lg:w-[170px] xl:w-[202px] ${
                         isHovered
                           ? "border-cyan-400/70 shadow-[0_0_25px_rgba(6,182,212,0.35)] opacity-100 z-30"
                           : isOtherHovered
@@ -653,21 +653,21 @@ export const Hero: React.FC<HeroProps> = ({ onRequestResume }) => {
                     >
                       {/* Circular Icon Accent Badge */}
                       <div
-                        className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 ${
+                        className={`w-8 h-8 sm:w-9 sm:h-9 xl:w-10 xl:h-10 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 ${
                           isHovered
                             ? "bg-cyan-500/20 border border-cyan-400 text-cyan-200 shadow-[0_0_15px_rgba(6,182,212,0.4)]"
                             : "bg-[#0b1728]/90 border border-cyan-500/30 text-cyan-400"
                         }`}
                       >
-                        <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
+                        <Icon className="w-4 h-4 xl:w-4.5 xl:h-4.5" />
                       </div>
 
                       {/* Text Details */}
                       <div className="flex flex-col text-left">
-                        <span className="text-xs sm:text-sm font-semibold text-white tracking-tight">
+                        <span className="text-xs sm:text-[13px] lg:text-xs xl:text-sm font-semibold text-white tracking-tight">
                           {pin.title}
                         </span>
-                        <span className="text-[10px] sm:text-[11px] text-zinc-400 leading-snug mt-0.5">
+                        <span className="text-[10px] xl:text-[11px] text-zinc-400 leading-snug mt-0.5">
                           {pin.subtitle}
                         </span>
                       </div>
