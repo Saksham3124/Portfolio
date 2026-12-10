@@ -209,7 +209,7 @@ export const RequestResumeModal: React.FC<RequestResumeModalProps> = ({
                   <option value="Product Management / Product Ops">Product Management / Product Ops</option>
                   <option value="AI Generalist / AI Workflows">AI Generalist / AI Workflows</option>
                   <option value="Growth & Strategy">Growth & Strategy</option>
-                  <option value="Founder's Office / Generalist">Founder's Office / Generalist</option>
+                  <option value="Founder's Office / Generalist">Founder&apos;s Office / Generalist</option>
                   <option value="Product & Business Analytics">Product & Business Analytics</option>
                   <option value="Other / General Inquiry">Other / General Inquiry</option>
                 </select>
