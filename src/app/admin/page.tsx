@@ -440,11 +440,18 @@ export default function AdminPage() {
       if (!res.ok) {
         showToast(resData.error || "Failed to reset content", "error");
       } else {
+        if (typeof window !== "undefined") {
+          try {
+            localStorage.removeItem("portfolio_cached_data");
+          } catch {
+            // Ignore storage errors
+          }
+        }
         setData(resData.data || DEFAULT_PORTFOLIO_CONTENT);
         setIsDirty(false);
         setShowResetConfirmModal(false);
         showToast("Portfolio content restored to original defaults.");
-        window.dispatchEvent(new Event("portfolio-data-updated"));
+        window.dispatchEvent(new Event("portfolio_data_updated"));
       }
     } catch {
       showToast("Error resetting portfolio content", "error");
@@ -723,6 +730,7 @@ export default function AdminPage() {
     const updatedData: PortfolioContentData = {
       ...data,
       cmsSeedVersion: CMS_SEED_VERSION,
+      updatedAt: new Date().toISOString(),
       [listKey]: updatedList,
     };
 
@@ -852,6 +860,7 @@ export default function AdminPage() {
     const updatedData: PortfolioContentData = {
       ...data,
       cmsSeedVersion: CMS_SEED_VERSION,
+      updatedAt: new Date().toISOString(),
       featuredProjects: updatedFeatured,
       supportingProjects: updatedSupporting,
     };
@@ -892,6 +901,7 @@ export default function AdminPage() {
     const updatedData: PortfolioContentData = {
       ...data,
       cmsSeedVersion: CMS_SEED_VERSION,
+      updatedAt: new Date().toISOString(),
       [listKey]: updatedList,
     };
 
@@ -935,6 +945,7 @@ export default function AdminPage() {
     const updatedData: PortfolioContentData = {
       ...data,
       cmsSeedVersion: CMS_SEED_VERSION,
+      updatedAt: new Date().toISOString(),
       [sourceKey]: updatedSource,
       [targetKey]: updatedTarget,
     };
@@ -948,7 +959,28 @@ export default function AdminPage() {
       } catch {}
     }
 
-    showToast(`Moved "${project.title}" to ${!currentlyFeatured ? "Flagship" : "Supporting"} projects`, "success");
+    try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      const token =
+        (typeof window !== "undefined" ? localStorage.getItem("portfolio_github_token") : null) ||
+        gitHubToken.trim();
+      if (token) headers["x-github-token"] = token;
+
+      const res = await fetch("/api/admin/portfolio-data", {
+        method: "POST",
+        headers,
+        body: JSON.stringify(updatedData),
+      });
+      if (!res.ok) {
+        throw new Error("Failed to persist project status");
+      }
+      showToast(`Moved "${project.title}" to ${!currentlyFeatured ? "Flagship" : "Supporting"} projects`, "success");
+    } catch {
+      showToast(
+        `Moved "${project.title}" in local session. Click "Save All Changes" to persist.`,
+        "success"
+      );
+    }
   };
 
   // Experience helpers

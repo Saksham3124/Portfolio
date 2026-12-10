@@ -64,7 +64,15 @@ export function getPortfolioData(): PortfolioContentData {
       candidatePath = primaryPath;
     }
   } else if (hasTemp) {
-    candidatePath = tempPath;
+    try {
+      const tempRaw = fs.readFileSync(tempPath, "utf-8");
+      const tempParsed = JSON.parse(tempRaw);
+      if (tempParsed?.cmsSeedVersion === CMS_SEED_VERSION) {
+        candidatePath = tempPath;
+      }
+    } catch {
+      // Ignore invalid temp file and fall back to defaults
+    }
   } else if (hasPrimary) {
     candidatePath = primaryPath;
   }
@@ -218,17 +226,25 @@ export async function savePortfolioData(
 export function resetPortfolioData(): boolean {
   memoryCache = DEFAULT_PORTFOLIO_CONTENT;
   const { primaryPath, tempPath } = getCandidateFilePaths();
+  let tempResetOk = true;
+
   try {
     if (fs.existsSync(primaryPath)) {
       fs.unlinkSync(primaryPath);
     }
+  } catch {
+    // Ignore read-only filesystem errors on primaryPath so stale tempPath is still cleared
+  }
+
+  try {
     if (fs.existsSync(tempPath)) {
       fs.unlinkSync(tempPath);
     }
-    return true;
   } catch {
-    return false;
+    tempResetOk = false;
   }
+
+  return tempResetOk;
 }
 
 /**
