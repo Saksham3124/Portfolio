@@ -136,7 +136,7 @@ export const Experience: React.FC = () => {
           </h2>
 
           <p className="text-zinc-400 text-xs sm:text-sm max-w-xl mx-auto leading-relaxed">
-            {data?.experienceSection?.subheading || "Rigorous hands-on algorithmic problem solving, electromagnetic simulation, and quantitative research."}
+            {data?.experienceSection?.subheading || "Hands-on experience across business operations analysis, demand forecasting, structured experimentation, and quantitative research."}
           </p>
         </motion.div>
 

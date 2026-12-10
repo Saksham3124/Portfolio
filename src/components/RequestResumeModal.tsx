@@ -32,7 +32,7 @@ export const RequestResumeModal: React.FC<RequestResumeModalProps> = ({
   const [name, setName] = useState("");
   const [organization, setOrganization] = useState("");
   const [email, setEmail] = useState("");
-  const [roleType, setRoleType] = useState("Risk Analyst / Risk Analytics");
+  const [roleType, setRoleType] = useState("Product Management / Product Ops");
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -138,7 +138,7 @@ export const RequestResumeModal: React.FC<RequestResumeModalProps> = ({
             <ShieldCheck className="w-4 h-4 text-zinc-300 shrink-0 mt-0.5" />
             <span>
               To ensure hiring managers receive an up-to-date version tailored to their specific domain 
-              (Risk Analytics, Data Engineering, or Reporting), résumés are provided via verified request.
+              (Product Management, AI Workflows, Growth Strategy, or Analytics), résumés are provided via verified request.
             </span>
           </div>
 
@@ -173,7 +173,7 @@ export const RequestResumeModal: React.FC<RequestResumeModalProps> = ({
                       required
                       value={organization}
                       onChange={(e) => setOrganization(e.target.value)}
-                      placeholder="e.g. FinTech / Risk Group"
+                      placeholder="e.g. Product / Growth / AI Team"
                       className="w-full pl-8 pr-3 py-2 rounded-lg bg-white/[0.03] border border-white/10 text-xs text-zinc-200 focus:outline-none focus:border-white/30"
                     />
                   </div>
@@ -206,12 +206,12 @@ export const RequestResumeModal: React.FC<RequestResumeModalProps> = ({
                   onChange={(e) => setRoleType(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg bg-[#141418] border border-white/10 text-xs text-zinc-200 focus:outline-none focus:border-white/30"
                 >
-                  <option value="Risk Analyst / Risk Analytics">Risk Analyst / Risk Analytics</option>
-                  <option value="Reporting Analyst / Operations Analyst">Reporting Analyst / Operations Analyst</option>
-                  <option value="Data Science Analyst / Decision Support">Data Science Analyst / Decision Support</option>
-                  <option value="Junior / Graduate Data Engineer">Junior / Graduate Data Engineer</option>
-                  <option value="Risk Consultant">Risk Consultant</option>
-                  <option value="General Technical Inquiry">Other Inquiry</option>
+                  <option value="Product Management / Product Ops">Product Management / Product Ops</option>
+                  <option value="AI Generalist / AI Workflows">AI Generalist / AI Workflows</option>
+                  <option value="Growth & Strategy">Growth & Strategy</option>
+                  <option value="Founder's Office / Generalist">Founder's Office / Generalist</option>
+                  <option value="Product & Business Analytics">Product & Business Analytics</option>
+                  <option value="Other / General Inquiry">Other / General Inquiry</option>
                 </select>
               </div>
 

@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     title: "Kumar Saksham | Product · Growth · Strategy · Analytics",
     description:
       "Portfolio of Kumar Saksham, working across product thinking, AI workflows, growth strategy, and business analytics to build practical, metric-driven solutions.",
-    url: "https://github.com/Saksham3124",
+    url: "https://kumarsaksham.vercel.app",
     siteName: "Kumar Saksham Portfolio",
     type: "website",
   },

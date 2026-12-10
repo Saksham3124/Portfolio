@@ -25,7 +25,7 @@ export const Contact: React.FC<ContactProps> = ({ onRequestResume }) => {
     pill: "Get in Touch",
     heading: "Start a Conversation",
     subheading:
-      "Open to analytics, risk, product, operations, and data-focused opportunities. Reach out directly or send a message.",
+      "Open to product, growth, strategy, AI workflows, and analytics opportunities. Reach out directly or send a message.",
     resumeCardTitle: "Need an Official Résumé?",
     resumeCardDescription:
       "To provide tailored versions aligned with specific role requirements, resumes are shared directly upon verified request.",
@@ -74,7 +74,7 @@ export const Contact: React.FC<ContactProps> = ({ onRequestResume }) => {
     const cleanMessage = sanitizeInput(message);
 
     const mailtoSubject = encodeURIComponent(
-      cleanSubject || `Inquiry from ${cleanName} regarding Analytics / Risk / Product`
+      cleanSubject || `Inquiry from ${cleanName} regarding Product / Growth / AI / Analytics`
     );
     const mailtoBody = encodeURIComponent(
       `Hello Kumar,\n\n${cleanMessage}\n\nFrom: ${cleanName}\nContact Email: ${cleanEmail}`
@@ -177,7 +177,7 @@ export const Contact: React.FC<ContactProps> = ({ onRequestResume }) => {
                 <div>
                   <div className="text-[11px] text-zinc-500 font-mono">Phone / WhatsApp</div>
                   <a
-                    href={`tel:${personalInfo.contact.phone}`}
+                    href={`tel:${personalInfo.contact.phone.replace(/\s+/g, "")}`}
                     className="text-xs sm:text-sm font-medium text-zinc-200 hover:text-white transition-colors block font-mono"
                   >
                     {personalInfo.contact.phone}
@@ -302,7 +302,7 @@ export const Contact: React.FC<ContactProps> = ({ onRequestResume }) => {
                     required
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
-                    placeholder="e.g. Risk Analyst Role / Quantitative Discussion"
+                    placeholder="e.g. Product Ops Role / AI Workflow Collaboration"
                     className="w-full px-3 py-2 rounded-lg bg-white/[0.03] border border-white/10 text-xs text-zinc-200 focus:outline-none focus:border-white/30"
                   />
                 </div>

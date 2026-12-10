@@ -176,7 +176,7 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContentData = {
     pill: "Professional Experience",
     heading: "Research & Industry Experience",
     subheading:
-      "Rigorous hands-on algorithmic problem solving, electromagnetic simulation, and quantitative research.",
+      "Hands-on experience across business operations analysis, demand forecasting, structured experimentation, and quantitative research.",
   },
   education: EDUCATION,
   educationList: [EDUCATION],
@@ -218,7 +218,7 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContentData = {
     pill: "Get in Touch",
     heading: "Start a Conversation",
     subheading:
-      "Open to analytics, risk, product, operations, and data-focused opportunities. Reach out directly or send a message.",
+      "Open to product, growth, strategy, AI workflows, and analytics opportunities. Reach out directly or send a message.",
     resumeCardTitle: "Need an Official Résumé?",
     resumeCardDescription:
       "To provide tailored versions aligned with specific role requirements, resumes are shared directly upon verified request.",
