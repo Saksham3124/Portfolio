@@ -25,7 +25,7 @@ export async function rate(key,max){
  requireThat(result.rows[0].attempts<=max,'Please wait ten minutes and try again.',429)
 }
 const derive=(value,salt)=>promisify(scrypt)(value,salt,64)
-export async function login({password,code,mail}){
+export async function login({password,code,mail,https}){
  await rate('login',10)
  const user=(await sql('select * from folio.owner where id=1')).rows[0]
  const reject='Invalid owner credentials or expired setup code.'
@@ -43,7 +43,7 @@ export async function login({password,code,mail}){
  await sql("delete from folio.rate where key='login'")
  await sql("delete from folio.session where expires<=now()")
  await sql("insert into folio.session values ($1,now()+interval '8 hours')",[hash(raw)])
- cookies().set('folio_session',raw,{httpOnly:true,sameSite:'strict',secure:process.env.SITE_URL?.startsWith('https:'),path:'/',maxAge:28800})
+ cookies().set('folio_session',raw,{httpOnly:true,sameSite:'strict',secure:Boolean(https||process.env.VERCEL==='1'||process.env.SITE_URL?.startsWith('https:')),path:'/',maxAge:28800})
 }
 export async function logout(){await sql('delete from folio.session where hash=$1',[token()]);cookies().delete('folio_session')}
 export function validate(body){

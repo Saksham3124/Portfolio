@@ -77,14 +77,31 @@ async function manage({action,id,key,value}){
  requireThat((await db.query('update folio.'+(file?'file':'inbox')+' set '+key+'=$1 where id=$2',[value,id])).rowCount)
  })
 }
+function sameOrigin(req){
+ const origin=req.headers.get('origin')
+ if(!origin)return false
+ try{
+  const o=new URL(origin).origin
+  if(process.env.SITE_URL){
+   for(const s of process.env.SITE_URL.split(',')){
+    try{if(o===new URL(s.trim()).origin)return true}catch{}
+   }
+  }
+  const host=req.headers.get('x-forwarded-host')?.split(',')[0]?.trim()||req.headers.get('host')
+  const proto=req.headers.get('x-forwarded-proto')?.split(',')[0]?.trim()||(req.url.startsWith('https:')?'https':'http')
+  if(host&&o===`${proto}://${host}`)return true
+  try{if(o===new URL(req.url).origin)return true}catch{}
+ }catch{}
+ return false
+}
 export async function POST(req){
  try{
- requireThat(process.env.SITE_URL&&req.headers.get('origin')===process.env.SITE_URL,'Invalid origin',403)
+ requireThat(sameOrigin(req),'Invalid origin',403)
  const multipart=req.headers.get('content-type')?.startsWith('multipart/form-data')
  requireThat(Number(req.headers.get('content-length')||Infinity)<=(multipart?20100000:3000000),'Request too large',413)
  if(multipart){requireThat(await owner(),'Sign in',401);return respond(await upload(await req.formData()))}
  const b=await req.json(),a=b.action
- if(a==='login')await login(b)
+ if(a==='login')await login({...b,https:req.headers.get('origin')?.startsWith('https:')})
  else if(a==='submit')await submit(b)
  else{
  requireThat(await owner(),'Sign in again',401)
