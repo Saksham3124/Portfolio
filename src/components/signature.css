@@ -159,7 +159,7 @@ html[data-opening],html:has(.sheet[open],.passage){overflow:hidden;scrollbar-gut
 .extra sup{font-size:.65em}
 .tracking{position:fixed;inset:0;pointer-events:none;z-index:50}
 .tracking>div{position:absolute;top:0;left:0;will-change:transform}
-.board{width:min(27.5vw,62vh);aspect-ratio:1}
+.board{width:min(29vw,60vh);aspect-ratio:1.32}
 .board>div,.viewDot i,.viewLabel span{display:grid;place-items:center;position:absolute;width:100%;height:100%;top:-50%;left:-50%;overflow:hidden;scale:0;opacity:0;transition:scale .17s var(--ease),opacity .14s}
 .show.withArt .board>div,.show .viewDot i,.show .viewLabel span{scale:1;opacity:1;transition-duration:.22s}
 .viewDot,.viewLabel{width:var(--menu);aspect-ratio:1}
@@ -167,14 +167,14 @@ html[data-opening],html:has(.sheet[open],.passage){overflow:hidden;scrollbar-gut
 .viewLabel span{color:white;font-size:.95em;transition-duration:.14s}
 html[data-looking] body:has(.tracking) *{cursor:none!important}
 .cover{width:100%;aspect-ratio:1;background:#c5c7c8;position:relative;display:grid;place-items:center;container-type:inline-size;overflow:hidden}
-.board .cover{position:absolute;inset:0;visibility:hidden;transition:visibility 0s .26s;will-change:transform}
+.board .cover{position:absolute;inset:0;height:100%;aspect-ratio:auto;visibility:hidden;transition:visibility 0s .26s;will-change:transform}
 .board .current{visibility:visible;transition:none;animation:swap .22s var(--ease)}
 @keyframes swap{from{transform:translateY(var(--from));opacity:.15}}
 .cover[data-kind=payment-status-recovery]{background:#afbcca}
 .cover[data-kind=dunnhumby-promotional-analytics]{background:#c5bfad}
 .cover[data-kind=gst-anomaly-detection]{background:#96b6ae}
 .cover[data-kind=ewaybill-data-reliability]{background:#b7b7cc}
-.cover>img,.payDemo,.pipeline,.summaryDemo{width:87%;max-height:89%;object-fit:contain;box-shadow:0 8px 26px #14203814}
+.cover>img,.payDemo,.pipeline,.summaryDemo{width:94%;max-height:92%;object-fit:contain;box-shadow:0 8px 26px #14203814}
 .payDemo video{width:100%}
 .pipeline,.summaryDemo{background:#f8f9ff;color:#18243c;font-size:2.7cqw;line-height:1.45;text-align:left;padding:5cqw}
 .pipeline header{display:flex;justify-content:space-between;font-weight:550;font-size:3.7cqw;align-items:center;border-bottom:1px solid #ccd4df;padding-bottom:3cqw;margin-bottom:2.5cqw}
@@ -493,6 +493,7 @@ html:has(.passage) .burger{visibility:hidden}
 .traits small{padding-bottom:1.5em;border-bottom:1px solid var(--rule)}
 .studio .traits h3{font-size:clamp(24px,2vw,46px);margin:1em 0}
 .journey{border-top:1px solid var(--rule);padding:5vw 0}
+.journey h2{margin-bottom:clamp(24px,2.8vw,44px)}
 .studio .archive{width:78%;padding-bottom:6vw}
 .archive .lead{padding-left:6%}
 .tools,.tools>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -513,7 +514,7 @@ html:has(.passage) .burger{visibility:hidden}
 .collection button{min-width:0;text-align:left;align-self:start}
 .collection strong{display:block;margin:.7em 0 .45em;border-bottom:1px solid var(--rule);padding-bottom:.5em}
 .collection .cover{aspect-ratio:1.42}
-.collection .cover>*{width:89%;transition:transform .46s var(--ease)}
+.collection .cover>*{width:93%;transition:transform .46s var(--ease)}
 .collection button:hover .cover>*{transform:scale(1.045)}
 .cover[data-kind=propflow]{background:#919af9}
 .cover[data-kind=payment-status-recovery]{background:#202245}
@@ -630,8 +631,10 @@ html[data-opening] .studio :is(.controls,.stop),.studio:has(dialog[open],.passag
 .studio .photo{overflow:hidden}
 .studio .photo img{display:block;width:100%;height:106%;object-fit:cover;object-position:50% 47%}
 .studio .photo.cafe{aspect-ratio:1/1.04}
-.studio .photo.talk{aspect-ratio:4/3;margin-top:2em}
+.studio .photo.talk{aspect-ratio:4/3}
 .studio .photo.graduate{aspect-ratio:3/4;margin-bottom:2em}
+.studio .certsList{margin-top:clamp(28px,3.5vw,56px);display:grid;gap:clamp(20px,2.4vw,34px)}
+.studio .certsList article>small{margin-bottom:10px}
 .studio .photo.graduate img{object-position:center 58%}
 @supports(animation-timeline:view()){
 .studio:not(.paused) .photo img{animation:drift8 linear both;animation-timeline:view()}
@@ -647,6 +650,7 @@ html[data-opening] .studio :is(.controls,.stop),.studio:has(dialog[open],.passag
 .campus>a>span{display:flex;align-items:center;gap:1em;white-space:nowrap}
 .campus>a>img{display:none}
 .campus>a:hover h3{translate:6px 0}
+.tracking.academic .board{aspect-ratio:1}
 .academic .board>div{width:75%;left:-37.5%}
 .board .cover[data-kind=degree]{aspect-ratio:3/4;height:100%;background:transparent}
 .board .cover[data-kind=degree] img{width:100%;height:100%;max-height:none;object-fit:cover}
@@ -839,5 +843,252 @@ html[data-opening] .studio :is(.controls,.stop),.studio:has(dialog[open],.passag
   .studio .job .numbers strong {
     font-size: clamp(28px, 8.5vw, 36px);
     flex-wrap: wrap;
+  }
+}
+
+.studio .board .docCover {
+  background: #f4f4f6;
+  padding: 3%;
+}
+.studio .board .docCover img {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  background: #fff;
+  box-shadow: 0 6px 20px #14203814;
+}
+.studio .certInlineRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 16px 0 22px;
+}
+.studio .inlineCertLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(13px, .92vw, 15px);
+  font-weight: 500;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--page));
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--rule));
+  border-radius: 999px;
+  padding: 8px 16px;
+  transition: background-color .22s ease, color .22s ease, border-color .22s ease, transform .22s var(--ease);
+}
+.studio .inlineCertLink:hover,
+.studio .inlineCertLink:focus-visible {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.studio .certDocLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: clamp(13px, .92vw, 15px);
+  font-weight: 500;
+  color: var(--ink);
+  border-bottom: 1px solid var(--rule);
+  padding: 2px 0;
+  transition: color .2s, border-color .2s;
+}
+.studio .certDocLink:hover,
+.studio .certDocLink:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.studio .certDetailsBtn {
+  cursor: pointer;
+}
+.studio .certGroup {
+  cursor: default;
+}
+.studio .certGroup:hover {
+  color: inherit;
+}
+.studio .certDocs {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.studio .certStatic {
+  cursor: default;
+}
+.studio .certStatic:hover {
+  color: inherit;
+}
+.studio .leadershipBlock,
+.studio .certsSection {
+  margin-top: clamp(36px, 4.5vw, 72px);
+}
+.studio .leadershipBlock .kicker,
+.studio .certsSection .kicker {
+  margin-bottom: clamp(18px, 2vw, 30px);
+}
+.studio .leadershipList {
+  display: grid;
+  gap: 0;
+}
+.studio .leadershipOrg {
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: clamp(26px, 3vw, 42px) 0;
+}
+.studio .leadershipOrg + .leadershipOrg {
+  border-top: 0;
+}
+.studio .leadershipHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.studio .leadershipHead h3 {
+  font-size: clamp(21px, 1.95vw, 32px);
+  font-weight: 420;
+  letter-spacing: -.035em;
+  margin: 0;
+  color: var(--ink);
+}
+.studio .leadershipPeriod {
+  flex-shrink: 0;
+}
+.studio .leadershipDesc {
+  margin: 12px 0 0;
+  max-width: 68ch;
+  color: var(--secondary);
+}
+.studio .leadershipTimeline {
+  position: relative;
+  margin: clamp(22px, 2.5vw, 32px) 0 clamp(22px, 2.5vw, 30px);
+  padding-left: clamp(22px, 2.4vw, 32px);
+  display: grid;
+  gap: clamp(18px, 2.1vw, 26px);
+}
+.studio .leadershipTimeline .timelineLine {
+  position: absolute;
+  left: 4px;
+  top: .68em;
+  bottom: .68em;
+  width: 1px;
+  background: var(--rule);
+  transform-origin: top center;
+}
+.studio .leadershipTimeline.enter .timelineLine {
+  animation: timelineGrow .72s var(--ease) var(--delay, 0ms) backwards;
+}
+@keyframes timelineGrow {
+  from {
+    transform: scaleY(0);
+    opacity: .25;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+.studio .leadershipPos {
+  position: relative;
+}
+.studio .leadershipPos:nth-of-type(2).enter {
+  animation-delay: calc(var(--delay, 0ms) + 80ms);
+}
+.studio .leadershipPos:nth-of-type(3).enter {
+  animation-delay: calc(var(--delay, 0ms) + 160ms);
+}
+.studio .leadershipPos .timelineDot {
+  position: absolute;
+  left: calc(-1 * clamp(22px, 2.4vw, 32px));
+  top: .45em;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--page);
+  border: 1.5px solid #8c9099;
+  transition: border-color .22s ease, background-color .22s ease, transform .22s var(--ease);
+}
+.studio .leadershipPos.highlighted .timelineDot {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.studio .leadershipPos:hover .timelineDot {
+  border-color: var(--accent);
+  transform: scale(1.28);
+}
+.studio .leadershipPos.highlighted:hover .timelineDot {
+  transform: scale(1.32);
+}
+.studio .leadershipPosHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.studio .leadershipPosHead h4 {
+  font-size: clamp(17px, 1.32vw, 22px);
+  font-weight: 480;
+  letter-spacing: -.025em;
+  margin: 0;
+  color: var(--ink);
+}
+.studio .leadershipPos.highlighted .leadershipPosHead h4 {
+  color: var(--ink);
+}
+.studio .leadershipPosDates {
+  flex-shrink: 0;
+}
+.studio .leadershipPosDesc {
+  margin: 6px 0 0;
+  max-width: 66ch;
+  color: var(--secondary);
+  font-size: clamp(14.5px, 1.05vw, 17px);
+  line-height: 1.58;
+}
+.studio .leadershipBullets {
+  margin: 10px 0 0;
+  padding-left: 1.15em;
+  display: grid;
+  gap: 5px;
+  color: var(--secondary);
+}
+.studio .leadershipOrg > .tags {
+  margin: 6px 0 0;
+}
+.studio .leadershipAssets {
+  margin-top: 14px;
+}
+.studio .certsSection .certsList {
+  margin-top: 0;
+}
+@media (max-width: 640px) {
+  .studio .certGroup {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .studio .certDocs {
+    gap: 14px;
+  }
+  .studio .leadershipTimeline {
+    padding-left: 22px;
+    gap: 18px;
+  }
+  .studio .leadershipPos .timelineDot {
+    left: -22px;
+    top: .44em;
+  }
+  .studio .leadershipHead {
+    gap: 6px;
+  }
+  .studio .leadershipPosHead {
+    gap: 4px 12px;
   }
 }

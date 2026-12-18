@@ -64,12 +64,12 @@ export function Cover({p}:{p:Project}){
  const src=p.cover||p.media?.find(x=>x.kind==="image")?.src||p.preview?.views?.[0]?.src||p.preview?.src;
  const payment=p.id==="payment-status-recovery",audit=p.id==="ewaybill-data-reliability";
  return <div className="cover" data-kind={p.id} style={{backgroundColor:p.backgroundColor||undefined}}>
- {p.cover?<img src={p.cover} alt={p.title}/>:audit?<div className="pipeline">
+ {p.cover?<img src={p.cover} alt={p.title} loading="eager" decoding="async"/>:audit?<div className="pipeline">
  <header>Reliability report <span>● &nbsp; E-WAY BILL</span></header>
  <strong>{p.metrics[0]?.value}</strong> trusted records
  <div className="flow"><i>Ingest</i>→<i>Validate</i>→<i>Reconcile</i></div>
  <div className="results">{p.metrics.slice(1,4).map(m=><div key={m.label}><b>{m.value}</b>{m.label}</div>)}</div>
- <small>Concept preview</small></div>:payment?<div className="payDemo"><video poster="/payment.png" muted loop playsInline preload="metadata" src="/projects/upi.mp4"/></div>:src?<img src={src} alt="" decoding="async"/>:<div className="summaryDemo"><small>{p.category}</small><strong>{p.metrics[0]?.value}</strong><span>{p.metrics[0]?.label}</span><div className="results">{p.metrics.slice(1,3).map(m=><div key={m.label}><b>{m.value}</b>{m.label}</div>)}</div><small>Concept preview</small></div>}
+ <small>Concept preview</small></div>:payment?<div className="payDemo"><video poster="/payment.png" muted loop playsInline preload="auto" src="/projects/upi.mp4"/></div>:src?<img src={src} alt="" loading="eager" decoding="async"/>:<div className="summaryDemo"><small>{p.category}</small><strong>{p.metrics[0]?.value}</strong><span>{p.metrics[0]?.label}</span><div className="results">{p.metrics.slice(1,3).map(m=><div key={m.label}><b>{m.value}</b>{m.label}</div>)}</div><small>Concept preview</small></div>}
  </div>
 }
 function syncVideo(v:HTMLVideoElement,on:boolean){
@@ -90,8 +90,10 @@ export function Gallery({items,open}:{items:Project[],open:(p:Project)=>void}){
  return <div className="collection" ref={ref}>{items.map(p=><button data-view={p.id} key={p.id} onClick={()=>open(p)}><Cover p={p}/><strong>{p.shortTitle||p.title}</strong><small>{p.category}</small></button>)}</div>
 }
 
+export interface PreviewDoc{id:string;src:string;alt?:string}
+
 // One tracker for all rows. The pointer, label and artwork have separate time constants.
-export function Tracker({items,school}:{items:Project[],school:boolean}){
+export function Tracker({items,school,docs=[]}:{items:Project[],school:boolean,docs?:PreviewDoc[]}){
  const ref=useRef<HTMLDivElement>(null);
  const off=useContext(Still);
  useEffect(()=>{
@@ -99,8 +101,8 @@ export function Tracker({items,school}:{items:Project[],school:boolean}){
  const layers=Array.from(board.querySelectorAll<HTMLElement>(".cover"));
  const byId=new Map(layers.map((layer,index)=>[layer.dataset.kind,index]));
  const watch=new MutationObserver(()=>{if(document.querySelector("dialog[open],.passage"))clear();else scroll()});watch.observe(document.querySelector("main")!,{childList:true});const desktop=matchMedia("(hover:hover) and (pointer:fine) and (min-width:901px)");
- let offset=0,targetX=0,targetY=0,x=0,y=0,cx=0,cy=0,lx=0,ly=0,half=0,last=0,raf=0,hit=0,current=-1,shown=false;
- const resize=()=>half=board.offsetWidth*.5;
+ let offset=0,targetX=0,targetY=0,x=0,y=0,cx=0,cy=0,lx=0,ly=0,half=0,halfH=0,last=0,raf=0,hit=0,current=-1,shown=false;
+ const resize=()=>{half=board.offsetWidth*.5;halfH=board.offsetHeight*.5||half};
  const ro=new ResizeObserver(resize);ro.observe(board);resize();
  function position(el:HTMLElement,x:number,y:number){el.style.transform="translate3d("+x+"px,"+y+"px,0)"}
  function tick(t:number){
@@ -108,7 +110,8 @@ export function Tracker({items,school}:{items:Project[],school:boolean}){
  const follow=(a:number,b:number,tau:number)=>off?b:a+(b-a)*(1-Math.exp(-dt/tau));
  cx=follow(cx,targetX,15);cy=follow(cy,targetY,15);
  lx=follow(lx,targetX,21);ly=follow(ly,targetY,21);
- const bx=Math.min(innerWidth-half,Math.max(half,targetX+offset)),by=Math.min(innerHeight-half,Math.max(half,targetY));
+ const pad=12,minX=half+pad,maxX=Math.max(minX,innerWidth-half-pad),minY=halfH+pad,maxY=Math.max(minY,innerHeight-halfH-pad);
+ const bx=Math.min(maxX,Math.max(minX,targetX+offset)),by=Math.min(maxY,Math.max(minY,targetY));
  x=follow(x,bx,43);y=follow(y,by,43);
  position(board,x,y);position(dot,cx,cy);position(label,lx,ly);
  if(shown&&Math.abs(x-bx)+Math.abs(y-by)+Math.abs(lx-targetX)+Math.abs(ly-targetY)>.1)raf=requestAnimationFrame(tick)
@@ -120,22 +123,27 @@ export function Tracker({items,school}:{items:Project[],school:boolean}){
  }
  function inspect(target:Element|null){
  if(!desktop.matches||document.hidden||document.querySelector("dialog[open],.passage")||!target||target.closest("dialog,.passage"))return clear();
- const row=target.closest<HTMLElement>("[data-project]"),i=row?(byId.get(row.dataset.project)??-1):-1;
+ const docRow=target.closest<HTMLElement>("[data-doc]"),projRow=target.closest<HTMLElement>("[data-project]");
+ const kind=docRow?.dataset.doc||projRow?.dataset.project,i=kind?(byId.get(kind)??-1):-1;
+ const isDoc=Boolean(docRow?.dataset.doc&&i>=0),isDegree=!docRow&&projRow?.dataset.project==="degree";
  if(i<0&&!target.closest("[data-view]")){if(shown)clear();return}
  const entered=!shown;
- if(row?.dataset.project==="degree"){
+ if(isDegree){
  const gap=half*.8+54;
  if(!offset||targetX<gap+half*.76)offset=gap;
  if(targetX>innerWidth-gap-half*.76)offset=-gap;
  }else offset=0;
  if(entered){
- shown=true;cx=lx=targetX;cy=ly=targetY;x=Math.max(half,Math.min(innerWidth-half,targetX+offset));y=Math.max(half,Math.min(innerHeight-half,targetY));
+ resize();
+ shown=true;cx=lx=targetX;cy=ly=targetY;
+ const pad=12,minX=half+pad,maxX=Math.max(minX,innerWidth-half-pad),minY=halfH+pad,maxY=Math.max(minY,innerHeight-halfH-pad);
+ x=Math.max(minX,Math.min(maxX,targetX+offset));y=Math.max(minY,Math.min(maxY,targetY));
  position(board,x,y);position(dot,cx,cy);position(label,lx,ly);last=performance.now();
  document.documentElement.dataset.looking="true";root.classList.add("show")
  }
  if(i!==current||entered){
  const previous=current;current=i;
- root.classList.toggle("withArt",i>=0);root.classList.toggle("academic",row?.dataset.project==="degree");
+ root.classList.toggle("withArt",i>=0);root.classList.toggle("academic",isDegree);root.classList.toggle("docPreview",isDoc);
  layers.forEach((l,k)=>{
  l.classList.toggle("current",k===i);
  l.style.zIndex=k===i?"2":k===previous?"1":"0";
@@ -154,11 +162,19 @@ export function Tracker({items,school}:{items:Project[],school:boolean}){
  document.addEventListener("focusin",focus);document.addEventListener("focusout",blur);
  function move(e:PointerEvent){if(e.pointerType!=="mouse")return clear();targetX=e.clientX;targetY=e.clientY;inspect(e.target as Element)}
  function scroll(){if(!desktop.matches||hit||(!shown&&!targetX&&!targetY))return;hit=requestAnimationFrame(()=>{hit=0;inspect(document.elementFromPoint(targetX,targetY))})}
- const preload=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){board.querySelectorAll("img").forEach(im=>im.decode().catch(()=>{}));preload.disconnect()}},{rootMargin:"700px"});
- const rows=document.querySelector(".listing");if(rows&&desktop.matches)preload.observe(rows);
+ let warmed=false;
+ const warm=()=>{
+  if(warmed)return;warmed=true;
+  board.querySelectorAll("img").forEach(im=>{if(im.complete)im.decode().catch(()=>{});else im.addEventListener("load",()=>im.decode().catch(()=>{}),{once:true})});
+  const poster=new Image();poster.src="/payment.png";
+  board.querySelectorAll("video").forEach(v=>{if(v.readyState<2)v.load()});
+ };
+ const preloadTimer=desktop.matches?window.setTimeout(warm,160):0;
+ const approach=desktop.matches?new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))warm()},{rootMargin:"650px 0px"}):null;
+ if(approach)document.querySelectorAll(".certsList,.job,.leadershipBlock").forEach(el=>approach.observe(el));
  window.addEventListener("pointermove",move);window.addEventListener("scroll",scroll,{passive:true});window.addEventListener("blur",clear);document.documentElement.addEventListener("pointerleave",clear);document.addEventListener("visibilitychange",clear);window.addEventListener("pointerdown",clear);
- return ()=>{document.removeEventListener("focusin",focus);document.removeEventListener("focusout",blur);clear();watch.disconnect();ro.disconnect();preload.disconnect();cancelAnimationFrame(hit);window.removeEventListener("pointermove",move);window.removeEventListener("scroll",scroll);window.removeEventListener("blur",clear);document.documentElement.removeEventListener("pointerleave",clear);document.removeEventListener("visibilitychange",clear);window.removeEventListener("pointerdown",clear)}
- },[items,off,school]);
- return <div ref={ref} className="tracking" aria-hidden><div className="board"><div>{items.map(p=><Cover key={p.id} p={p}/>)}{school&&<div className="cover" data-kind="degree"><Photo name="graduation" small/></div>}</div></div><div className="viewDot"><i/></div><div className="viewLabel"><span>View</span></div></div>
+ return ()=>{document.removeEventListener("focusin",focus);document.removeEventListener("focusout",blur);clear();watch.disconnect();ro.disconnect();approach?.disconnect();clearTimeout(preloadTimer);cancelAnimationFrame(hit);window.removeEventListener("pointermove",move);window.removeEventListener("scroll",scroll);window.removeEventListener("blur",clear);document.documentElement.removeEventListener("pointerleave",clear);document.removeEventListener("visibilitychange",clear);window.removeEventListener("pointerdown",clear)}
+ },[items,off,school,docs]);
+ return <div ref={ref} className="tracking" aria-hidden><div className="board"><div>{items.map(p=><Cover key={p.id} p={p}/>)}{school&&<div className="cover" data-kind="degree"><Photo name="graduation" small/></div>}{docs.map(d=><div className="cover docCover" key={d.id} data-kind={d.id}><img src={d.src} alt={d.alt||""} loading="eager" decoding="async"/></div>)}</div></div><div className="viewDot"><i/></div><div className="viewLabel"><span>View</span></div></div>
 }
 

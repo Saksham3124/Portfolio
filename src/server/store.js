@@ -4,6 +4,7 @@ import {promisify} from "node:util"
 import {cookies} from "next/headers"
 import seed from "./seed.json"
 import {limits,templates} from "../lib/editor"
+import {projectData,hydratePortfolioData} from '../lib/project'
 const pool=globalThis.folioPool??=new pg.Pool({connectionString:process.env.DATABASE_URL,max:5,connectionTimeoutMillis:10000})
 export const sql=(query,args=[])=>pool.query(query,args)
 export async function transaction(fn){
@@ -18,7 +19,8 @@ const email=()=>process.env.ADMIN_EMAIL?.toLowerCase()
 const token=()=>hash(cookies().get('folio_session')?.value||'')
 export async function owner(){
  if(!cookies().has('folio_session')||!email())return false
- return !!(await sql('select 1 from folio.session s, folio.owner o where s.hash=$1 and expires>now() and o.email=$2 and o.pass is not null',[token(),email()])).rowCount
+ try{return !!(await sql('select 1 from folio.session s, folio.owner o where s.hash=$1 and expires>now() and o.email=$2 and o.pass is not null',[token(),email()])).rowCount}
+ catch{return false}
 }
 export async function rate(key,max){
  const result=await sql("insert into folio.rate values($1,1,now()+interval '10 minutes') on conflict(key) do update set attempts=case when folio.rate.expires<now() then 1 else folio.rate.attempts+1 end,expires=case when folio.rate.expires<now() then excluded.expires else folio.rate.expires end returning attempts",[key])
@@ -60,7 +62,7 @@ export function validate(body){
  if(k==='decimals')requireThat(Number.isInteger(value),'Decimals must be a whole number')
  }else if(typeof value==='string'){
  requireThat(value.length<=30000&&!/^\s*(javascript|vbscript|data)\s*:/i.test(value),'Unsafe or oversized text')
- if(value&&/(url$|^src$|^logo$|^linkedin$|^github$|^cover$|^photograph$|^favicon$|^image$|^icon$)/i.test(k))
+ if(value&&/(url$|^src$|^logo$|^linkedin$|^github$|^cover$|^photograph$|^favicon$|^image$|^icon$|^thumbnail$)/i.test(k))
  requireThat(/^(https?:\/\/[^/\s]|\/(?!\/))/.test(value)&&!/[\\<>"\x00-\x1f]/.test(value),'Use a web address or a local media path for '+k)
  if(value&&/^(accent|background|heroBackground|backgroundColor)$/.test(k))requireThat(/^#[a-f0-9]{6}$/i.test(value),'Use a six-digit colour')
  }
@@ -77,10 +79,10 @@ export function validate(body){
  for(const [k,v] of Object.entries(sample))shape(value[k],v,path+'.'+k)
  }else requireThat(typeof value===typeof sample,'Check '+path)
  }
- for(const key of ['hero','bio','motion','pages','seo','projects','experience','telemetry','skillGroups','contact','resume','educationList','navbar','sections','blocks','extraSocial','footerLinks','personalInfo','about','sectionNames','achievements','certifications'])shape(body[key],seed[key],key)
+ for(const key of ['hero','bio','motion','pages','seo','projects','experience','telemetry','skillGroups','contact','resume','educationList','navbar','sections','blocks','extraSocial','footerLinks','personalInfo','about','sectionNames','achievements','certifications','leadership'])shape(body[key],seed[key],key)
  requireThat(body.sections.every(x=>seed.sections.some(y=>x.key===y.key)),'Invalid section')
  requireThat(body.navbar.every(x=>/^(home|about|work|contact|skills|education|experience|resume|case\/[a-z0-9_-]+|https?:\/\/[^\s]+)$/.test(x.destination)),'Use a page name, case/slug or https URL')
- for(const list of [body.projects,body.experience,body.achievements]){
+ for(const list of [body.projects,body.experience,body.achievements,body.leadership]){
  requireThat(new Set(list.map(p=>p.id)).size===list.length&&list.every(p=>/^[a-z0-9][a-z0-9_-]{0,119}$/.test(p.id)),'Provide unique lowercase slugs')
  }
  for(const form of [body.contact,body.resume]){
@@ -89,20 +91,22 @@ export function validate(body){
  requireThat(body.hero.words.length>0&&body.hero.words.every(w=>w.trim()),'Enter at least one greeting')
  requireThat(body.personalInfo.name.trim()&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.personalInfo.contact.email),'Check name and email')
 }
-import {projectData} from '../lib/project'
+import {cache} from 'react'
 let last
-export async function published(){
+const dedupe=typeof cache==='function'?cache:fn=>fn
+export const published=dedupe(async()=>{
  try{last=(await sql('select live from folio.site where id=1')).rows[0].live}
  catch{console.error('Portfolio storage unavailable, using published fallback')}
- return projectData(last||seed)
-}
+ return projectData(hydratePortfolioData(last||seed,seed))
+})
 export async function readAdmin(){
  const [s,history,files,messages]=await Promise.all([
  sql('select * from folio.site where id=1'),
  sql('select id,created,reason from folio.revision order by id desc'),
  sql('select id,name,mime,private,active,archived,deleted,created,octet_length(bytes) as size from folio.file order by created desc'),
  sql('select * from folio.inbox order by id desc')])
- return {...s.rows[0],history:history.rows,files:files.rows,messages:messages.rows}
+ const row=s.rows[0]
+ return {...row,live:hydratePortfolioData(row.live,seed),draft:hydratePortfolioData(row.draft,seed),history:history.rows,files:files.rows,messages:messages.rows}
 }
 export async function save({action,version,body,id}){
  return transaction(async db=>{

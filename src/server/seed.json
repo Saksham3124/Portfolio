@@ -138,6 +138,7 @@
   },
   "experience": [
     {
+      "archived": false,
       "id": "sun-shine-automation-2026",
       "organization": "Sun Shine Automation India Ltd",
       "logo": "",
@@ -240,6 +241,7 @@
       "hidden": false
     },
     {
+      "archived": false,
       "id": "lnmiit-lusip-2025",
       "organization": "The LNM Institute of Information Technology (LNMIIT)",
       "logo": "",
@@ -336,7 +338,16 @@
         }
       ],
       "photos": [],
-      "certificates": [],
+      "certificates": [
+        {
+          "thumbnail": "/certificates/lnmiit-lusip-2025.webp",
+          "alt": "LNMIIT LUSIP 2025 Certificate of Project Completion awarded to Kumar Saksham for RFID tags for anticounterfeiting",
+          "issueDate": "May 27 to July 27, 2025",
+          "hoverPreview": true,
+          "label": "View certificate",
+          "url": "/certificates/lnmiit-lusip-2025.pdf"
+        }
+      ],
       "links": [],
       "homepage": true,
       "hidden": false
@@ -596,71 +607,147 @@
   "certifications": [
     {
       "category": "Data & Cloud",
+      "hidden": false,
+      "archived": false,
       "items": [
         {
-          "name": "AWS Certified Cloud Practitioner",
+          "name": "AWS Cloud Practitioner Essentials",
           "issuer": "Amazon Web Services (AWS)",
+          "credentialType": "Course Completion Certificate",
           "year": "2026",
+          "issueDate": "June 9, 2026",
+          "expirationDate": "",
           "credentialId": "",
-          "highlight": "Cloud infrastructure, security, IAM, S3 storage architectures & billing management",
-          "documentUrl": "",
+          "highlight": "Completed AWS Cloud Practitioner Essentials training covering cloud concepts, security, core AWS services, pricing, and cloud architecture fundamentals.",
           "verifyUrl": "",
-          "hidden": false
+          "documentUrl": "/certificates/aws-cloud-practitioner-essentials.pdf",
+          "thumbnail": "/certificates/aws-cloud-practitioner-essentials.webp",
+          "alt": "AWS Training & Certification completion certificate for AWS Cloud Practitioner Essentials awarded to Kumar Saksham on June 9, 2026",
+          "primaryAction": "document",
+          "documents": [],
+          "hoverPreview": true,
+          "showOnHomepage": false,
+          "showOnAbout": true,
+          "status": "published",
+          "hidden": false,
+          "archived": false
         },
         {
-          "name": "AWS Fundamentals of Analytics (Part 1 & 2)",
+          "name": "Fundamentals of Analytics on AWS (Part 1 & 2)",
           "issuer": "Amazon Web Services (AWS)",
+          "credentialType": "Course Completion Certificate",
           "year": "2026",
+          "issueDate": "Part 1: June 14, 2026 · Part 2: September 11, 2026",
+          "expirationDate": "",
           "credentialId": "",
-          "highlight": "Data lake design, distributed query optimization in Amazon Athena, ETL best practices",
-          "documentUrl": "",
+          "highlight": "Two-part AWS analytics training covering data lake architecture, data ingestion, processing, Amazon Athena querying, and analytics workflows.",
           "verifyUrl": "",
-          "hidden": false
+          "documentUrl": "",
+          "thumbnail": "/certificates/aws-analytics-fundamentals-part-1.webp",
+          "alt": "AWS Training & Certification completion certificates for Fundamentals of Analytics on AWS Part 1 and Part 2",
+          "primaryAction": "document",
+          "documents": [
+            {
+              "label": "Part 1",
+              "url": "/certificates/aws-analytics-fundamentals-part-1.pdf",
+              "thumbnail": "/certificates/aws-analytics-fundamentals-part-1.webp",
+              "alt": "AWS Training & Certification completion certificate for Fundamentals of Analytics on AWS Part 1 awarded to Kumar Saksham on June 14, 2026"
+            },
+            {
+              "label": "Part 2",
+              "url": "/certificates/aws-analytics-fundamentals-part-2.pdf",
+              "thumbnail": "/certificates/aws-analytics-fundamentals-part-2.webp",
+              "alt": "AWS Training & Certification completion certificate for Fundamentals of Analytics on AWS Part 2 awarded to Kumar Saksham on September 11, 2026"
+            }
+          ],
+          "hoverPreview": true,
+          "showOnHomepage": false,
+          "showOnAbout": true,
+          "status": "published",
+          "hidden": false,
+          "archived": false
         }
-      ],
-      "hidden": false
+      ]
     },
     {
       "category": "Analytics",
+      "hidden": false,
+      "archived": false,
       "items": [
         {
-          "name": "Data Analytics Job Simulation",
-          "issuer": "Deloitte",
+          "name": "SQL (Advanced)",
+          "issuer": "HackerRank",
+          "credentialType": "Skill Certification",
           "year": "2026",
-          "credentialId": "",
-          "highlight": "Practical client risk data telemetry, forensic data cleaning, and executive reporting",
-          "documentUrl": "",
-          "verifyUrl": "",
-          "hidden": false
+          "issueDate": "March 27, 2026",
+          "expirationDate": "",
+          "credentialId": "3AB560BBCA68",
+          "highlight": "HackerRank SQL (Advanced) skill certification covering query optimization, complex joins, window functions, and relational data modeling.",
+          "verifyUrl": "https://www.hackerrank.com/certificates/3ab560bbca68",
+          "documentUrl": "/certificates/hackerrank-sql-advanced.pdf",
+          "thumbnail": "/certificates/hackerrank-sql-advanced.webp",
+          "alt": "HackerRank Certificate of Accomplishment for SQL (Advanced) earned by Kumar Saksham on March 27, 2026",
+          "primaryAction": "verify",
+          "documents": [],
+          "hoverPreview": true,
+          "showOnHomepage": false,
+          "showOnAbout": true,
+          "status": "published",
+          "hidden": false,
+          "archived": false
         },
         {
-          "name": "SQL (Advanced) & Problem Solving",
-          "issuer": "HackerRank",
-          "year": "2026",
-          "credentialId": "",
-          "highlight": "Advanced joins, recursive queries, window functions, and relational indexing",
-          "documentUrl": "",
-          "verifyUrl": "",
-          "hidden": false
+          "name": "Data Analytics Job Simulation",
+          "issuer": "Deloitte, via Forage",
+          "credentialType": "Job Simulation",
+          "year": "2025",
+          "issueDate": "July 31, 2025",
+          "expirationDate": "",
+          "credentialId": "3Zpd2p76gcf95QB2R",
+          "highlight": "Practical tasks in data analysis and forensic technology completed over May 2025 to July 2025.",
+          "verifyUrl": "https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/9PBTqmSxAf6zZTseP/io9DzWKe3PTsiS6GG_9PBTqmSxAf6zZTseP_pBXvSDPYxDoFDKbnf_1753952744165_completion_certificate.pdf",
+          "documentUrl": "/certificates/deloitte-data-analytics-simulation.pdf",
+          "thumbnail": "/certificates/deloitte-data-analytics-simulation.webp",
+          "alt": "Deloitte Data Analytics Job Simulation certificate of completion issued by Forage to Kumar Saksham on July 31, 2025",
+          "primaryAction": "verify",
+          "documents": [],
+          "hoverPreview": true,
+          "showOnHomepage": false,
+          "showOnAbout": true,
+          "status": "published",
+          "hidden": false,
+          "archived": false
         }
-      ],
-      "hidden": false
+      ]
     },
     {
       "category": "Engineering & Electronics",
+      "hidden": false,
+      "archived": false,
       "items": [
         {
           "name": "AI & Deep Learning in Healthcare Workshop",
           "issuer": "Institution of Electronics and Telecommunication Engineers (IETE)",
+          "credentialType": "Workshop Certificate",
           "year": "2023",
+          "issueDate": "2023",
+          "expirationDate": "",
           "credentialId": "",
-          "highlight": "Neural network architectures, biomedical signal classification, and feature engineering",
-          "documentUrl": "",
+          "highlight": "Neural network architectures, biomedical signal classification, and feature engineering (physical copy).",
           "verifyUrl": "",
-          "hidden": false
+          "documentUrl": "",
+          "thumbnail": "",
+          "alt": "",
+          "primaryAction": "auto",
+          "documents": [],
+          "hoverPreview": true,
+          "showOnHomepage": false,
+          "showOnAbout": true,
+          "status": "published",
+          "hidden": false,
+          "archived": false
         }
-      ],
-      "hidden": false
+      ]
     }
   ],
   "achievements": [
@@ -1527,7 +1614,8 @@
     "skills": true,
     "education": true,
     "achievements": true,
-    "experience": true
+    "experience": true,
+    "leadership": true
   },
   "navbar": [
     {
@@ -1565,7 +1653,8 @@
     "moreWork": "More Work",
     "moreAbout": "More About Me",
     "contact": "Get in touch",
-    "workReturn": "All work"
+    "workReturn": "All work",
+    "leadership": "Leadership & Campus Involvement."
   },
   "contact": {
     "heading": "Get in touch.",
@@ -1673,5 +1762,74 @@
     "workTitle": "",
     "aboutTitle": "",
     "contactTitle": ""
-  }
+  },
+  "leadership": [
+    {
+      "id": "bit-mesra-technical-committee",
+      "committee": "Technical Committee",
+      "institution": "Birla Institute of Technology, Mesra",
+      "duration": "2022–2025",
+      "description": "",
+      "positions": [
+        {
+          "id": "volunteer-2022",
+          "role": "Volunteer",
+          "startDate": "2022",
+          "endDate": "2023",
+          "description": "Supported college event execution, assisted with logistics and collaborated with committee members on event coordination.",
+          "responsibilities": [],
+          "outcomesList": [],
+          "tags": [],
+          "photos": [],
+          "certificates": [],
+          "highlighted": false,
+          "hidden": false,
+          "archived": false
+        },
+        {
+          "id": "junior-coordinator-2023",
+          "role": "Junior Coordinator",
+          "startDate": "2023",
+          "endDate": "2024",
+          "description": "Took on greater responsibility for event planning, task allocation, resource coordination and team collaboration.",
+          "responsibilities": [],
+          "outcomesList": [],
+          "tags": [],
+          "photos": [],
+          "certificates": [],
+          "highlighted": false,
+          "hidden": false,
+          "archived": false
+        },
+        {
+          "id": "senior-coordinator-2024",
+          "role": "Senior Coordinator",
+          "startDate": "2024",
+          "endDate": "2025",
+          "description": "Oversaw event planning and execution, coordinated team responsibilities, managed stakeholder communication and streamlined event logistics.",
+          "responsibilities": [],
+          "outcomesList": [],
+          "tags": [],
+          "photos": [],
+          "certificates": [],
+          "highlighted": true,
+          "hidden": false,
+          "archived": false
+        }
+      ],
+      "tags": [
+        "Leadership",
+        "Team Management",
+        "Stakeholder Management",
+        "Cross-functional Collaboration",
+        "Planning and Execution",
+        "Ownership"
+      ],
+      "photos": [],
+      "certificates": [],
+      "links": [],
+      "hidden": false,
+      "archived": false
+    }
+  ]
 }

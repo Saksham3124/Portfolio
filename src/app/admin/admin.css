@@ -56,3 +56,10 @@ html:has(.cms),body:has(.cms){overflow:auto!important;cursor:auto!important;back
   .cms.closed9 > aside {display:none}
 }
 body:has(.cms) { overflow: visible !important; }
+.cms .docPreview9 iframe {
+  width: 100%;
+  height: 360px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--base);
+}

@@ -8,24 +8,26 @@ export const field={name:"",label:"",kind:"text",required:true,options:[]}
 export const photo={src:"",alt:"",caption:"",focusX:50,focusY:50,crop:1}
 export const templates={
  projects:project,media:{...photo,kind:"image"},metrics:{label:"",value:""},telemetry:motionMetric,outcomes:motionMetric,
- experience:{id:"",organization:"",logo:"",role:"",type:"",period:"",startDate:"",endDate:"",current:false,location:"",summary:"",program:"",tags:[],skills:[],highlights:[],researchAreas:[],outcomes:[],photos:[],certificates:[],links:[],homepage:true,hidden:false},
- researchAreas:{id:"",title:"",description:"",highlight:""},photos:photo,certificates:{label:"",url:""},links:{label:"",url:""},extraSocial:{label:"",url:"",hidden:false},footerLinks:{label:"",url:"",hidden:false},
+ experience:{id:"",organization:"",logo:"",role:"",type:"",period:"",startDate:"",endDate:"",current:false,location:"",summary:"",program:"",tags:[],skills:[],highlights:[],researchAreas:[],outcomes:[],photos:[],certificates:[],links:[],homepage:true,hidden:false,archived:false},
+ researchAreas:{id:"",title:"",description:"",highlight:""},photos:photo,certificates:{label:"",url:"",thumbnail:"",alt:"",issueDate:"",hoverPreview:true},documents:{label:"",url:"",thumbnail:"",alt:""},links:{label:"",url:""},extraSocial:{label:"",url:"",hidden:false},footerLinks:{label:"",url:"",hidden:false},
  educationList:{institution:"",degree:"",specialisation:"",period:"",location:"",framing:"",coursework:[],grade:"",showGrade:false,focusAreas:[],certificates:[],awards:[],homepage:true,hidden:false,photograph:""},
  focusAreas:{title:"",desc:""},skillGroups:{name:"",description:"",skills:[],hidden:false},skills:{name:"",icon:"",hidden:false},
  achievements:{id:"",title:"",badge:"",year:"",context:"",description:"",impactMetrics:"",documentUrl:"",verifyUrl:"",hidden:false},
- certifications:{category:"",items:[],hidden:false},items:{name:"",issuer:"",year:"",credentialId:"",highlight:"",documentUrl:"",verifyUrl:"",hidden:false},
+ certifications:{category:"",items:[],hidden:false,archived:false},items:{name:"",issuer:"",credentialType:"",year:"",issueDate:"",expirationDate:"",credentialId:"",highlight:"",verifyUrl:"",documentUrl:"",thumbnail:"",alt:"",primaryAction:"auto",documents:[],hoverPreview:true,showOnHomepage:false,showOnAbout:true,status:"published",hidden:false,archived:false},
+ leadership:{id:"",committee:"",institution:"",duration:"",description:"",positions:[],tags:[],photos:[],certificates:[],links:[],hidden:false,archived:false},
+ positions:{id:"",role:"",startDate:"",endDate:"",description:"",responsibilities:[],outcomesList:[],tags:[],photos:[],certificates:[],highlighted:false,hidden:false,archived:false},
  pillars:{title:"",description:"",iconName:"",hidden:false},capabilities:{title:"",description:"",hidden:false},
  blocks:{kind:"Paragraph",heading:"",text:"",src:"",alt:"",caption:"",url:"",label:"",hidden:false},
  fields:field,navbar:{label:"",destination:"",hidden:false},views:{id:"",label:"",src:"",alt:"",description:""},
  sections:{key:"",hidden:false}
 }
 export const blockKinds=["Heading","Paragraph","Image","Video","Image with text","Statistics","Accordion","Timeline","Link or CTA"]
-export const labels={id:"URL slug",end:"Final value",start:"Starting value",duration:"Duration in ms (0 uses site default)",hover:"Preview transition in ms",marquee:"Marquee px/s at 1440px",globe:"Globe rotation in seconds",heroSubtitle:"Homepage introduction",homepage:"Show on homepage",workPage:"Show in Work",shortTitle:"Listing title",hidden:"Hide",researchAreas:"Contributions",highlights:"Additional expandable content",program:"Supporting information",typeScale:"Typography scale",grouping:"Thousands separators",baseline:"Show starting value and arrow",sub:"Supporting text",src:"Media source"}
+export const labels={id:"URL slug",end:"Final value",start:"Starting value",duration:"Duration",hover:"Preview transition in ms",marquee:"Marquee px/s at 1440px",globe:"Globe rotation in seconds",heroSubtitle:"Homepage introduction",homepage:"Show on homepage",workPage:"Show in Work",shortTitle:"Listing title",hidden:"Hide",researchAreas:"Contributions",highlights:"Additional expandable content",program:"Supporting information",typeScale:"Typography scale",grouping:"Thousands separators",baseline:"Show starting value and arrow",sub:"Supporting text",src:"Media source",documentUrl:"PDF / Document",verifyUrl:"Official verification URL",thumbnail:"Preview thumbnail",alt:"Alternative text",credentialType:"Credential type",issueDate:"Issue date",expirationDate:"Expiration date",highlight:"Description",primaryAction:"Primary click destination",hoverPreview:"Show hover preview",showOnHomepage:"Show on homepage",showOnAbout:"Show About page visibility",documents:"Supporting documents",committee:"Organisation name",institution:"Institution",role:"Designation",startDate:"Start date",endDate:"End date",responsibilities:"Responsibilities",outcomesList:"Achievements",highlighted:"Highlight position",positions:"Positions",leadership:"Leadership & Campus Involvement",tags:"Associated skills / capabilities"}
 export const nameOf=k=>labels[k]||k.replace(/([A-Z])/g," $1").replace(/^./,s=>s.toUpperCase())
 export const sections={
  Homepage:["hero","personalInfo.name","personalInfo.heroSubtitle","personalInfo.contact","extraSocial","motion.marquee","motion.globe","motion.greeting","about","telemetry","sections","experience","projects","skillGroups","educationList","contact","workHeading"],
- About:["bio","personalInfo.coreNarrative","about","areasOfInterest","blocks"],
- Experience:["experience"],Projects:["projects"],Education:["educationList"],Skills:["skillGroups"],Achievements:["achievements","certifications"],
+ About:["bio","personalInfo.coreNarrative","about","areasOfInterest","leadership","blocks"],
+ Experience:["experience"],Projects:["projects"],Education:["educationList"],Skills:["skillGroups"],Certifications:["certifications"],Achievements:["achievements","credentialsSection"],
  "Résumé manager":["resume"],Contact:["personalInfo.contact","extraSocial","contactSection.subheading","contact"],
  Branding:["hero.branding","hero.hoverBrand","seo.favicon","seo.image"],Navigation:["navbar","pages","footerLinks"],Animations:["motion"],SEO:["seo"],Settings:["sectionNames"]
 }

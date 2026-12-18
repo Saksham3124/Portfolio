@@ -71,7 +71,7 @@ export function useReveals(off:boolean,page:string){
  active.set(el,()=>{cleanup.forEach(stop=>stop());el.classList.remove("enter")})
  }
  },{rootMargin:"40px 0px"});
- document.querySelectorAll(".photo,.lead h1,.bio p,.traits article,.journey p,.statement,.aboutPage .columns>div>p,.numbers>div,.job>div:first-child,.job>div>p,.rowLink,.skill,[data-anchor=education] article:not(:has(.cert)),.cert,.message,.kicker,.contact h1").forEach(el=>{reset.observe(el);start.observe(el)});
+ document.querySelectorAll(".photo,.lead h1,.bio p,.traits article,.journey p,.statement,.aboutPage .columns>div>p,.numbers>div,.job>div:first-child,.job>div>p,.rowLink,.skill,[data-anchor=education] article:not(:has(.cert)),.cert,.leadershipOrg,.leadershipTimeline,.leadershipPos,.message,.kicker,.contact h1").forEach(el=>{reset.observe(el);start.observe(el)});
  return ()=>{stopNumbers();window.removeEventListener("scroll",direction);start.disconnect();reset.disconnect();active.forEach(stop=>stop())}
  },[off,page,counter,stagger])
 }

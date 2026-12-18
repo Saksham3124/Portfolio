@@ -8,11 +8,13 @@ import {
   AREAS_OF_INTEREST,
   CERTIFICATIONS,
   ACHIEVEMENTS,
+  LEADERSHIP,
   Project,
   ExperienceItem,
   EducationItem,
   CredentialCategory,
   AchievementItem,
+  LeadershipItem,
 } from "@/data/portfolioData";
 
 export interface AboutPillar {
@@ -87,6 +89,7 @@ export interface PortfolioContentData {
   areasOfInterestSubtitle?: string;
   certifications: CredentialCategory[];
   achievements: AchievementItem[];
+  leadership?: LeadershipItem[];
   credentialsSection?: SectionHeaderContent;
   contactSection?: ContactSectionContent;
   updatedAt?: string;
@@ -208,6 +211,7 @@ export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContentData = {
     "Focus areas spanning product execution, analytical problem-solving, risk evaluation, and operational improvement.",
   certifications: CERTIFICATIONS,
   achievements: ACHIEVEMENTS,
+  leadership: LEADERSHIP,
   credentialsSection: {
     pill: "Verified Qualifications & Honors",
     heading: "Credentials & Achievements",

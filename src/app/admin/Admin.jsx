@@ -2,6 +2,7 @@
 import {PortfolioLink} from "@/components/PortfolioLink";
 import React,{useState,useRef,useEffect,useContext,createContext} from 'react'
 import {sections,defaults,nameOf,limits,templates,blockKinds} from '@/lib/editor'
+import {renderPdfFirstPageWebp} from '@/lib/pdfThumbnail'
 const ctx=createContext(null)
 const pathOf=id=>'/api/files?id='+id
 const at=(d,p)=>p.split('.').reduce((o,k)=>o?.[k],d)
@@ -21,12 +22,17 @@ function download(name,data){
  a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
 }
 const matches=(v,q)=>JSON.stringify(v).toLowerCase().includes(q.toLowerCase())
-function fieldTitle(x,i){return (i+1)+'. '+String(x?.title||x?.organization||x?.institution||x?.label||x?.name||x?.category||x?.key||x?.heading||x?.kind||x?.src||x?.value||'Entry').slice(0,70)}
+function fieldTitle(x,i){return (i+1)+'. '+String(x?.title||x?.organization||(x?.committee?x.committee+(x.institution?' · '+x.institution:''):null)||x?.role||x?.institution||x?.label||x?.name||x?.category||x?.key||x?.heading||x?.kind||x?.src||x?.value||'Entry').slice(0,70)}
 function Field({path,value}){
- const {change,files,edit,q,task,refresh}=useContext(ctx)
+ const {change,files,edit,q,task,refresh,draft}=useContext(ctx)
  if(path==="seo")value={workDescription:"",aboutDescription:"",contactDescription:"",...value}
  if((/^skillGroups\.\d+$/.test(path)||/^skillGroups\.\d+\.skills\.\d+$/.test(path))&&value&&typeof value==="object")value={homepage:true,...value};
  if(/^experience\.\d+\.researchAreas\.\d+$/.test(path)&&value&&typeof value==="object")value={hidden:false,...value};
+ if(/^certifications\.\d+\.items\.\d+$/.test(path)&&value&&typeof value==="object")value={...templates.items,...value};
+ if(/^(experience|leadership)\..*\.certificates\.\d+$/.test(path)&&value&&typeof value==="object")value={...templates.certificates,...value};
+ if(/^leadership\.\d+$/.test(path)&&value&&typeof value==="object")value={...templates.leadership,...value};
+ if(/^leadership\.\d+\.positions\.\d+$/.test(path)&&value&&typeof value==="object")value={...templates.positions,...value};
+ if(/^certifications\.\d+\.items\.\d+\.documents\.\d+$/.test(path)&&value&&typeof value==="object")value={...templates.documents,...value};
  const key=path.split('.').pop(),label=nameOf(key),set=v=>change(path,v)
  if(Array.isArray(value)){
  const movable=key!=='sections'
@@ -50,17 +56,34 @@ function Field({path,value}){
  {value.map((x,i)=>q&&!matches(x,q)&&!matches(path,q)?null:<details key={i} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.stopPropagation();e.preventDefault();const [p,j]=e.dataTransfer.getData("text/plain").split(":");if(p===path&&Number.isInteger(+j))move(+j,i)}}>
  <summary draggable onDragStart={e=>{e.stopPropagation();e.dataTransfer.setData('text/plain',path+':'+i)}}>⠿ {typeof x==='string'?x.slice(0,65)||'New item':fieldTitle(x,i)} {x.hidden?' · hidden':''} {x.archived?' · archived':''} {x.status==='draft'?' · draft':''}</summary>
  <div className="tools9"><button disabled={!i} onClick={()=>move(i,i-1)}>↑</button><button disabled={i===value.length-1} onClick={()=>move(i,i+1)}>↓</button>
- {movable&&<><button onClick={()=>add(i)}>Duplicate</button>{key==='projects'&&<button onClick={()=>change(path+'.'+i+'.archived',!x.archived)}>{x.archived?'Restore':'Archive'}</button>}<button onClick={()=>{if(confirm("Move this entry to trash?"))remove(i)}}>Trash</button></>}</div>
+ {movable&&<><button onClick={()=>add(i)}>Duplicate</button>{['projects','items','certifications','leadership','experience','positions'].includes(key)&&<button onClick={()=>change(path+'.'+i+'.archived',!x.archived)}>{x.archived?'Restore':'Archive'}</button>}<button onClick={()=>{if(confirm("Move this entry to trash?"))remove(i)}}>Trash</button></>}</div>
  <Field path={path+'.'+i} value={x}/></details>)}</section>
  }
- if(value&&typeof value==='object')return <fieldset><legend>{isNaN(+key)?label:''}</legend>{Object.entries(value).map(([k,v])=>['archived','key'].includes(k)||k==='value'&&'end' in value?null:<Field key={k} path={path+'.'+k} value={v}/>)}</fieldset>
+ if(value&&typeof value==='object'){
+  const certMatch=path.match(/^certifications\.(\d+)\.items\.(\d+)$/);
+  return <fieldset><legend>{isNaN(+key)?label:''}</legend>
+   {certMatch&&draft.certifications?.length>1&&<label>Category<select value={Number(certMatch[1])} onChange={e=>{const fromCat=Number(certMatch[1]),fromIdx=Number(certMatch[2]),toCat=Number(e.target.value);if(fromCat!==toCat)edit(d=>{const [moved]=d.certifications[fromCat].items.splice(fromIdx,1);d.certifications[toCat].items.push(moved)})}}>{draft.certifications.map((c,ci)=><option key={c.category+ci} value={ci}>{c.category||('Category '+(ci+1))}</option>)}</select></label>}
+   {Object.entries(value).map(([k,v])=>['archived','key'].includes(k)||k==='value'&&'end' in value?null:<Field key={k} path={path+'.'+k} value={v}/>)}
+  </fieldset>
+ }
  if(typeof value==='boolean')return <label className="check9"><input type="checkbox" checked={value} onChange={e=>set(e.target.checked)}/>{label}</label>
- const opts=key==='kind'?path.startsWith('blocks')?blockKinds:path.includes('.fields.')?['text','email','textarea','select','tel']:['image','video']:key==='status'?['published','draft']:null
- const range=limits[key],number=typeof value==='number',media=/^(src|logo|icon|photograph|cover|favicon|image|documentUrl|url)$/.test(key)
+ const opts=key==='kind'?path.startsWith('blocks')?blockKinds:path.includes('.fields.')?['text','email','textarea','select','tel']:['image','video']:key==='status'?['published','draft']:key==='primaryAction'?['auto','verify','document']:null
+ const range=limits[key],number=typeof value==='number',media=/^(src|logo|icon|photograph|cover|favicon|image|documentUrl|url|thumbnail)$/.test(key)
+ const isPdfDocField=key==='documentUrl'||(key==='url'&&/\.(certificates|documents)\.\d+\.url$/.test(path))
+ const isThumbField=key==='thumbnail'
+ const siblingDocPath=isThumbField?(/\.(certificates|documents)\.\d+\.thumbnail$/.test(path)?path.replace(/\.thumbnail$/,'.url'):path.replace(/\.thumbnail$/,'.documentUrl')):''
+ const siblingDocUrl=siblingDocPath?at(draft,siblingDocPath):''
  const props={value:value??'',onChange:e=>set(number?Number(e.target.value):e.target.value)}
  return <label>{isNaN(+key)?label:'Text'}
- {opts?<select {...props}>{opts.map(o=><option key={o}>{o}</option>)}</select>:number?<><input type="number" step="any" min={range?.[0]} max={range?.[1]} {...props}/>{range&&<input aria-label={label} type="range" min={range[0]} max={range[1]} step={['decimals','stagger','counter','duration'].includes(key)?1:.01} {...props}/>}</>:String(value).length>90||/text|summary|description|headline|footer|workHeading/i.test(key)?<textarea rows={4} {...props}/>:<input {...props}/>}
- {media&&typeof value==="string"&&<>{value&&/^(src|logo|icon|photograph|cover|favicon|image)$/.test(key)&&<img src={value} alt="Current media" style={{maxWidth:240,maxHeight:180,objectFit:"contain"}}/>}<input type="file" accept="image/*,video/mp4,application/pdf" onChange={e=>{const file=e.target.files?.[0];if(file)task(async()=>{const form=new FormData();form.set("file",file);form.set("private","false");const result=await api(form);set(pathOf(result.id));await refresh()})}}/></>}{media&&<select value="" onChange={e=>set(e.target.value)}><option disabled value="">Choose from media library</option>{files.filter(f=>!f.private&&!f.deleted&&!f.archived).map(f=><option key={f.id} value={pathOf(f.id)}>{f.name}</option>)}</select>}</label>
+ {opts?<select {...props}>{opts.map(o=><option key={o}>{o}</option>)}</select>:number?<><input type="number" step="any" min={range?.[0]} max={range?.[1]} {...props}/>{range&&<input aria-label={label} type="range" min={range[0]} max={range[1]} step={['decimals','stagger','counter','duration'].includes(key)?1:.01} {...props}/>}</>:String(value).length>90||/text|summary|description|headline|footer|workHeading|highlight/i.test(key)?<textarea rows={4} {...props}/>:<input {...props}/>}
+ {media&&typeof value==="string"&&<>
+  {value&&/^(src|logo|icon|photograph|cover|favicon|image|thumbnail)$/.test(key)&&<img src={value} alt="Current media" style={{maxWidth:240,maxHeight:180,objectFit:"contain",background:"#f5f5f3",border:"1px solid var(--line)",borderRadius:8,padding:4}}/>}
+  {value&&isPdfDocField&&<div className="tools9" style={{margin:"6px 0"}}><PortfolioLink href={value}>Preview document ↗</PortfolioLink><button type="button" onClick={()=>set('')}>Remove document</button></div>}
+  {value&&isPdfDocField&&/(\.pdf|\/api\/files\?id=)/i.test(value)&&<details className="docPreview9"><summary>Inline document preview</summary><iframe loading="lazy" title="Document preview" src={value}/></details>}
+  {value&&isThumbField&&<div className="tools9" style={{margin:"6px 0"}}><button type="button" onClick={()=>set('')}>Remove thumbnail</button></div>}
+  {isThumbField&&siblingDocUrl&&/^(\/certificates\/|\/api\/files\?id=)/i.test(siblingDocUrl)&&<div className="tools9" style={{margin:"6px 0"}}><button type="button" onClick={()=>task(async()=>{const webp=await renderPdfFirstPageWebp(siblingDocUrl);const tf=new FormData();tf.set("file",webp);tf.set("private","false");const tr=await api(tf);set(pathOf(tr.id));await refresh()},'Thumbnail regenerated')}>Regenerate thumbnail from PDF</button></div>}
+  <input type="file" accept={isPdfDocField?"application/pdf,image/*":isThumbField?"image/*":"image/*,video/mp4,application/pdf"} onChange={e=>{const file=e.target.files?.[0];if(file)task(async()=>{const form=new FormData();form.set("file",file);form.set("private","false");const result=await api(form);const uploadedUrl=pathOf(result.id);if(isPdfDocField&&file.type==="application/pdf"){try{const webp=await renderPdfFirstPageWebp(file);const tf=new FormData();tf.set("file",webp);tf.set("private","false");const tr=await api(tf);const thumbPath=path.replace(/\.(documentUrl|url)$/,'.thumbnail');edit(d=>{assign(d,path,uploadedUrl);assign(d,thumbPath,pathOf(tr.id))})}catch{set(uploadedUrl)}}else{set(uploadedUrl)}await refresh()},isPdfDocField&&file.type==="application/pdf"?'Uploaded & generated thumbnail':'Uploaded')}}/>
+ </>}{media&&<select value="" onChange={e=>set(e.target.value)}><option disabled value="">Choose from media library</option>{files.filter(f=>!f.private&&!f.deleted&&!f.archived).map(f=><option key={f.id} value={pathOf(f.id)}>{f.name}</option>)}</select>}</label>
 }
 function references(d,url){
  const result=[]
@@ -134,7 +157,7 @@ function Inbox({kind}){
  {rows.map(r=><article key={r.id}><small>{new Date(r.created).toLocaleString()} · {r.seen?'Read':'Unread'}</small>{Object.entries(r.fields).map(([key,v])=><p key={key}><b>{key}</b> {v}</p>)}
  <div className="tools9">{['seen','archived','deleted'].map(k=><button key={k} onClick={()=>manage('message',r.id,k,!r[k])}>{k==='seen'?r.seen?'Mark unread':'Mark read':k==='archived'?r.archived?'Unarchive':'Archive':'Trash'}</button>)}{r.fields.email&&<PortfolioLink href={'mailto:'+encodeURIComponent(r.fields.email)}>Reply ↗</PortfolioLink>}</div></article>)}</section>
 }
-const groups={Overview:['Overview'],Content:['Homepage','About','Experience','Projects','Skills','Education','Achievements','Contact'],Management:['Media library','Résumé manager','Résumé requests','Messages'],Customisation:['Navigation','Branding','Animations','SEO'],System:['Settings','History','Trash']}
+const groups={Overview:['Overview'],Content:['Homepage','About','Experience','Projects','Skills','Education','Certifications','Achievements','Contact'],Management:['Media library','Résumé manager','Résumé requests','Messages'],Customisation:['Navigation','Branding','Animations','SEO'],System:['Settings','History','Trash']}
 export default function Admin({signed}){
  const [error,set]=useState('')
  async function sign(e){

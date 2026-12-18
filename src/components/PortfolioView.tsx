@@ -6,10 +6,10 @@ import React,{useEffect,useState} from "react";
 import {ArrowUpRight,ArrowDownLeft,Check,Copy,Plus} from "lucide-react";
 import {usePortfolio} from "@/context/PortfolioContext";
 
-import type {Project,CredentialCategory} from "@/data/portfolioData";
+import type {Project,CredentialCategory,CredentialItem,LeadershipItem} from "@/data/portfolioData";
 import {Count,useReveals} from "./Polish";
 import {Still,Panel,Frames,useGallery} from "./Studio";
-import {Hero,Opening,Tracker,Gallery} from "./Motion";
+import {Hero,Opening,Tracker,Gallery,type PreviewDoc} from "./Motion";
 import {Globe,useEdge,useMagnets} from "./Kinetics";
 import {List,LayoutGrid} from "lucide-react";
 import {Controls,Photo,displayCopy} from "./Personal";
@@ -56,7 +56,7 @@ function Biography({paragraphs}:{paragraphs:string[]}){
  <div className="photoPair"><div><ArrowDownLeft/>{paragraphs.map(p=><p key={p}>{p}</p>)}</div><div className="photo navy"><Photo name="navy"/></div></div>
  <div className="traits"><h2>{n.capabilities}</h2><div>
  {bio.capabilities.map(({title,description:copy},i)=><article key={title}><small>0{i+1}</small><h3>{title}</h3><p>{copy}</p></article>)}</div></div>
- <div className="journey columns"><div><h2>{n.journey}</h2><div className="photo talk"><Photo name="presentation"/></div></div><div>{bio.journey.map((p,i)=><p key={i}>{p}</p>)}</div></div><Blocks/>
+ <div className="journey"><h2>{n.journey}</h2><div className="columns"><div className="photo talk"><Photo name="presentation"/></div><div>{bio.journey.map((p,i)=><p key={i}>{p}</p>)}</div></div></div><Blocks/>
  </section>
 }
 function IndiaTime(){
@@ -161,6 +161,33 @@ export function PortfolioView({initial="home"}:{initial?:string}){
  try{await navigator.clipboard.writeText(c.email);confirm("Copied")}catch{confirm("Select address to copy")}setTimeout(()=>confirm(""),2200)
  }
  useEffect(()=>{document.title=project?(project.shortTitle||project.title)+" | "+info.name:destination==="home"?info.name:((site.seo as Record<string,string>)[destination+"Title"]||((labels[destination]||destination)+" | "+info.name))},[destination,project,site.seo]);
+ const primaryDocUrl=(t:CredentialItem)=>t.primaryAction==="document"?(t.documentUrl||t.verifyUrl||""):(t.verifyUrl||t.documentUrl||"");
+ const docSlug=(prefix:string,label:string)=>prefix+"-"+label.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+ const previewDocs:PreviewDoc[]=React.useMemo(()=>{
+  const out:PreviewDoc[]=[],seen=new Set<string>();
+  const add=(id:string,src?:string,alt?:string)=>{if(src&&!seen.has(id)){seen.add(id);out.push({id,src,alt})}};
+  for(const e of site.experience||[]){
+   (e.certificates||[]).forEach((c:Record<string,unknown>,ci:number)=>{
+    if(c.hoverPreview!==false&&typeof c.thumbnail==="string"&&c.thumbnail)add(docSlug("exp-"+e.id,String(ci)),c.thumbnail,String(c.alt||c.label||""))
+   });
+  }
+  for(const g of (d.certifications||[]) as CredentialCategory[]){
+   g.items.forEach((t,ti)=>{
+    if(t.hoverPreview===false)return;
+    const docs=t.documents?.filter(doc=>doc?.url)||[];
+    if(docs.length){
+     docs.forEach((doc,di)=>add(docSlug("cert-"+g.category+"-"+ti,doc.label||String(di)),doc.thumbnail||t.thumbnail,doc.alt||t.alt||t.name));
+    }else if(primaryDocUrl(t)&&t.thumbnail){
+     add(docSlug("cert-"+g.category+"-"+ti,t.name),t.thumbnail,t.alt||t.name);
+    }
+   });
+  }
+  for(const l of ((site as Record<string,unknown>).leadership as LeadershipItem[]||[])){
+   (l.certificates||[]).forEach((c,ci)=>{if(c.hoverPreview!==false&&c.thumbnail)add(docSlug("lead-"+l.id,String(ci)),c.thumbnail,c.alt||c.label)});
+   (l.positions||[]).forEach((pos,pi)=>{(pos.certificates||[]).forEach((c,ci)=>{if(c.hoverPreview!==false&&c.thumbnail)add(docSlug("lead-"+l.id+"-p"+pi,String(ci)),c.thumbnail,c.alt||c.label)})});
+  }
+  return out;
+ },[site,d.certifications]);
  const parts:Record<string,React.ReactNode>={skills:pages.skills&&<section className="bound home-skills"><div className="kicker">{n.skills}</div>{d.skillGroups.filter(g=>(g as {homepage?:boolean}).homepage!==false).map(g=><article className="skill" key={g.name}><h3>{g.name}</h3><Tags items={g.skills.filter(item=>(item as unknown as {homepage?:boolean}).homepage!==false)}/></article>)}{link("skills","View all skills ↗","extra pull")}</section>,about:<> {home&&<>
  <div className="aboutPage">{section(1,n.about,<>
  <div className="columns"><div><Statement text={info.coreNarrative.split(". ")[0]+"."}/><p>{info.heroSubtitle}</p>{link("about",n.moreAbout,"circle pull explore")}</div>
@@ -174,7 +201,11 @@ export function PortfolioView({initial="home"}:{initial?:string}){
 </>,metrics:<div className="bound"><Metrics items={site.telemetry}/></div>,experience:pages.experience&&<> {(home||about)&&section(2,n.experience,site.experience.filter(e=>!home||e.homepage).map(e=><article className="job" key={e.id}>
  <div><small>{e.startDate?e.startDate+" – "+(e.current?"Present":e.endDate):e.period} · {e.location} {e.type}</small>{e.logo&&<img src={e.logo} width={54} alt=""/>}<h3>{e.organization}</h3><b>{e.role}</b><Tags items={e.tags}/></div>
  <div><p>{e.summary}</p><Metrics items={e.outcomes}/>
- <Fold label={n.contributions}><small>{e.program}</small>{e.researchAreas.map(r=><p key={r.id}><b>{r.title}</b> {r.description}</p>)}{e.highlights.map(h=><p key={h}>{h}</p>)}<Tags items={e.skills}/><Assets item={e}/></Fold></div></article>))}
+ {(e.certificates||[]).filter((c:{url?:string})=>c.url).length>0&&<div className="certInlineRow">{(e.certificates||[]).filter((c:{url?:string})=>c.url).map((c:{label?:string,url:string,thumbnail?:string,hoverPreview?:boolean},ci:number)=>{
+  const id=docSlug("exp-"+e.id,String(ci)),hasPreview=Boolean(c.hoverPreview!==false&&c.thumbnail);
+  return <PortfolioLink key={c.url+ci} href={c.url} target="_blank" rel="noopener noreferrer" className="inlineCertLink" data-doc={hasPreview?id:undefined} data-view={hasPreview?"":undefined}>{c.label||"View certificate"} <ArrowUpRight size={15}/></PortfolioLink>
+ })}</div>}
+ <Fold label={n.contributions}><small>{e.program}</small>{e.researchAreas.map(r=><p key={r.id}><b>{r.title}</b> {r.description}</p>)}{e.highlights.map(h=><p key={h}>{h}</p>)}<Tags items={e.skills}/><Assets item={e} omitCertificates/></Fold></div></article>))}
  
 </>,projects:<> {home&&<section data-anchor="selected" tabIndex={-1} className="work"><div className="kicker">{n.projects}</div>
  {rows(featured)}
@@ -193,7 +224,7 @@ export function PortfolioView({initial="home"}:{initial?:string}){
  </div></section>
 </>};
  return <Still.Provider value={off}><main style={{"--overscan":Math.max(6,m.parallax*1.16)+"%","--drift":-m.parallax+"%","--accent":m.accent,"--page":m.background,"--sky":m.heroBackground,"--mx":h.mobileX+"%","--dx":h.desktopX+"%","--my":h.mobileY+"%","--dy":h.desktopY+"%","--ms":h.mobileScale,"--ds":h.desktopScale,"--duration":m.transition+"ms","--reveal":m.reveal+"ms","--hover":m.hover+"ms",zoom:m.typeScale} as React.CSSProperties} className={"studio"+(off?" paused":"")+(contact?" night":"")}>
- {m.greeting&&<Opening/>}<Clock/>{m.cursor&&<Tracker school={home&&!!school&&pages.education} key={home?"home":destination} items={home?featured:work?all:[]}/>}
+ {m.greeting&&<Opening/>}<Clock/>{m.cursor&&<Tracker school={home&&!!school&&pages.education} docs={about?previewDocs:home?previewDocs.filter(x=>x.id.startsWith("exp-")):[]} key={home?"home":destination} items={home?featured:work?all:[]}/>}
  {curtain&&<div className="passage" key={curtain}><span>{curtain}</span></div>}
  <Controls home={home} off={off} blocked={!!(panel||cert||curtain)} menu={()=>set("menu")} label={previous==="work"?"Back to Work":"Back Home"} back={back}/>
  {home?<Hero social={<div className="roleLinks">{[{label:"LinkedIn",url:c.linkedin},{label:"GitHub",url:c.github},{label:"Email",url:"mailto:"+c.email},...site.extraSocial].map(x=><PortfolioLink key={x.label} className="pull" href={x.url}>{x.label} <span>↗</span></PortfolioLink>)}</div>} name={info.name} time={<IndiaTime/>}>{nav}</Hero>:nav}
@@ -208,18 +239,83 @@ export function PortfolioView({initial="home"}:{initial?:string}){
  </section>}
  {about&&<>
 {pages.skills&&section(4,n.skills,d.skillGroups.map(g=><article className="skill" key={g.name}><h3>{g.name}</h3><Tags items={g.skills}/></article>))}
- {section(5,n.credentials,<div className="columns"><div>{pages.education&&site.educationList.length>0&&<div className="photo graduate"><Photo name="graduation"/></div>}
- {pages.education&&site.educationList.map((e,i)=><article key={e.degree}><small>{e.period} · {e.location}</small><h3>{e.institution}</h3><b>{e.degree} {e.specialisation}</b>{i>0&&e.photograph&&<img src={e.photograph} alt={e.institution}/>}<Assets item={e}/><Tags items={e.awards}/>{e.showGrade&&<p>{e.grade}</p>}<p>{e.framing}</p><Fold label="Coursework"><Tags items={e.coursework}/>{e.focusAreas?.map(f=><p key={f.title}><strong>{f.title}.</strong> {f.desc}</p>)}</Fold></article>)}
+ {section(5,n.credentials,<>
+ <div className="columns"><div>{pages.education&&site.educationList.length>0&&<div className="photo graduate"><Photo name="graduation"/></div>}</div>
+ <div>{pages.education&&site.educationList.map((e,i)=><article key={e.degree}><small>{e.period} · {e.location}</small><h3>{e.institution}</h3><b>{e.degree} {e.specialisation}</b>{i>0&&e.photograph&&<img src={e.photograph} alt={e.institution}/>}<Assets item={e}/><Tags items={e.awards}/>{e.showGrade&&<p>{e.grade}</p>}<p>{e.framing}</p><Fold label="Coursework"><Tags items={e.coursework}/>{e.focusAreas?.map(f=><p key={f.title}><strong>{f.title}.</strong> {f.desc}</p>)}</Fold></article>)}
  {pages.achievements&&site.achievements.map(h=><Fold label={h.title} key={h.id}><small>{h.badge} · {h.year}</small><p>{h.context}</p><p>{h.description}</p><Assets item={h}/>{h.impactMetrics}</Fold>)}</div>
- <div>{pages.achievements&&d.certifications.map(g=><article key={g.category}><small>{g.category}</small>{g.items.map(t=><button className="cert" data-view key={t.name} onClick={()=>view(t)}><span>{t.name}<small>{t.issuer} · {t.year}</small></span><ArrowUpRight/></button>)}</article>)}</div>
- </div>)}
+ </div>
+ {(pages as Record<string,boolean>).leadership!==false&&((site as Record<string,unknown>).leadership as LeadershipItem[]|undefined)?.length?(
+ <div className="leadershipBlock" data-anchor="leadership" tabIndex={-1}>
+  <div className="kicker">{(n as Record<string,string>).leadership||"Leadership & Campus Involvement."}</div>
+  <div className="leadershipList">
+   {((site as Record<string,unknown>).leadership as LeadershipItem[]).map(item=>(
+    <article className="leadershipOrg" key={item.id}>
+     <div className="leadershipHead">
+      <h3>{[item.committee,item.institution].filter(Boolean).join(", ")}</h3>
+      {item.duration&&<small className="leadershipPeriod">{item.duration}</small>}
+     </div>
+     {item.description&&<p className="leadershipDesc">{item.description}</p>}
+     {item.positions&&item.positions.length>0&&(
+      <div className="leadershipTimeline">
+       <span className="timelineLine" aria-hidden="true"/>
+       {item.positions.map((pos,pi)=>(
+        <div className={"leadershipPos"+(pos.highlighted?" highlighted":"")} key={pos.id||pi}>
+         <span className="timelineDot" aria-hidden="true"/>
+         <div className="leadershipPosHead">
+          <h4>{pos.role}</h4>
+          {(pos.startDate||pos.endDate)&&<small className="leadershipPosDates">{[pos.startDate,pos.endDate].filter(Boolean).join("–")}</small>}
+         </div>
+         {pos.description&&<p className="leadershipPosDesc">{pos.description}</p>}
+         {pos.responsibilities&&pos.responsibilities.length>0&&<ul className="leadershipBullets">{pos.responsibilities.map((r,i)=><li key={i}>{r}</li>)}</ul>}
+         {pos.outcomesList&&pos.outcomesList.length>0&&<ul className="leadershipBullets">{pos.outcomesList.map((r,i)=><li key={i}>{r}</li>)}</ul>}
+         {pos.tags&&pos.tags.length>0&&<Tags items={pos.tags}/>}
+         {pos.certificates&&pos.certificates.filter(c=>c.url).length>0&&(
+          <div className="certInlineRow">{pos.certificates.filter(c=>c.url).map((c,ci)=>{
+           const id=docSlug("lead-"+item.id+"-p"+pi,String(ci)),hasPreview=Boolean(c.hoverPreview!==false&&c.thumbnail);
+           return <PortfolioLink key={c.url+ci} href={c.url} target="_blank" rel="noopener noreferrer" className="inlineCertLink" data-doc={hasPreview?id:undefined} data-view={hasPreview?"":undefined}>{c.label||"View certificate"} <ArrowUpRight size={15}/></PortfolioLink>
+          })}</div>
+         )}
+         {pos.photos?.length?<div className="leadershipAssets"><Assets item={pos} omitCertificates/></div>:null}
+        </div>
+       ))}
+      </div>
+     )}
+     {item.tags&&item.tags.length>0&&<Tags items={item.tags}/>}
+     {item.certificates&&item.certificates.filter(c=>c.url).length>0&&(
+      <div className="certInlineRow">{item.certificates.filter(c=>c.url).map((c,ci)=>{
+       const id=docSlug("lead-"+item.id,String(ci)),hasPreview=Boolean(c.hoverPreview!==false&&c.thumbnail);
+       return <PortfolioLink key={c.url+ci} href={c.url} target="_blank" rel="noopener noreferrer" className="inlineCertLink" data-doc={hasPreview?id:undefined} data-view={hasPreview?"":undefined}>{c.label||"View certificate"} <ArrowUpRight size={15}/></PortfolioLink>
+      })}</div>
+     )}
+     {(item.links?.length||item.photos?.length)?<div className="leadershipAssets"><Assets item={item} omitCertificates/></div>:null}
+    </article>
+   ))}
+  </div>
+ </div>
+ ):null}
+ {pages.achievements&&d.certifications.length>0&&<div className="certsSection" id="credentials"><div className="kicker">Certifications</div><div className="certsList">{(d.certifications as CredentialCategory[]).map(g=><article key={g.category}><small>{g.category}</small>{g.items.filter(t=>t.showOnAbout!==false).map((t,ti)=>{
+  const docs=(t.documents||[]).filter(doc=>doc?.url);
+  if(docs.length>0){
+   return <div className="cert certGroup" key={t.name}><span>{t.name}<small>{t.issuer} · {t.year}</small></span><div className="certDocs">{docs.map((doc,di)=>{
+    const id=docSlug("cert-"+g.category+"-"+ti,doc.label||String(di)),hasPreview=Boolean(t.hoverPreview!==false&&(doc.thumbnail||t.thumbnail));
+    return <PortfolioLink key={doc.url+di} href={doc.url} target="_blank" rel="noopener noreferrer" className="certDocLink" data-doc={hasPreview?id:undefined} data-view={hasPreview?"":undefined}>{doc.label} <ArrowUpRight size={17}/></PortfolioLink>
+   })}</div></div>
+  }
+  const url=primaryDocUrl(t);
+  if(url){
+   const id=docSlug("cert-"+g.category+"-"+ti,t.name),hasPreview=Boolean(t.hoverPreview!==false&&t.thumbnail);
+   return <PortfolioLink key={t.name} href={url} target="_blank" rel="noopener noreferrer" className="cert" data-doc={hasPreview?id:undefined} data-view={hasPreview?"":undefined}><span>{t.name}<small>{t.issuer} · {t.year}</small></span><ArrowUpRight/></PortfolioLink>
+  }
+  return <button type="button" className="cert certDetailsBtn" key={t.name} onClick={()=>view(t)}><span>{t.name}<small>{t.issuer} · {t.year}</small></span><Plus size={18}/></button>
+ })}</article>)}</div></div>}
+ </>)}
  
 </>}
  {project&&<section tabIndex={-1} className="story bound" data-anchor="case"><Case p={project}/>{link("work",n.workReturn,"extra pull")}</section>}
  {!home&&parts.contact}
  {panel==="menu"&&<Panel label="Navigation" kind="menu" close={()=>set("")}><small>Navigation</small><nav>{link("home")}{menu}</nav><small>Connect</small>{socials}{!system&&<button className="motion-menu" aria-pressed={paused} onClick={()=>pause(!paused)}>{paused?"Resume motion":"Pause motion"}</button>}</Panel>}
  {panel==="resume"&&<Panel label="Request résumé" close={()=>set("")}><Submit kind="resume"/></Panel>}
- {cert&&<Panel label="Credential" close={()=>view(undefined)}><small>{cert.issuer} · {cert.year}</small><h2>{cert.name}</h2><p>{cert.highlight}</p>{cert.credentialId}<Assets item={cert}/></Panel>}
+ {cert&&<Panel label="Credential" close={()=>view(undefined)}><small>{cert.issuer} · {cert.year}{cert.credentialType?" · "+cert.credentialType:""}</small><h2>{cert.name}</h2>{cert.issueDate&&<p><b>Issued:</b> {cert.issueDate}</p>}<p>{cert.highlight}</p>{cert.credentialId&&<p><b>Credential ID:</b> {cert.credentialId}</p>}<Assets item={cert}/></Panel>}
  </main></Still.Provider>
 }
 

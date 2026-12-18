@@ -25,9 +25,9 @@ export function Submit({kind}){
  return <label key={f.name}>{f.label}{f.kind==='textarea'?<textarea rows={resume?2:4} {...props}/>:f.kind==='select'?<select {...props}>{f.options.map(o=><option key={o}>{o}</option>)}</select>:<input type={f.kind} {...props}/>}</label>
  })}<button className={resume?'':'send'} disabled={busy}>{busy?'Sending…':config.button} {resume?<ArrowUpRight/>:<Send size={16}/>}</button><output aria-live="polite">{note}</output></form></>
 }
-export function Assets({item:p,projectActions=false}){
- return <>{<div className={projectActions?"links project-actions project-resources":undefined} style={projectActions?undefined:{display:"contents"}}>{[p.documentUrl,p.verifyUrl,p.documentationUrl].map((url,i)=>url&&<PortfolioLink key={i} href={url}>{['Document','Verify','Documentation'][i]} ↗ </PortfolioLink>)}
- {[...p.links||[],...p.certificates||[]].map((x,i)=><PortfolioLink key={i} href={x.url}>{x.label} ↗ </PortfolioLink>)}</div>}
+export function Assets({item:p,projectActions=false,omitCertificates=false}){
+ return <>{<div className={projectActions?"links project-actions project-resources":undefined} style={projectActions?undefined:{display:"contents"}}>{[p.documentUrl,p.verifyUrl,p.documentationUrl].map((url,i)=>url&&<PortfolioLink key={i} href={url} target="_blank" rel="noopener noreferrer">{['Document','Verify','Documentation'][i]} ↗ </PortfolioLink>)}
+ {[...p.links||[],...(omitCertificates?[]:p.certificates||[])].filter(x=>x?.url).map((x,i)=><PortfolioLink key={i} href={x.url} target="_blank" rel="noopener noreferrer">{x.label||'Document'} ↗ </PortfolioLink>)}</div>}
  {['problem','solution','approach','research','findings','results','caseStudy'].map(k=>p[k]&&<article key={k}><h3>{k==='caseStudy'?'Case study':k[0].toUpperCase()+k.slice(1)}</h3><p>{p[k]}</p></article>)}
  {(p.photos||p.media||[]).map((x,i)=><figure key={i} style={{overflow:'hidden'}}>{x.kind==='video'?<video controls src={x.src}/>:<div style={{overflow:'hidden'}}><img src={x.src} alt={x.alt} style={{width:'100%',scale:x.crop,transformOrigin:x.focusX+'% '+x.focusY+'%'}}/></div>}<figcaption>{x.caption}</figcaption></figure>)}</>
 }

@@ -57,8 +57,8 @@ async function upload(form){
 }
 async function submit({kind,values}){
  requireThat(['resume','contact'].includes(kind)&&values)
- await rate('submit',60)
- const site=await published(),fields={}
+ const [,site]=await Promise.all([rate('submit',60),published()])
+ const fields={}
  requireThat(site.pages[kind])
  for(const f of site[kind].fields){
  const v=String(values[f.name]??'').trim()

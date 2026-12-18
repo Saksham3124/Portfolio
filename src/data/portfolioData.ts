@@ -54,6 +54,7 @@ export interface ExperienceItem {
   }[];
   highlights: string[];
   tags: string[];
+  certificates?: CertificateDocItem[];
 }
 
 export interface EducationItem {
@@ -66,16 +67,66 @@ export interface EducationItem {
   focusAreas?: { title: string; desc: string }[];
 }
 
+export interface CertificateDocItem {
+  label: string;
+  url: string;
+  thumbnail?: string;
+  alt?: string;
+  issueDate?: string;
+  hoverPreview?: boolean;
+}
+
+export interface CredentialItem {
+  name: string;
+  issuer: string;
+  credentialType?: string;
+  year: string;
+  issueDate?: string;
+  expirationDate?: string;
+  credentialId?: string;
+  verifyUrl?: string;
+  documentUrl?: string;
+  thumbnail?: string;
+  alt?: string;
+  primaryAction?: "auto" | "verify" | "document" | string;
+  documents?: CertificateDocItem[];
+  hoverPreview?: boolean;
+  showOnHomepage?: boolean;
+  showOnAbout?: boolean;
+  status?: "published" | "draft" | string;
+  highlight?: string;
+}
+
 export interface CredentialCategory {
   category: string;
-  items: {
-    name: string;
-    issuer: string;
-    year: string;
-    credentialId?: string;
-    verifyUrl?: string;
-    highlight?: string;
-  }[];
+  items: CredentialItem[];
+}
+
+export interface LeadershipPosition {
+  id: string;
+  role: string;
+  startDate: string;
+  endDate: string;
+  description: string;
+  responsibilities?: string[];
+  outcomesList?: string[];
+  tags?: string[];
+  photos?: { src: string; alt?: string; caption?: string; focusX?: number; focusY?: number; crop?: number }[];
+  certificates?: CertificateDocItem[];
+  highlighted?: boolean;
+}
+
+export interface LeadershipItem {
+  id: string;
+  committee: string;
+  institution: string;
+  duration: string;
+  description?: string;
+  positions: LeadershipPosition[];
+  tags: string[];
+  photos?: { src: string; alt?: string; caption?: string; focusX?: number; focusY?: number; crop?: number }[];
+  certificates?: CertificateDocItem[];
+  links?: { label: string; url: string }[];
 }
 
 export interface AchievementItem {
@@ -751,16 +802,43 @@ export const CERTIFICATIONS: CredentialCategory[] = [
     category: "Data & Cloud",
     items: [
       {
-        name: "AWS Certified Cloud Practitioner",
+        name: "AWS Cloud Practitioner Essentials",
         issuer: "Amazon Web Services (AWS)",
+        credentialType: "Course Completion Certificate",
         year: "2026",
-        highlight: "Cloud infrastructure, security, IAM, S3 storage architectures & billing management",
+        issueDate: "June 9, 2026",
+        documentUrl: "/certificates/aws-cloud-practitioner-essentials.pdf",
+        thumbnail: "/certificates/aws-cloud-practitioner-essentials.webp",
+        alt: "AWS Training & Certification completion certificate for AWS Cloud Practitioner Essentials awarded to Kumar Saksham on June 9, 2026",
+        primaryAction: "document",
+        hoverPreview: true,
+        highlight: "Completed AWS Cloud Practitioner Essentials training covering cloud concepts, security, core AWS services, pricing, and cloud architecture fundamentals.",
       },
       {
-        name: "AWS Fundamentals of Analytics (Part 1 & 2)",
+        name: "Fundamentals of Analytics on AWS (Part 1 & 2)",
         issuer: "Amazon Web Services (AWS)",
+        credentialType: "Course Completion Certificate",
         year: "2026",
-        highlight: "Data lake design, distributed query optimization in Amazon Athena, ETL best practices",
+        issueDate: "Part 1: June 14, 2026 · Part 2: September 11, 2026",
+        thumbnail: "/certificates/aws-analytics-fundamentals-part-1.webp",
+        alt: "AWS Training & Certification completion certificates for Fundamentals of Analytics on AWS Part 1 and Part 2",
+        primaryAction: "document",
+        documents: [
+          {
+            label: "Part 1",
+            url: "/certificates/aws-analytics-fundamentals-part-1.pdf",
+            thumbnail: "/certificates/aws-analytics-fundamentals-part-1.webp",
+            alt: "AWS Training & Certification completion certificate for Fundamentals of Analytics on AWS Part 1 awarded to Kumar Saksham on June 14, 2026",
+          },
+          {
+            label: "Part 2",
+            url: "/certificates/aws-analytics-fundamentals-part-2.pdf",
+            thumbnail: "/certificates/aws-analytics-fundamentals-part-2.webp",
+            alt: "AWS Training & Certification completion certificate for Fundamentals of Analytics on AWS Part 2 awarded to Kumar Saksham on September 11, 2026",
+          },
+        ],
+        hoverPreview: true,
+        highlight: "Two-part AWS analytics training covering data lake architecture, data ingestion, processing, Amazon Athena querying, and analytics workflows.",
       },
     ],
   },
@@ -768,16 +846,34 @@ export const CERTIFICATIONS: CredentialCategory[] = [
     category: "Analytics",
     items: [
       {
-        name: "Data Analytics Job Simulation",
-        issuer: "Deloitte",
+        name: "SQL (Advanced)",
+        issuer: "HackerRank",
+        credentialType: "Skill Certification",
         year: "2026",
-        highlight: "Practical client risk data telemetry, forensic data cleaning, and executive reporting",
+        issueDate: "March 27, 2026",
+        credentialId: "3AB560BBCA68",
+        verifyUrl: "https://www.hackerrank.com/certificates/3ab560bbca68",
+        documentUrl: "/certificates/hackerrank-sql-advanced.pdf",
+        thumbnail: "/certificates/hackerrank-sql-advanced.webp",
+        alt: "HackerRank Certificate of Accomplishment for SQL (Advanced) earned by Kumar Saksham on March 27, 2026",
+        primaryAction: "verify",
+        hoverPreview: true,
+        highlight: "HackerRank SQL (Advanced) skill certification covering query optimization, complex joins, window functions, and relational data modeling.",
       },
       {
-        name: "SQL (Advanced) & Problem Solving",
-        issuer: "HackerRank",
-        year: "2026",
-        highlight: "Advanced joins, recursive queries, window functions, and relational indexing",
+        name: "Data Analytics Job Simulation",
+        issuer: "Deloitte, via Forage",
+        credentialType: "Job Simulation",
+        year: "2025",
+        issueDate: "July 31, 2025",
+        credentialId: "3Zpd2p76gcf95QB2R",
+        verifyUrl: "https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/9PBTqmSxAf6zZTseP/io9DzWKe3PTsiS6GG_9PBTqmSxAf6zZTseP_pBXvSDPYxDoFDKbnf_1753952744165_completion_certificate.pdf",
+        documentUrl: "/certificates/deloitte-data-analytics-simulation.pdf",
+        thumbnail: "/certificates/deloitte-data-analytics-simulation.webp",
+        alt: "Deloitte Data Analytics Job Simulation certificate of completion issued by Forage to Kumar Saksham on July 31, 2025",
+        primaryAction: "verify",
+        hoverPreview: true,
+        highlight: "Practical tasks in data analysis and forensic technology completed over May 2025 to July 2025.",
       },
     ],
   },
@@ -787,10 +883,79 @@ export const CERTIFICATIONS: CredentialCategory[] = [
       {
         name: "AI & Deep Learning in Healthcare Workshop",
         issuer: "Institution of Electronics and Telecommunication Engineers (IETE)",
+        credentialType: "Workshop Certificate",
         year: "2023",
-        highlight: "Neural network architectures, biomedical signal classification, and feature engineering",
+        issueDate: "2023",
+        primaryAction: "auto",
+        hoverPreview: true,
+        highlight: "Neural network architectures, biomedical signal classification, and feature engineering (physical copy).",
       },
     ],
+  },
+];
+
+export const LEADERSHIP: LeadershipItem[] = [
+  {
+    id: "bit-mesra-technical-committee",
+    committee: "Technical Committee",
+    institution: "Birla Institute of Technology, Mesra",
+    duration: "2022–2025",
+    description: "",
+    positions: [
+      {
+        id: "volunteer-2022",
+        role: "Volunteer",
+        startDate: "2022",
+        endDate: "2023",
+        description:
+          "Supported college event execution, assisted with logistics and collaborated with committee members on event coordination.",
+        responsibilities: [],
+        outcomesList: [],
+        tags: [],
+        photos: [],
+        certificates: [],
+        highlighted: false,
+      },
+      {
+        id: "junior-coordinator-2023",
+        role: "Junior Coordinator",
+        startDate: "2023",
+        endDate: "2024",
+        description:
+          "Took on greater responsibility for event planning, task allocation, resource coordination and team collaboration.",
+        responsibilities: [],
+        outcomesList: [],
+        tags: [],
+        photos: [],
+        certificates: [],
+        highlighted: false,
+      },
+      {
+        id: "senior-coordinator-2024",
+        role: "Senior Coordinator",
+        startDate: "2024",
+        endDate: "2025",
+        description:
+          "Oversaw event planning and execution, coordinated team responsibilities, managed stakeholder communication and streamlined event logistics.",
+        responsibilities: [],
+        outcomesList: [],
+        tags: [],
+        photos: [],
+        certificates: [],
+        highlighted: true,
+      },
+    ],
+    tags: [
+      "Leadership",
+      "Team Management",
+      "Stakeholder Management",
+      "Cross-functional Collaboration",
+      "Planning and Execution",
+      "Ownership",
+    ],
+    photos: [],
+    certificates: [],
+    links: [],
   },
 ];
 

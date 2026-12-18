@@ -7,7 +7,7 @@ export function PortfolioOrigin({ value, children }: { value: string; children: 
   return <Origin.Provider value={value}>{children}</Origin.Provider>;
 }
 
-export function PortfolioLink({ href, ...props }: ComponentPropsWithoutRef<"a">) {
+export function PortfolioLink({ href, target, rel, ...props }: ComponentPropsWithoutRef<"a">) {
   const origin = useContext(Origin);
   let external = false;
   if (href) {
@@ -27,6 +27,7 @@ export function PortfolioLink({ href, ...props }: ComponentPropsWithoutRef<"a">)
       // Let the browser handle malformed or incomplete CMS links.
     }
   }
-  return <a {...props} href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} />;
+  const openInNewTab = target === "_blank" || external;
+  return <a {...props} href={href} target={openInNewTab ? "_blank" : target} rel={openInNewTab ? rel || "noopener noreferrer" : rel} />;
 }
 
