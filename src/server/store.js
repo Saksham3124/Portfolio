@@ -26,6 +26,8 @@ export async function rate(key,max){
 }
 const derive=(value,salt)=>promisify(scrypt)(value,salt,64)
 export async function login({password,code,mail,https}){
+ requireThat(process.env.DATABASE_URL,'Deployment database is not configured (missing DATABASE_URL).',503)
+ requireThat(process.env.ADMIN_EMAIL,'Deployment admin email is not configured (missing ADMIN_EMAIL).',503)
  await rate('login',10)
  const user=(await sql('select * from folio.owner where id=1')).rows[0]
  const reject='Invalid owner credentials or expired setup code.'

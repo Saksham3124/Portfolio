@@ -5,7 +5,15 @@ import sharp from 'sharp'
 import {PDFDocument} from 'pdf-lib'
 export const dynamic='force-dynamic'
 const respond=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private,no-store'}})
-const fail=e=>respond({error:e.status?e.message:'Operation failed. Check storage or input.'},e.status||500)
+const dbFail=e=>{
+ const code=e?.code
+ if(code==='ECONNREFUSED'||code==='ENOTFOUND'||code==='ETIMEDOUT')return 'Database unreachable from server. Ensure DATABASE_URL points to a cloud PostgreSQL instance (not localhost).'
+ if(code==='42P01'||code==='3F000')return 'Portfolio database schema is not initialized. Run scripts/migrate.mjs --setup against your cloud DATABASE_URL.'
+ if(code==='28P01'||code==='28000')return 'Database authentication failed. Check DATABASE_URL credentials.'
+ if(/ssl|certificate/i.test(e?.message||''))return 'Database SSL connection failed. Verify sslmode in DATABASE_URL.'
+ return 'Operation failed. Check storage or input.'
+}
+const fail=e=>respond({error:e.status?e.message:dbFail(e)},e.status||(e?.code?503:500))
 export async function GET(){
  try{requireThat(await owner(),'Sign in',401);return respond(await readAdmin())}catch(e){return fail(e)}
 }
