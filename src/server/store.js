@@ -4,7 +4,7 @@ import {promisify} from "node:util"
 import {cookies} from "next/headers"
 import seed from "./seed.json"
 import {limits,templates} from "../lib/editor"
-const pool=globalThis.folioPool??=new pg.Pool({connectionString:process.env.DATABASE_URL,max:5,connectionTimeoutMillis:3000})
+const pool=globalThis.folioPool??=new pg.Pool({connectionString:process.env.DATABASE_URL,max:5,connectionTimeoutMillis:10000})
 export const sql=(query,args=[])=>pool.query(query,args)
 export async function transaction(fn){
  const db=await pool.connect()
