@@ -1,154 +1,42 @@
-# Kumar Saksham: Professional Portfolio Website
+# Portfolio studio, Phase 9
 
-> **Data · Analytics · Risk · Product**  
-> *"Turning Complex Data into Clear, Defensible Decisions."*
+The approved public portfolio, server routes and private dashboard share a Next application. Local preview uses Node 22.23 and PostgreSQL 17. No external services or GitHub writes are needed. The isolated preview already has a local cluster and .env.local.
 
-A high-performance personal portfolio website built with **Next.js 14 (App Router)**, **TypeScript**, **Tailwind CSS**, and **Framer Motion**. Designed for showcasing quantitative risk analytics pipelines, forensic SQL anomaly detection engines, and executive Tableau / Power BI business intelligence solutions.
+## First sign-in on this machine
 
----
+Open PowerShell in this folder. Run the following locally, keeping its output private.
 
-## 🌟 Core Highlights & Architectural Features
+    node --env-file=.env.local scripts/migrate.mjs --setup
 
-- **High-Impact Hero Section:**
-  - Dynamic kinetic typing effect for core quantitative specializations.
-  - Interactive **Live Risk Matrix Widget** highlighting scale (50K+ invoice records, 2.6M+ transactions, 10K+ E-Way bill records).
-  - Prominent **GitHub (`@Saksham3124`)** and **LinkedIn** direct access badges in both the sticky navigation bar and the Hero section.
-  - Primary CTAs: `View My Work →` (smooth anchor scroll) and `Request Resume ↓` (interactive modal).
+Visit http://localhost:3420/admin and use the owner email configured in ADMIN_EMAIL. Enter a new unique password of at least 14 characters. Expand First sign in and enter the one-time code printed above. It expires after 30 minutes. Repeating the command before activation replaces the code. It cannot reset an existing password. Sessions last eight hours. Use the exact localhost origin, including the port, for all browser actions.
 
-- **Strict "No Direct Resume Download" Policy:**
-  - Implements an interactive **"Request for Resume" modal & contact trigger** instead of a static downloadable PDF.
-  - Generates pre-filled `mailto:` links with recruiter context, role category selection, and instant clipboard copy.
-  - Includes celebratory confetti feedback (`canvas-confetti`) upon dispatch.
+## Start again after a restart
 
-- **Verified GitHub & Tableau Live Integrations:**
-  - Direct links to Kumar Saksham's real GitHub repositories and interactive Tableau Public dashboards:
-    - **Customer & Promotional Opportunity Analytics:** AWS Athena & S3 retail analytics on 2.6M+ transactions ([GitHub Repo](https://github.com/Saksham3124/dunnhumby-customer-promotional-opportunity))
-    - **GST Invoice Anomaly Detection & Vendor Risk Scoring:** Four-layer risk analytics framework & AI narratives ([GitHub Repo](https://github.com/Saksham3124/gst-invoice-anomaly-detection) | [Live Tableau Dashboard](https://public.tableau.com/app/profile/kumar.saksham2703/viz/GST__/Dashboard1))
-    - **DGCI&S Road E-Way Bill Data Quality & Reliability Pipeline:** Automated validation, KS/PSI drift analysis & Airflow PASS/FAIL gate ([GitHub Repo](https://github.com/Saksham3124/ewaybill-data-reliability-pipeline))
-    - **Payment Status Recovery:** UPI transaction uncertainty engine & deterministic multi-party recovery prototype ([GitHub Repo](https://github.com/Saksham3124/payment-status-recovery) | [Live Demo](https://payment-status-recovery.vercel.app))
-    - **Credit Risk Analytics:** 307K+ loan applicants default modeling ([GitHub Repo](https://github.com/Saksham3124/credit-risk-analytics) | [Live Tableau Dashboard](https://public.tableau.com/app/profile/kumar.saksham2703/viz/CreditRiskAnalysis_17802306468670/CreditRiskAnalyticsDashboard?publish=yes))
-    - **Automated Rail Delay Monitoring Pipeline:** Real-time APScheduler + Postgres dual storage ([GitHub Repo](https://github.com/Saksham3124/Automated-Rail-Delay-Operation-Monitoring-Pipeline))
-    - **Olist E-Commerce Delivery Risk Analysis:** 100K+ orders logistics audit ([GitHub Repo](https://github.com/Saksham3124/olist-ecommerce-delivery-analysis) | [Live Tableau Dashboard](https://public.tableau.com/app/profile/kumar.saksham2703/viz/OlistDeliveryPerformanceAnalysis_17789432992130/OlistDeliverryAnalysis?publish=yes))
-    - **LUSIP Research Fellowship (2025):** 3D chipless RFID tags & MATLAB optimization.
-    - **Spending Analytics & Budget Forecasting:** Django + Naive Bayes ML ([GitHub Repo](https://github.com/Saksham3124/Spending-Analytics-Forecasting))
-    - **Embedded Systems & Robotics:** Arduino Surveillance Robot & 12V Train Speed Controller.
+The database lives in the sibling pg9 folder. If the temporary cluster is stopped, start it from this app folder on this machine using PowerShell.
 
-- **Categorized Skills Matrix:**
-  - Interactive category tabs (Programming & Automation, AI & APIs, Data Engineering & Cloud, Analytics & Tools, Engineering & Hardware) with proficiency badges.
+    & 'C:\Program Files\PostgreSQL\17\bin\pg_ctl.exe' -D ..\pg9 -l ..\pg9-restart.log -o "-h 127.0.0.1 -p 55439" start
 
-- **Achievements & Certifications Timeline:**
-  - Distinct card-based timeline highlighting academic milestones at BIT Mesra, national research fellowships, and quantitative certifications.
+If the site is stopped, run the following and keep that terminal open.
 
-- **Direct Reach-Out & Contact Section:**
-  - Clean message form, 1-click clipboard copy for phone (`+91 9166552458`) and email (`kumarsaksham560@gmail.com`).
+    npm.cmd run dev -- -H 127.0.0.1 -p 3420
 
----
+## New local installation
 
-## 📁 Project Directory Structure
+1. Install Node 22.23 or newer and PostgreSQL 17. Create a dedicated empty database using a dedicated owner with permission to create the folio schema. Keep the schema private. The server role must own its tables because row-level security denies ordinary roles.
+2. Run npm.cmd ci. Copy .env.example to .env.local and set the connection URL, owner email and exact browser origin without a trailing slash. Never prefix these variables with NEXT_PUBLIC. Never share .env.local, the database directory, backups or setup output.
+3. Run node --env-file=.env.local scripts/migrate.mjs to create tables and import the original portfolio once. Repeating it preserves existing edits. The source snapshot is src/server/original.json. The --seed-only option rebuilds the bundled fallback without connecting to PostgreSQL.
+4. Start the dev server and follow First sign-in above.
 
-```
-Portfolio/
-├── src/
-│   ├── app/
-│   │   ├── fonts/               # Geist Sans & Geist Mono variable fonts
-│   │   ├── icon.svg             # Custom data-network SVG favicon
-│   │   ├── globals.css          # Glassmorphism, animations & cyber dark theme
-│   │   ├── layout.tsx           # SEO Metadata & Root HTML
-│   │   └── page.tsx             # Main Home Page assembling all sections
-│   ├── components/
-│   │   ├── Navbar.tsx           # Sticky nav with prominent GitHub button & CTA
-│   │   ├── Hero.tsx             # Typing effect, metric counters, direct links
-│   │   ├── About.tsx            # BIT Mesra ECE background & 4 analytical pillars
-│   │   ├── Skills.tsx           # Interactive categorized skill badges
-│   │   ├── Projects.tsx         # Real GitHub codebases & Tableau dashboard links
-│   │   ├── Achievements.tsx     # Honors, LUSIP fellowship, and certifications
-│   │   ├── Contact.tsx          # Direct message form & 1-click copy info
-│   │   ├── RequestResumeModal.tsx # Pre-filled mailto resume request workflow
-│   │   ├── BrandIcons.tsx       # Pixel-perfect SVG brand icons (GitHub, LinkedIn, Tableau)
-│   │   └── Footer.tsx           # Bottom navigation, links, and status
-│   └── data/
-│       └── portfolioData.ts     # Centralized, strongly-typed portfolio content
-├── .eslintrc.json
-├── .gitignore
-├── next.config.mjs
-├── package.json
-├── postcss.config.mjs
-├── tailwind.config.ts           # Cyber/fintech theme & custom animations
-└── tsconfig.json
-```
+## Editing
 
----
+Use Homepage for the hero, greeting words, metrics and section order. The contact details under Contact also drive the hero links. Edit the graduation photo under About or override it per degree under Education. Navigation accepts home, about, work, contact, experience, education, skills, resume, case/slug and HTTP(S) links. Use the project status plus visibility controls and publish the overall draft. Changes to public pages appear on refresh. The private preview also shows projects still marked draft. Use the desktop or mobile switch to inspect changes before saving.
 
-## 🚀 Running Locally
+Expand a row to edit, duplicate, reorder or recover it. Drag a summary to another row in the same group or use the arrow buttons. Save draft explicitly before making major changes. Autosaves use version checks. History snapshots capture the state before manual saves, publishes, restores and discards. A conflict requires exporting local edits and reloading the saved version. Trash is recoverable. Restore a deleted parent before its nested items.
 
-### Prerequisites
-- Node.js (v18.17+ or v20+)
-- npm (or yarn / pnpm)
+Media uploads go to PostgreSQL as binary data, up to 20 MB per file locally. Draft replacements create new files. Cropping saves a separate copy. Publish references to make ordinary media public. Bundled assets remain public at their original paths. Use Résumé manager for confidential PDFs. Activate a version after upload. Contact and résumé submissions go to separate private inboxes. Reply manually through email. There is no automatic email delivery or visitor download. Inbox changes and active résumé selection are immediate.
 
-### Step 1: Install Dependencies
-```bash
-npm install
-```
+## Maintenance
 
-### Step 2: Start Development Server
-```bash
-npm run dev
-```
-Open [http://localhost:3000](http://localhost:3000) in your browser to view the application with Hot Module Replacement.
+Export content downloads the live and draft JSON. For full backups use pg_dump in custom format against this dedicated database including the folio schema, stored media, owner and inbox. Protect the dump as sensitive data. Keep backups outside the working directory. The server falls back to the last published data in process or the migrated snapshot after a cold start. Database-backed files, submissions and owner actions require a working database.
 
-### Step 3: Test Production Build
-```bash
-npm run build
-npm run start
-```
-
----
-
-## 🌐 End-to-End Free Deployment Guide
-
-### Option 1: Deploy on Vercel (Recommended — 2 Minutes, Zero Configuration)
-
-Next.js is built by Vercel, making deployment completely frictionless and automated with CI/CD.
-
-1. **Push your code to GitHub:**
-   ```bash
-   git add .
-   git commit -m "feat: complete professional portfolio website"
-   ```
-   Create a new public repository on GitHub (e.g., `portfolio` or `saksham-portfolio`) and run:
-   ```bash
-   git remote add origin https://github.com/Saksham3124/portfolio.git
-   git push -u origin main
-   ```
-
-2. **Connect to Vercel:**
-   - Go to [vercel.com](https://vercel.com) and click **Sign Up** or **Log In** with your GitHub account.
-   - Click **"Add New..."** → **"Project"**.
-   - Under "Import Git Repository", locate your `portfolio` repository and click **Import**.
-
-3. **Configure & Deploy:**
-   - **Framework Preset:** Next.js (automatically detected).
-   - **Root Directory:** `./` (default).
-   - **Build Command:** `npm run build` (default).
-   - **Output Directory:** `.next` (default).
-   - Click **Deploy**.
-
-4. **Continuous Deployment (CI/CD):**
-   - Vercel automatically deploys every time you push changes to your `main` branch.
-   - You will receive a free `*.vercel.app` domain (e.g., `https://kumar-saksham.vercel.app`), which you can later link to a custom domain with free automatic SSL.
-
----
-
-### Option 2: Deploy on Netlify (Alternative)
-
-1. Push your repository to GitHub as shown above.
-2. Sign in to [netlify.com](https://www.netlify.com) using your GitHub account.
-3. Click **"Add new site"** → **"Import an existing project"**.
-4. Select **GitHub** and grant access to your `portfolio` repository.
-5. In the Build Settings:
-   - **Base directory:** (leave empty)
-   - **Build command:** `npm run build`
-   - **Publish directory:** `.next`
-   - Netlify will automatically install the `@netlify/plugin-nextjs` plugin.
-6. Click **Deploy site**.
-7. Netlify will build your site and provide a free `*.netlify.app` URL with continuous git integration.
+Run npm.cmd run lint, node node_modules/typescript/bin/tsc --noEmit and npm.cmd run build in an idle checkout. Before remote use review framework updates, HTTPS, remote database TLS, database privileges, backups, request size limits, file scanning and rate limits. The local server and PostgreSQL settings are for review only.

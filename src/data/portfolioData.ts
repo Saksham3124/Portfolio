@@ -15,6 +15,7 @@ export interface ProjectPreviewConfig {
 }
 
 export interface Project {
+ date?:string;shortTitle?:string;cover?:string;backgroundColor?:string;media?:{kind:string,src:string,caption:string,alt:string,focusX:number,focusY:number,crop:number}[];
   id: string;
   title: string;
   category: "Risk Analytics" | "Fraud & Anomaly Detection" | "Customer & Promotional Analytics" | "Data Engineering · Data Reliability" | string;
@@ -501,21 +502,21 @@ export const FEATURED_PROJECTS: Project[] = [
           id: "overview",
           label: "Overview",
           src: "/projects/customer-segmentation-overview.png",
-          alt: "Dunnhumby Customer Segmentation — Executive Overview Dashboard",
+          alt: "Dunnhumby Customer Segmentation, Executive Overview Dashboard",
           description: "Executive Overview Dashboard (Household sales, department volume, campaign reach)",
         },
         {
           id: "segmentation",
           label: "Customer Segmentation",
           src: "/projects/customer-segmentation-segmentation.png",
-          alt: "Dunnhumby Customer Segmentation — Category & Segment Insights Dashboard",
+          alt: "Dunnhumby Customer Segmentation, Category & Segment Insights Dashboard",
           description: "Category & Household Segment Insights (Demographics, income brackets, basket sizes)",
         },
         {
           id: "promotional",
           label: "Promotions",
           src: "/projects/customer-segmentation-promotional.png",
-          alt: "Dunnhumby Customer Segmentation — Promotional Opportunity & Affinity Diagnostic",
+          alt: "Dunnhumby Customer Segmentation, Promotional Opportunity & Affinity Diagnostic",
           description: "Promotional Opportunity Diagnostic (High-affinity uncampaigned households, lift models)",
         },
       ],

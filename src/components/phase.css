@@ -1,0 +1,123 @@
+﻿.folio{position:relative;isolation:isolate;--speed:220ms;--ease:cubic-bezier(.2,.72,.3,1);--reveal:700ms;--lift:-4px;--shadow:0 14px 36px #0003;--glow:#9baaff35;--edge:#ffffff17}
+.atmo{position:absolute;top:0;left:0;width:100%;height:max(720px,100svh);object-fit:cover;opacity:.38;mask-image:linear-gradient(#0009,#000 55%,transparent 99%);pointer-events:none;animation:rise 1.2s}
+.folio #home{background:linear-gradient(105deg,#09090b8a,transparent 72%)}
+.dust,.pointer{position:fixed;pointer-events:none;top:0;left:0}
+.dust{z-index:5}
+.pointer{display:none;z-index:99999;color:#edf0ff;place-items:center}
+html[data-pointer] .pointer{display:grid}
+html[data-pointer] body:has(.pointer) *:not(input,textarea,select,[contenteditable]){cursor:none!important}
+.dotInner{width:6px;height:6px;border-radius:50%;background:#c8d1ff;margin:-3px}
+.ringOuter{width:32px;height:32px;margin:-16px;border-radius:50%;border:1px solid #b4bfff9c;transition:width .18s,height .18s,margin .18s,background .18s,scale .15s}
+.ringOuter svg,[data-pointer=view] .dotInner{opacity:0}
+[data-pointer=hot] .ringOuter{width:46px;height:46px;margin:-23px;background:#94a6ff1c}
+[data-pointer=view] .ringOuter{width:56px;height:56px;margin:-28px;background:#323857dd}
+[data-pointer=view] .ringOuter svg{opacity:1}
+[data-down] .ringOuter{scale:.85;transform-origin:0 0}
+.motionSwitch{position:absolute;bottom:28px;right:0;color:#b5b8ca;font:12px var(--font-geist-mono);padding:10px}
+.scrollcue svg{animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+.folio.paused *,.folio.paused *:after{animation:none!important;transition:none!important}
+.folio section:not(#home){padding:94px 0}
+.folio h2{margin-bottom:44px;font-size:clamp(36px,4.1vw,60px)}
+.folio h2:before{content:attr(data-number);display:block;font:13px var(--font-geist-mono);color:var(--blue);background:linear-gradient(var(--blue),var(--blue)) 35px center/44px 1px no-repeat;letter-spacing:.06em;margin-bottom:14px}
+.enter{animation:enter var(--reveal) var(--ease) var(--delay) backwards}
+h2.enter:before{animation:lineIn var(--reveal) var(--ease) backwards}
+@keyframes lineIn{from{background-size:0 1px;opacity:0}}
+@keyframes enter{from{transform:translateY(44px) scale(.975);opacity:0}}
+.folio .counter{font-variant-numeric:tabular-nums}
+.folio .rail a[aria-current]:after{transform:scale(1.22);box-shadow:0 0 0 3px #09090b,0 0 0 4px #899aff80,0 0 14px #899aff90}
+.toTop{position:fixed;bottom:24px;right:1.65%;width:46px;height:46px;border-radius:50%;background:#151620e8;display:grid;place-items:center;z-index:42;animation:enter .4s var(--ease);border:1px solid var(--glow)}
+.toTop svg:first-child{position:absolute;inset:-1px;width:46px;fill:none;stroke:var(--blue);stroke-width:2;transform:rotate(-90deg)}
+.toTop:hover,.extraToggle:hover{box-shadow:0 0 22px var(--glow)}
+.toTop:hover{scale:1.05}
+.folio :is(a,button) svg{transition:transform var(--speed),filter var(--speed)}
+.folio .toTop:hover svg:last-child{transform:translateY(-3px)}
+.folio :is(.resume,.actions a[target],.cert):hover svg:last-child{transform:translate(2px,-2px)}
+.lead button:hover svg{transform:translateY(-2px)}
+.folio :is(.primary,.resume,.lead button,.extraToggle,.send){transition:translate var(--speed) var(--ease),transform .2s,color .2s,background .2s,box-shadow .2s}
+.socials a[aria-label=LinkedIn]:hover{color:#65baff}.socials a[aria-label=GitHub]:hover{color:white}
+.socials a:hover svg{filter:drop-shadow(0 0 6px currentColor)}
+.tags span{transition:all var(--speed)}
+.tags span:hover{color:var(--brand);background:color-mix(in srgb,var(--brand) 9%,transparent);border-color:color-mix(in srgb,var(--accent2) 50%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--brand) 12%,transparent)}
+.folio .skill .tags{margin:0;line-height:1.6}
+.folio .skill .tags span{font-size:14px}
+.timeline article,.work{position:relative;isolation:isolate;transition:translate var(--speed),box-shadow var(--speed)}
+.timeline article{padding:24px 25px 24px 36px;border-radius:0 18px 18px 0}
+.timeline article+article{margin-top:26px}
+.timeline article:after,.work:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(370px circle at var(--mx) var(--my),#a2b4ff12,transparent);opacity:0;transition:opacity var(--speed);border:1px solid #a4b3ff28;z-index:-1}
+@media(hover:hover){
+.timeline article:hover,.work:hover{translate:0 var(--lift);box-shadow:var(--shadow)}
+.timeline article:hover:after,.work:hover:after{opacity:1}
+.timeline article:hover:before,.timeline article:focus-within:before{box-shadow:0 0 16px #91a6ff}
+}
+.mainGrid,.folio .more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.folio .work{padding:16px;border-radius:20px;border:1px solid var(--edge);background:#151519;display:flex;flex-direction:column}
+.work .screen{margin:0;border-radius:11px;flex:none;position:relative}
+.screen .chrome{display:none}
+.screen .poster{top:0}
+.screen .gallery{touch-action:pan-y}
+.screen [data-cursor=preview]{border:none;border-radius:0}
+.screen:hover{transform:none}
+.screen [data-cursor=preview]>div:not(:first-child){display:none}
+.controls{display:flex;align-items:center;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);padding:0 5px;background:#10111be8;border:1px solid var(--edge);border-radius:24px;max-width:96%;color:#fff}
+.controls span{font-size:11px;white-space:nowrap;padding:0 10px 0 4px}
+.controls button{font:20px/1 var(--font-geist-sans);display:grid;place-items:center;min-width:28px;height:34px;border-radius:30px}
+.controls i{width:6px;height:6px;border-radius:50%;background:#858697}
+.controls [aria-pressed=true] i{background:var(--blue);box-shadow:0 0 0 3px var(--glow)}
+.projectInfo{display:flex;flex:1;flex-direction:column;padding:18px 6px 0}
+.projectInfo small{font-size:10px;margin:0}
+.folio .work h3{font-size:clamp(19px,1.55vw,24px);margin:8px 0;line-height:1.22}
+.folio .projectInfo>p{font-size:14px;line-height:1.5;margin:0 0 14px}
+.projectInfo .facts{margin:auto 0 0;gap:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-size:11px}
+.projectInfo .facts b{font-size:15px;overflow-wrap:anywhere}
+.projectInfo>.tags{margin:14px 0 4px;min-height:55px;align-content:start;gap:5px}
+.projectInfo .tags span{font-size:11px;padding:3px 7px}
+.projectInfo .actions{margin:8px 0 14px;font-size:13px}
+.projectInfo .fold button{padding:12px 0 2px;font-size:14px;color:var(--blue)}
+.projectInfo .fold p{font-size:14px}
+.mainGrid:has(.fold [aria-expanded=true]),.more:has(.fold [aria-expanded=true]){align-items:start}
+.extraToggle{display:flex;align-items:center;gap:8px;margin:36px auto 0;border-radius:32px;border:1px solid #98aaff63;padding:13px 23px;font-size:14px;color:#bac4ff;background:#98aaff0c}
+.extraToggle[aria-expanded=true] svg{transform:rotate(45deg)}
+#secondary{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
+#secondary.expanded{grid-template-rows:1fr}
+#secondary>div{overflow:hidden}
+.folio .more{padding:6px;margin-top:24px;gap:16px}
+.more .work{padding:12px}
+.more .screen{width:min(100%,390px);margin:auto auto 0}
+.more .projectInfo{padding-top:10px}
+.more .projectInfo>.tags{min-height:0}
+.folio .more h3{font-size:19px}
+.folio .cert:hover{border-color:var(--blue);transform:translateX(2px);background:#9baaff08}
+.cert:hover svg:first-child{transform:scale(1.15)}
+.folio dialog{transition:opacity .22s,display .22s allow-discrete,overlay .22s allow-discrete}
+.folio dialog:not([open]){opacity:0}
+.folio #contact h2{font-size:clamp(40px,5.3vw,76px)}
+.folio .email{font-size:clamp(18px,2.05vw,30px)}
+.email button:has(.lucide-check){color:#92e9c4;animation:rise .25s}
+.message{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:start}
+.message label,.message output{font-size:13px;color:#c8cad9;min-width:0}
+.message label:nth-child(n+3),.message output{grid-column:1/-1}
+.message :is(input,textarea){display:block;width:100%;background:#ffffff05;padding:12px 14px;margin-top:7px;border:1px solid #ffffff24;border-radius:10px;outline:none;font-size:16px;color:white;transition:border-color var(--speed),box-shadow var(--speed)}
+.message :is(input,textarea):focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #9baaff16}
+.message label span{color:#ffa8ac}
+.message output{color:var(--muted)}
+.message .send{display:flex;align-items:center;gap:10px;justify-content:center;background:var(--blue);border-radius:11px;color:#0b0d18;font-weight:600;padding:14px 20px;width:max-content;font-size:14px}
+.message .send:hover{background:#bec8ff;color:#111}
+.send:hover svg{transform:translate(3px,-3px)}
+.send:disabled{opacity:.6}
+@media(max-width:1100px){.folio #contact .pair{gap:4%;grid-template-columns:1fr 1fr}.toTop{right:9px}.folio .work{padding:12px}.mainGrid{gap:14px}.projectInfo>.tags{min-height:80px}}
+@media(max-width:900px){.folio #contact .pair,.mainGrid,.folio .more{grid-template-columns:minmax(0,1fr);gap:28px}.projectInfo>.tags{min-height:0}.atmo{opacity:.22}.motionSwitch{bottom:10px}.toTop{width:38px;height:38px;bottom:12px;right:5px}.toTop svg:first-child{width:38px}.folio footer{padding-right:36px}.folio #contact{padding-bottom:60px}.folio .timeline article{padding:16px 4px 16px 20px}.controls button{min-width:32px;height:38px}.folio section:not(#home){padding-top:88px}.folio h2{margin-bottom:32px}}
+@media(max-width:540px){.message{grid-template-columns:1fr}.folio .work{padding:10px}.projectInfo .facts{gap:6px}.projectInfo .facts b{font-size:13px}.folio .work h3{font-size:20px}.projectInfo{padding:14px 3px 4px}.controls span{max-width:104px;overflow:hidden;text-overflow:ellipsis}.folio .wrap{width:89%}.folio .email{font-size:17px}.folio .skill .tags span{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.atmo,.enter,.scrollcue svg{animation:none!important}}
+
+.atmo{opacity:.22;filter:saturate(.68)}
+.folio .work .projectInfo>p{margin:2px 0 12px}
+.folio .work .projectInfo>.tags{min-height:0;margin-bottom:8px}
+.folio .work .projectInfo .actions{margin-top:6px}
+.mainGrid .projectInfo{display:grid;grid-template-rows:auto auto 1fr auto auto auto auto}
+.mainGrid .projectInfo>.tags{align-content:start}
+@media(min-width:901px){.mainGrid .projectInfo>.tags{min-height:54px}}
+@media(max-width:900px){.folio:has(#contact :focus) .toTop{visibility:hidden}.folio #contact .message{padding-right:24px}.folio .toTop{bottom:14px;right:4px}.atmo{opacity:.15}}
+.folio .typeLine{display:grid}
+.typeLine .reserve,.typeLine span:last-child{grid-area:1/1}
+.typeLine .reserve{visibility:hidden;pointer-events:none;padding-right:6px}

@@ -231,3 +231,6 @@ body {
   }
 }
 
+
+/* Preserve readability on light and dark sections, including form controls. */
+html ::selection, html input::selection, html textarea::selection { background: #455ce9 !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }

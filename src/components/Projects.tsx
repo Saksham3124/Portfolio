@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
@@ -31,7 +31,7 @@ interface MetricItem {
   value: string;
 }
 
-interface ModalItem {
+export interface ModalItem {
   title: string;
   subtitle?: string;
   src?: string;
@@ -140,7 +140,7 @@ const InteractivePreviewFrame: React.FC<{
   return (
     <div
       ref={containerRef}
-      onClick={isExpandable ? onClick : undefined}
+      role="button" tabIndex={isExpandable?0:-1} onKeyDown={e=>{if(isExpandable && (e.key==="Enter"||e.key===" ")){e.preventDefault();onClick?.()}}} onClick={isExpandable ? onClick : undefined}
       onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       data-cursor={isExpandable ? "preview" : undefined}
@@ -220,120 +220,27 @@ const MultiViewPreviewCarousel: React.FC<{
   title,
   views,
   onOpenModal,
-  autoRotate = false,
-  rotateIntervalMs = 2500,
-  initialDelayMs = 0,
-  selectorGridClass = "grid-cols-3",
   renderMockView,
 }) => {
   const shouldReduceMotion = useReducedMotion();
   const containerRef = React.useRef<HTMLDivElement>(null);
-  const isInView = useInView(containerRef, { margin: "100px" });
-
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
-  const [timerResetTick, setTimerResetTick] = useState(0);
-  const [allPreloaded, setAllPreloaded] = useState(false);
-  const hasAppliedInitialDelayRef = React.useRef(initialDelayMs <= 0);
-
-  // Preload image-backed views before auto-rotation commences
-  useEffect(() => {
-    const imageViews = views.filter((v) => Boolean(v.src));
-    if (imageViews.length === 0) {
-      setAllPreloaded(true);
-      return;
-    }
-
-    let loadedCount = 0;
-    const total = imageViews.length;
-
-    imageViews.forEach((view) => {
-      const img = new Image();
-      img.src = view.src;
-      const onDone = () => {
-        loadedCount++;
-        if (loadedCount >= total) {
-          setAllPreloaded(true);
-        }
-      };
-
-      if (img.complete) {
-        onDone();
-      } else {
-        img.onload = onDone;
-        img.onerror = onDone;
-      }
-    });
-  }, [views]);
-
-  // Automatic rotation between tabs with per-card initial stagger & varied cycle interval
-  useEffect(() => {
-    if (
-      !autoRotate ||
-      !allPreloaded ||
-      !isInView ||
-      isHovered ||
-      shouldReduceMotion
-    ) {
-      return;
-    }
-
-    let intervalId: NodeJS.Timeout | null = null;
-    let delayId: NodeJS.Timeout | null = null;
-
-    const startCycle = () => {
-      intervalId = setInterval(() => {
-        setActiveIndex((prev) => (prev + 1) % views.length);
-      }, rotateIntervalMs);
-    };
-
-    if (!hasAppliedInitialDelayRef.current && initialDelayMs > 0) {
-      delayId = setTimeout(() => {
-        hasAppliedInitialDelayRef.current = true;
-        startCycle();
-      }, initialDelayMs);
-    } else {
-      startCycle();
-    }
-
-    return () => {
-      if (delayId) clearTimeout(delayId);
-      if (intervalId) clearInterval(intervalId);
-    };
-  }, [
-    autoRotate,
-    rotateIntervalMs,
-    initialDelayMs,
-    timerResetTick,
-    allPreloaded,
-    isInView,
-    isHovered,
-    shouldReduceMotion,
-    views.length,
-  ]);
-
-  const activeView = views[activeIndex] || views[0];
-
-  const handleSelectTab = (idx: number) => {
-    hasAppliedInitialDelayRef.current = true;
-    setTimerResetTick((prev) => prev + 1);
-    if (idx !== activeIndex) {
-      setActiveIndex(idx);
-    }
-  };
-
-  return (
-    <div
-      ref={containerRef}
-      className="mb-5"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <InteractivePreviewFrame
-        onClick={() => {
-          hasAppliedInitialDelayRef.current = true;
-          setTimerResetTick((prev) => prev + 1);
-          if (activeView.src) {
+  const visible=useInView(containerRef);
+ const [index,select]=useState(0);
+ const start=useRef(0),swiped=useRef(false);
+ const count=views.length;
+ const activeIndex=index%count,activeView=views[activeIndex];
+ useEffect(()=>{
+ if(!visible||shouldReduceMotion||count<2)return;
+ const advance=()=>{if(containerRef.current?.closest("[aria-hidden=true]"))return;select(i=>(i+1)%count)};
+ window.addEventListener("galleryTick",advance);
+ return ()=>window.removeEventListener("galleryTick",advance)
+ },[visible,count,shouldReduceMotion]);
+ if(!activeView)return null;
+ function step(delta:number){select(i=>(i+count+delta)%count)}
+ return <div ref={containerRef} className="gallery" onTouchStart={e=>{start.current=e.touches[0].clientX;swiped.current=false}} onTouchEnd={e=>{const diff=start.current-e.changedTouches[0].clientX;if(Math.abs(diff)>44){swiped.current=true;step(Math.sign(diff))}}}>
+ <InteractivePreviewFrame onClick={()=>{
+ if(swiped.current){swiped.current=false;return}
+           if (activeView.src) {
             onOpenModal({
               title,
               subtitle: activeView.description || activeView.label,
@@ -358,7 +265,7 @@ const MultiViewPreviewCarousel: React.FC<{
             animate={{ opacity: 1 }}
             exit={shouldReduceMotion ? undefined : { opacity: 0 }}
             transition={{
-              duration: shouldReduceMotion ? 0 : 0.2,
+              duration: shouldReduceMotion ? 0 : 0.6,
               ease: "easeOut",
             }}
             className="absolute inset-0 w-full h-full flex items-center justify-center bg-[#06080e] select-none"
@@ -369,7 +276,7 @@ const MultiViewPreviewCarousel: React.FC<{
                 alt={activeView.alt || activeView.label}
                 className="w-full h-full object-contain pointer-events-none"
                 draggable={false}
-                loading="eager"
+                loading="lazy"
               />
             ) : renderMockView ? (
               renderMockView(activeView, false)
@@ -378,38 +285,14 @@ const MultiViewPreviewCarousel: React.FC<{
         </AnimatePresence>
       </InteractivePreviewFrame>
 
-      {/* 3 Compact Selectors Immediately Below Preview */}
-      <div className={`grid ${selectorGridClass} gap-1.5 mt-2.5 h-8`}>
-        {views.map((view, idx) => {
-          const isActive = idx === activeIndex;
-          return (
-            <button
-              key={view.id}
-              type="button"
-              onClick={() => handleSelectTab(idx)}
-              onFocus={() => setIsHovered(true)}
-              onBlur={() => setIsHovered(false)}
-              className={`px-2 py-1 rounded-lg text-[9.5px] sm:text-[10.5px] font-mono font-medium transition-all duration-200 text-center truncate border ${
-                isActive
-                  ? "bg-white/[0.12] text-white border-cyan-400/40 shadow-[0_0_12px_rgba(34,211,238,0.15)]"
-                  : "bg-white/[0.03] text-zinc-400 border-white/[0.06] hover:bg-white/[0.06] hover:text-zinc-200"
-              }`}
-              title={view.label}
-            >
-              {view.label}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
+{count>1&&<div className="controls">
+ <button aria-label="Previous image" onClick={()=>step(-1)}>‹</button>
+ {views.map((v,i)=><button key={v.id} title={v.label} aria-label={v.label} aria-pressed={i===activeIndex} onClick={()=>select(i)}><i/></button>)}
+ <button aria-label="Next image" onClick={()=>step(1)}>›</button>
+ <span>{activeView.label}</span></div>}
+ </div>
 };
 
-/**
- * Customer Segmentation Dashboard Carousel Component:
- * - 3 authentic views: Overview, Customer Segmentation, Promotions
- * - Staggered auto-rotation (2s initial offset, 3.1s cycle interval)
- */
 const CustomerSegmentationCarousel: React.FC<{
   onOpenModal: (item: ModalItem) => void;
   customViews?: ProjectPreviewItem[];
@@ -420,7 +303,7 @@ const CustomerSegmentationCarousel: React.FC<{
         id: "overview",
         label: "Overview",
         src: "/projects/customer-segmentation-overview.png",
-        alt: "Dunnhumby Customer Segmentation — Executive Overview Dashboard",
+        alt: "Dunnhumby Customer Segmentation, Executive Overview Dashboard",
         description:
           "Executive Overview Dashboard (Household sales, department volume, campaign reach)",
       },
@@ -428,7 +311,7 @@ const CustomerSegmentationCarousel: React.FC<{
         id: "segmentation",
         label: "Customer Segmentation",
         src: "/projects/customer-segmentation-segmentation.png",
-        alt: "Dunnhumby Customer Segmentation — Category & Segment Insights Dashboard",
+        alt: "Dunnhumby Customer Segmentation, Category & Segment Insights Dashboard",
         description:
           "Category & Household Segment Insights (Demographics, income brackets, basket sizes)",
       },
@@ -436,7 +319,7 @@ const CustomerSegmentationCarousel: React.FC<{
         id: "promotional",
         label: "Promotions",
         src: "/projects/customer-segmentation-promotional.png",
-        alt: "Dunnhumby Customer Segmentation — Promotional Opportunity & Affinity Diagnostic",
+        alt: "Dunnhumby Customer Segmentation, Promotional Opportunity & Affinity Diagnostic",
         description:
           "Promotional Opportunity Diagnostic (High-affinity uncampaigned households, lift models)",
       },
@@ -460,7 +343,7 @@ const CustomerSegmentationCarousel: React.FC<{
       title="Promotional Opportunity & Customer Segmentation Analysis"
       views={views}
       onOpenModal={onOpenModal}
-      autoRotate={true}
+      autoRotate={false}
       initialDelayMs={2000}
       rotateIntervalMs={3100}
       selectorGridClass="grid-cols-[minmax(0,0.75fr)_minmax(0,1.45fr)_minmax(0,0.8fr)]"
@@ -471,7 +354,7 @@ const CustomerSegmentationCarousel: React.FC<{
 /**
  * Dark-Mode UI Mockup Preview for PropFlow (Card 1) - Supports 3 interactive tabs
  */
-const PropFlowMockPreview: React.FC<{ viewId?: string; isModal?: boolean }> = ({
+export const PropFlowMockPreview: React.FC<{ viewId?: string; isModal?: boolean }> = ({
   viewId = "changes",
   isModal = false,
 }) => {
@@ -819,7 +702,7 @@ const PropFlowMockPreview: React.FC<{ viewId?: string; isModal?: boolean }> = ({
 /**
  * Dark-Mode UI Mockup Preview for 100-App API & MCP Readiness Explorer (Card 2) - Supports 3 interactive tabs
  */
-const AppExplorerMockPreview: React.FC<{ viewId?: string; isModal?: boolean }> = ({
+export const AppExplorerMockPreview: React.FC<{ viewId?: string; isModal?: boolean }> = ({
   viewId = "matrix",
   isModal = false,
 }) => {
@@ -1085,7 +968,7 @@ const AppExplorerMockPreview: React.FC<{ viewId?: string; isModal?: boolean }> =
  * Visual Preview Renderer for Project Cards:
  * Supports dynamic admin preview configurations, multi-view tab switchers, and default fallbacks.
  */
-const ProjectVisualPreview: React.FC<{
+export const ProjectVisualPreview: React.FC<{
   project: Project;
   onOpenModal: (item: ModalItem) => void;
 }> = ({ project, onOpenModal }) => {
@@ -1134,7 +1017,7 @@ const ProjectVisualPreview: React.FC<{
         title={project.title}
         views={views}
         onOpenModal={onOpenModal}
-        autoRotate={true}
+        autoRotate={false}
         initialDelayMs={0}
         rotateIntervalMs={2500}
         selectorGridClass="grid-cols-[minmax(0,0.95fr)_minmax(0,1.1fr)_minmax(0,0.95fr)]"
@@ -1178,7 +1061,7 @@ const ProjectVisualPreview: React.FC<{
         title={project.title}
         views={views}
         onOpenModal={onOpenModal}
-        autoRotate={true}
+        autoRotate={false}
         initialDelayMs={1000}
         rotateIntervalMs={2800}
         selectorGridClass="grid-cols-[minmax(0,0.98fr)_minmax(0,1.06fr)_minmax(0,0.96fr)]"
@@ -1223,8 +1106,8 @@ const ProjectVisualPreview: React.FC<{
           {isVideo ? (
             <video
               src={preview.src}
-              autoPlay
-              loop
+              controls
+              preload="none"
               muted
               playsInline
               className="w-full h-full object-contain pointer-events-none select-none"
@@ -1235,7 +1118,7 @@ const ProjectVisualPreview: React.FC<{
               alt={preview.alt || project.title}
               className="w-full h-full object-contain pointer-events-none select-none"
               draggable={false}
-              loading="eager"
+              loading="lazy"
             />
           )}
         </InteractivePreviewFrame>
@@ -1263,7 +1146,7 @@ const ProjectVisualPreview: React.FC<{
             alt="GST Invoice Anomaly Detection Forensic Tableau Dashboard"
             className="w-full h-full object-contain pointer-events-none select-none"
             draggable={false}
-            loading="eager"
+            loading="lazy"
           />
         </InteractivePreviewFrame>
       </div>
@@ -1289,7 +1172,7 @@ const ProjectVisualPreview: React.FC<{
             alt="E-Way Bill Data Reliability Pipeline Architecture Diagram"
             className="w-full h-full object-contain pointer-events-none select-none"
             draggable={false}
-            loading="eager"
+            loading="lazy"
           />
         </InteractivePreviewFrame>
       </div>
@@ -1316,7 +1199,7 @@ const ProjectVisualPreview: React.FC<{
             alt="Payment Status Recovery Walkthrough Interface Animation"
             className="w-full h-full object-contain pointer-events-none select-none"
             draggable={false}
-            loading="eager"
+            loading="lazy"
           />
         </InteractivePreviewFrame>
       </div>
@@ -1330,7 +1213,7 @@ const ProjectVisualPreview: React.FC<{
  * Lightbox Modal for Full-Size Asset Viewing
  * Uses createPortal to escape transformed parent stacking contexts and center properly in viewport
  */
-const ImageLightboxModal: React.FC<{
+export const ImageLightboxModal: React.FC<{
   item: ModalItem | null;
   onClose: () => void;
 }> = ({ item, onClose }) => {
@@ -1795,3 +1678,6 @@ export const Projects: React.FC = () => {
     </div>
   );
 };
+
+
+

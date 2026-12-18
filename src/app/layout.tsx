@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import { Analytics } from '@vercel/analytics/next'
-import { cookies } from "next/headers";
+import { PortfolioOrigin } from "@/components/PortfolioLink";
 import { Providers } from "@/components/Providers";
-import { getPortfolioData } from "@/lib/portfolioStorage";
+import {published} from "@/server/store"
 
 export const dynamic = "force-dynamic";
 
@@ -19,92 +18,48 @@ const geistMono = localFont({
   weight: "100 900",
 });
 
-export const metadata: Metadata = {
-  title: "Kumar Saksham | Product · Growth · Strategy · Analytics",
-  description:
-    "Portfolio of Kumar Saksham, working across product thinking, AI workflows, growth strategy, and business analytics to build practical, metric-driven solutions.",
-  keywords: [
-    "Kumar Saksham",
-    "Product Management",
-    "Growth Strategy",
-    "AI Workflows",
-    "Claude MCP",
-    "Product Analytics",
-    "Business Analytics",
-    "Customer Analytics",
-    "Prototyping",
-    "PostgreSQL",
-    "SQL",
-    "Python",
-    "Power BI",
-    "Tableau",
-    "BIT Mesra",
-  ],
-  authors: [{ name: "Kumar Saksham", url: "https://github.com/Saksham3124" }],
-  openGraph: {
-    title: "Kumar Saksham | Product · Growth · Strategy · Analytics",
-    description:
-      "Portfolio of Kumar Saksham, working across product thinking, AI workflows, growth strategy, and business analytics to build practical, metric-driven solutions.",
-    url: "https://kumarsaksham.vercel.app",
-    siteName: "Kumar Saksham Portfolio",
-    type: "website",
-  },
-  twitter: {
-    card: "summary",
-    title: "Kumar Saksham | Product · Growth · Strategy · Analytics",
-    description:
-      "Portfolio of Kumar Saksham, working across product thinking, AI workflows, growth strategy, and business analytics to build practical, metric-driven solutions.",
-  },
-  icons: {
-    icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
-      { url: "/favicon.ico", sizes: "any" },
-    ],
-    shortcut: "/favicon.svg",
-    apple: "/favicon.svg",
-  },
-};
-
-export default function RootLayout({
+export async function generateMetadata():Promise<Metadata>{
+ const {seo:s}=await published()
+ const icon = !s.favicon || s.favicon === '/favicon.svg'
+   ? { url: '/favicon.svg?ks=1', type: 'image/svg+xml', sizes: 'any' }
+   : s.favicon
+ const share={title:s.shareTitle||s.title,description:s.shareDescription||s.description,images:[{url:s.image||"/social-preview.png",width:1200,height:630}]}
+ return {metadataBase:new URL(process.env.SITE_URL||'http://localhost:3420'),title:s.title,description:s.description,openGraph:{...share,siteName:s.siteName,type:'website'},twitter:{...share,card:'summary'},manifest:"/manifest.webmanifest",alternates:{canonical:"/"},icons:{icon,apple:"/apple-touch-icon.png"}}
+}
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const cookieStore = cookies();
-  const cookieVideo = cookieStore.get("portfolio_hero_video")?.value;
-  const initialData = getPortfolioData();
-
-  if (cookieVideo) {
-    try {
-      const decodedVideo = decodeURIComponent(cookieVideo);
-      if (decodedVideo.startsWith("/") || decodedVideo.startsWith("http")) {
-        initialData.personalInfo = {
-          ...initialData.personalInfo,
-          heroVideoUrl: decodedVideo,
-        };
-      }
-    } catch {
-      // Ignore decode error
-    }
-  }
-
+  const initialData=await published(),portrait=initialData.hero.portrait.src
   return (
-    <html lang="en" className="dark scroll-smooth">
+    <html suppressHydrationWarning lang="en" className="dark scroll-smooth">
       <head>
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link rel="alternate icon" href="/favicon.ico" />
-        <script
+        <link rel="preload" as="image" href={portrait} imageSrcSet={portrait==="/images/personal/hoodie1086.webp"?"/images/personal/hoodie600.webp 600w, /images/personal/hoodie1086.webp 1086w":undefined} imageSizes="(max-width:600px) 95vw, 72vh"/>
+        {initialData.motion.greeting&&<script
           dangerouslySetInnerHTML={{
-            __html: `(function(){if('scrollRestoration' in history){history.scrollRestoration='manual';}var r=['#about','#experience','#work','#projects','#education','#skills','#credentials','#contact','#highlights'];var h=(window.location.hash||'').toLowerCase();if(h&&r.indexOf(h)!==-1){history.replaceState(null,'',window.location.pathname);}window.scrollTo(0,0);})();`,
-          }}
-        />
+            __html: `(function(){
+ if(location.pathname!=="/"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ var q=/^(localhost|127[.]0[.]0[.]1|\\[::1\\])$/.test(location.hostname)?new URLSearchParams(location.search).get("intro"):null;
+ if(q==="skip")return;
+ try{if(q!=="replay"&&sessionStorage.ksOpening)return;sessionStorage.ksOpening="seen"}catch{}
+ var root=document.documentElement;
+ root.setAttribute("data-opening","");
+ function end(e){if(e&&e.type==="keydown"&&e.key!=="Escape")return;
+ root.removeAttribute("data-opening");
+ window.removeEventListener("keydown",end);window.removeEventListener("pointerdown",end);window.removeEventListener("animationend",finish)}
+ function finish(e){if(e.animationName==="curtain")end()}
+ window.addEventListener("pointerdown",end);window.addEventListener("keydown",end);window.addEventListener("animationend",finish);setTimeout(end,4200)
+ })();`,          }}
+        />}
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased bg-[#030304] text-[#fafafa] min-h-screen selection:bg-white/20 selection:text-white`}
+        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased bg-[#030304] text-[#fafafa] min-h-screen`}
       >
-        <Providers initialData={initialData}>{children}</Providers>
-        <Analytics />
+        <PortfolioOrigin value={new URL(process.env.SITE_URL || "http://localhost:3420").origin}><Providers initialData={initialData}>{children}</Providers></PortfolioOrigin>
+        
       </body>
     </html>
   );
 }
+
