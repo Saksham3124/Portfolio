@@ -822,3 +822,22 @@ html[data-opening] .studio :is(.controls,.stop),.studio:has(dialog[open],.passag
 @media (prefers-reduced-motion: reduce) {
   .studio .project-actions a { transition: none; }
 }
+@media (max-width: 600px) {
+  .studio .numbers > div {
+    min-width: min(155px, 100%);
+  }
+  .studio .numbers strong {
+    font-size: clamp(26px, 8vw, 36px);
+  }
+  .studio .job .numbers {
+    gap: 20px;
+  }
+  .studio .job .numbers > div {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .studio .job .numbers strong {
+    font-size: clamp(28px, 8.5vw, 36px);
+    flex-wrap: wrap;
+  }
+}
