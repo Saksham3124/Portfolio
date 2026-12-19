@@ -60,7 +60,7 @@ export const Footer: React.FC<FooterProps> = ({ onRequestResume }) => {
               className="pill-button text-xs py-1.5 px-3.5 bg-white/[0.02]"
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>Request Résumé</span>
+              <span>Résumé</span>
             </button>
           </div>
         </div>

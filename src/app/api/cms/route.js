@@ -1,5 +1,6 @@
 import {projectData} from "@/lib/project"
-import {owner,login,logout,save,readAdmin,sql,transaction,requireThat,rate,published} from '@/server/store'
+import {owner,login,logout,save,readAdmin,sql,transaction,requireThat,rate,published,ensureSchema} from '@/server/store'
+import {sendSubmissionNotifications,sendManualResumeShare} from '@/server/mailer'
 import {randomUUID} from 'node:crypto'
 import sharp from 'sharp'
 import {PDFDocument} from 'pdf-lib'
@@ -32,7 +33,8 @@ function checkVideo(bytes){
  requireThat(i===bytes.length&&video&&media)
 }
 async function upload(form){
- const file=form.get('file'),restricted=form.get('private')==='true'
+ await ensureSchema()
+ const file=form.get('file'),restricted=form.get('private')==='true',isResume=restricted||form.get('category')==='resume',replaceId=form.get('replaceId')
  requireThat(file?.size>0&&file.size<=20000000,'File limit is 20 MB')
  let bytes=Buffer.from(await file.arrayBuffer()),mime=file.type,name=file.name.slice(0,180)
  try{
@@ -40,7 +42,7 @@ async function upload(form){
  requireThat(bytes.toString('ascii',0,5)==='%PDF-'&&!/\/(JavaScript|JS|Launch|EmbeddedFile)\b/.test(bytes.toString('latin1')))
  requireThat((await PDFDocument.load(bytes)).getPageCount()>0)
  }else{
- requireThat(!restricted)
+ requireThat(!isResume)
  if(mime==='video/mp4')checkVideo(bytes)
  else{
  const img=sharp(bytes,{animated:true,limitInputPixels:60000000})
@@ -51,12 +53,19 @@ async function upload(form){
  }
  }
  }catch{requireThat(false,'Choose a valid PNG, JPEG, WebP, GIF, MP4 or PDF. Résumés require PDF.')}
- const id=randomUUID()
- await sql('insert into folio.file(id,name,bytes,mime,private) values($1,$2,$3,$4,$5)',[id,name,bytes,mime,restricted])
+ if(replaceId){
+  requireThat(/^[a-f0-9-]{36}$/.test(String(replaceId)))
+  const updated=await sql('update folio.file set name=$1,mime=$2,bytes=$3 where id=$4 and not deleted returning id',[name,mime,bytes,replaceId])
+  requireThat(updated.rowCount)
+  return {id:updated.rows[0].id}
+ }
+ const id=randomUUID(),category=isResume?'resume':'media'
+ await sql('insert into folio.file(id,name,bytes,mime,private,category) values($1,$2,$3,$4,$5,$6)',[id,name,bytes,mime,isResume,category])
  return {id}
 }
 async function submit({kind,values}){
  requireThat(['resume','contact'].includes(kind)&&values)
+ await ensureSchema()
  const [,site]=await Promise.all([rate('submit',60),published()])
  const fields={}
  requireThat(site.pages[kind])
@@ -65,25 +74,78 @@ async function submit({kind,values}){
  requireThat((v||!f.required)&&v.length<=5000&&(!v||f.kind!=='email'||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))&&(!v||f.kind!=='select'||f.options.includes(v)),'Check '+f.label)
  fields[f.name]=v
  }
- await sql('insert into folio.inbox(kind,fields) values($1,$2)',[kind,fields])
+ const ackExpected=kind==='resume'&&site?.resume?.sendAcknowledgement!==false&&Boolean(fields.email)
+ const inserted=await sql('insert into folio.inbox(kind,fields,status,owner_email_status,requester_email_status) values($1,$2,$3,$4,$5) returning *',[kind,fields,'pending','pending',ackExpected?'pending':'skipped'])
+ const row=inserted.rows[0]
+ const notif=await sendSubmissionNotifications({row,site})
+ await sql("update folio.inbox set owner_email_status=$1,owner_email_error=$2,owner_email_sent_at=case when $1='sent' then now() else owner_email_sent_at end,requester_email_status=$3,requester_email_error=$4,requester_email_sent_at=case when $3='sent' then now() else requester_email_sent_at end,last_notification_attempt=now() where id=$5",[notif.ownerStatus,notif.ownerError,notif.requesterStatus,notif.requesterError,row.id])
+ return {ok:true,id:row.id,notification:{ownerStatus:notif.ownerStatus,ownerError:notif.ownerError,requesterStatus:notif.requesterStatus,requesterError:notif.requesterError}}
 }
 async function manage({action,id,key,value}){
+ await ensureSchema()
  await transaction(async db=>{
  const file=action==='file'
  const site=(await db.query('select live from folio.site for update')).rows[0]
- requireThat(['deleted','archived',...(file?['active','name']:['seen'])].includes(key))
- requireThat(key==='name'?typeof value==='string'&&value.trim()&&value.length<200:typeof value==='boolean')
+ requireThat(['deleted','archived',...(file?['active','name']:['seen','status','shared_file_id'])].includes(key))
+ if(key==='name')requireThat(typeof value==='string'&&value.trim()&&value.length<200)
+ else if(key==='status')requireThat(['pending','reviewed','fulfilled'].includes(value))
+ else if(key==='shared_file_id')requireThat(value===null||value===''||/^[a-f0-9-]{36}$/.test(String(value)))
+ else requireThat(typeof value==='boolean')
  if(file){
- const f=(await db.query('select private,active,archived,deleted from folio.file where id=$1',[id])).rows[0]
+ const f=(await db.query('select private,active,archived,deleted,mime,category from folio.file where id=$1',[id])).rows[0]
  requireThat(f)
  if(value&&['deleted','archived'].includes(key))requireThat(!f.active&&!JSON.stringify(projectData(site.live)).includes(id),'Remove published references or change the active résumé first.')
  if(key==='active'){
- requireThat(f.private&&!f.archived&&!f.deleted)
- await db.query('update folio.file set active=false where active')
+  if(value){
+   requireThat(f.mime==='application/pdf'&&!f.archived&&!f.deleted,'Select an active PDF résumé.')
+   await db.query("update folio.file set active=false,private=true where active=true or category='resume'")
+   await db.query("update folio.file set active=true,private=false,category='resume' where id=$1",[id])
+   return
+  }else{
+   await db.query("update folio.file set active=false,private=true where id=$1",[id])
+   return
+  }
  }
  }
- requireThat((await db.query('update folio.'+(file?'file':'inbox')+' set '+key+'=$1 where id=$2',[value,id])).rowCount)
+ const normalized=key==='shared_file_id'&&!value?null:value
+ requireThat((await db.query('update folio.'+(file?'file':'inbox')+' set '+key+'=$1 where id=$2',[normalized,id])).rowCount)
  })
+}
+async function retryNotification({id,target}){
+ await ensureSchema()
+ const site=await published()
+ const res=await sql('select * from folio.inbox where id=$1 and not deleted',[id])
+ const row=res.rows[0]
+ requireThat(row,'Request not found',404)
+ const only=target==='owner'||target==='requester'?target:undefined
+ const notif=await sendSubmissionNotifications({row,site,only})
+ await sql("update folio.inbox set owner_email_status=$1,owner_email_error=$2,owner_email_sent_at=case when $1='sent' then now() else owner_email_sent_at end,requester_email_status=$3,requester_email_error=$4,requester_email_sent_at=case when $3='sent' then now() else requester_email_sent_at end,last_notification_attempt=now() where id=$5",[notif.ownerStatus,notif.ownerError,notif.requesterStatus,notif.requesterError,row.id])
+ return {ok:true,notification:notif}
+}
+async function shareResume({id,fileId,note,sendEmail}){
+ await ensureSchema()
+ requireThat(/^[a-f0-9-]{36}$/.test(String(fileId)),'Select a résumé version.')
+ const [site,msgRes,fileRes]=await Promise.all([
+  published(),
+  sql('select * from folio.inbox where id=$1 and not deleted',[id]),
+  sql("select id,name,mime,bytes from folio.file where id=$1 and not deleted and mime='application/pdf'",[fileId])
+ ])
+ const row=msgRes.rows[0],file=fileRes.rows[0]
+ requireThat(row,'Request not found',404)
+ requireThat(file,'Selected résumé not found',404)
+ let emailed=false,emailError=''
+ if(sendEmail){
+  try{
+   await sendManualResumeShare({row,file,site,note})
+   emailed=true
+  }catch(err){
+   emailError=String(err?.message||'Could not email selected résumé.')
+   await sql('update folio.inbox set shared_file_id=$1,status=$2,seen=true where id=$3',[fileId,'reviewed',id])
+   throw Object.assign(Error(emailError),{status:502})
+  }
+ }
+ await sql('update folio.inbox set shared_file_id=$1,status=$2,seen=true where id=$3',[fileId,'fulfilled',id])
+ return {ok:true,emailed}
 }
 function sameOrigin(req){
  const origin=req.headers.get('origin')
@@ -110,11 +172,13 @@ export async function POST(req){
  if(multipart){requireThat(await owner(),'Sign in',401);return respond(await upload(await req.formData()))}
  const b=await req.json(),a=b.action
  if(a==='login')await login({...b,https:req.headers.get('origin')?.startsWith('https:')})
- else if(a==='submit')await submit(b)
+ else if(a==='submit')return respond(await submit(b))
  else{
  requireThat(await owner(),'Sign in again',401)
  if(a==='logout')await logout()
  else if(['file','message'].includes(a))await manage(b)
+ else if(a==='retry_notification')return respond(await retryNotification(b))
+ else if(a==='share_resume')return respond(await shareResume(b))
  else{requireThat(['draft','autosave','publish','discard','restore'].includes(a));return respond(await save(b))}
  }
  return respond({ok:true})

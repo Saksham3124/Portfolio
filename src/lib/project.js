@@ -19,6 +19,15 @@ export function hydratePortfolioData(raw,seed){
  }
  d.pages={leadership:true,...seed.pages,...d.pages}
  d.sectionNames={leadership:'Leadership & Campus Involvement.',...seed.sectionNames,...d.sectionNames}
+ if(seed.resume)d.resume={...seed.resume,...(d.resume||{})}
+ if(d.contactSection&&/shared directly upon verified request|available exclusively/i.test(d.contactSection.resumeCardDescription||'')){
+  d.contactSection={
+   ...d.contactSection,
+   resumeCardTitle:seed.contactSection?.resumeCardTitle||'Résumé',
+   resumeCardDescription:seed.contactSection?.resumeCardDescription||'View or download my résumé directly, or request a tailored version for a specific role.',
+   resumeButtonText:seed.contactSection?.resumeButtonText||'Open Résumé'
+  }
+ }
  d.certifications=(d.certifications||[]).map(g=>({
   ...templates.certifications,
   ...g,

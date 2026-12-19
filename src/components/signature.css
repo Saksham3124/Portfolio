@@ -904,6 +904,41 @@ html[data-opening] .studio :is(.controls,.stop),.studio:has(dialog[open],.passag
 .studio .certDetailsBtn {
   cursor: pointer;
 }
+.studio .reach>div>a {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+}
+.studio .contactEmailRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1.35em;
+}
+.studio .contactEmailRow > a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.studio .contactCopy {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  font-size: 13px;
+  line-height: 1.2;
+  color: inherit;
+  transition: border-color .2s, background-color .2s, color .2s;
+}
+.studio .contactCopy:hover,
+.studio .contactCopy:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
 .studio .certGroup {
   cursor: default;
 }
@@ -1090,5 +1125,171 @@ html[data-opening] .studio :is(.controls,.stop),.studio:has(dialog[open],.passag
   }
   .studio .leadershipPosHead {
     gap: 4px 12px;
+  }
+}
+.studio .resumeDrawer {
+  display: grid;
+}
+.studio .resumeView {
+  display: grid;
+  gap: 0;
+  animation: resumeViewIn .32s var(--ease);
+}
+@keyframes resumeViewIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.studio.paused .resumeView {
+  animation: none;
+}
+.studio .resumeDrawer h2 {
+  margin-bottom: 12px;
+}
+.studio .resumeCard {
+  margin-top: 28px;
+  padding: 22px 24px;
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ink) 2%, var(--page));
+  display: grid;
+  gap: 18px;
+}
+.studio .resumeMeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.studio .resumeMeta strong {
+  font-weight: 480;
+  font-size: clamp(16px, 1.15vw, 19px);
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+.studio .resumeBadge {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--rule));
+  background: color-mix(in srgb, var(--accent) 8%, var(--page));
+}
+.studio .resumeActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.studio .resumeBtn,
+.studio .resumeTailorBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 3.4em;
+  padding: 0 1.75em;
+  border-radius: 80px;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 480;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  text-decoration: none;
+  transition: color .28s var(--ease), border-color .28s var(--ease);
+}
+.studio .resumeBtn.primary {
+  background: var(--charcoal);
+  border-color: var(--charcoal);
+  color: #fff;
+}
+.studio .resumeBtn::before,
+.studio .resumeTailorBtn::before {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  border-radius: 50%;
+  background: var(--accent);
+  z-index: -1;
+  transform: translateY(104%);
+  transition: transform .42s var(--ease), border-radius .45s;
+}
+.studio .resumeBtn:hover::before,
+.studio .resumeTailorBtn:hover::before {
+  transform: none;
+  border-radius: 0;
+}
+.studio .resumeBtn:hover,
+.studio .resumeTailorBtn:hover {
+  color: #fff;
+  border-color: var(--accent);
+}
+.studio .resumeDivider {
+  height: 1px;
+  background: var(--rule);
+  margin: 30px 0 26px;
+}
+.studio .resumeTailor {
+  display: grid;
+  gap: 10px;
+}
+.studio .resumeTailor h3 {
+  margin: 0;
+  font-size: clamp(20px, 1.45vw, 24px);
+  font-weight: 480;
+  letter-spacing: -.025em;
+  color: var(--ink);
+}
+.studio .resumeTailor p {
+  margin: 0;
+  color: var(--secondary);
+  font-size: 15px;
+}
+.studio .resumeTailorBtn {
+  width: max-content;
+  margin-top: 8px;
+}
+.studio .resumeBack {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: max-content;
+  padding: 6px 0;
+  margin-bottom: 18px;
+  border: 0;
+  background: transparent;
+  color: var(--secondary);
+  font-size: 14px;
+  cursor: pointer;
+  transition: color .2s ease;
+}
+.studio .resumeBack:hover {
+  color: var(--accent);
+}
+@media (max-width: 640px) {
+  .studio .resumeCard {
+    padding: 18px;
+  }
+  .studio .resumeActions {
+    flex-direction: column;
+  }
+  .studio .resumeBtn,
+  .studio .resumeTailorBtn {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio .resumeView {
+    animation: none;
   }
 }

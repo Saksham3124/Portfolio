@@ -773,9 +773,9 @@
     "pill": "Get in Touch",
     "heading": "Start a Conversation",
     "subheading": "Open to product, growth, strategy, AI workflows, and analytics opportunities. Reach out directly or send a message.",
-    "resumeCardTitle": "Need an Official Résumé?",
-    "resumeCardDescription": "To provide tailored versions aligned with specific role requirements, resumes are shared directly upon verified request.",
-    "resumeButtonText": "Request Résumé Form"
+    "resumeCardTitle": "Résumé",
+    "resumeCardDescription": "View or download my résumé directly, or request a tailored version for a specific role.",
+    "resumeButtonText": "Open Résumé"
   },
   "updatedAt": "2026-12-09T17:40:00.000Z",
   "projects": [
@@ -1702,8 +1702,18 @@
     "confirmation": "Thank you. Your message was received."
   },
   "resume": {
-    "heading": "Request my résumé",
-    "intro": "Tell me a little about the role so I can tailor my résumé.",
+    "publicHeading": "A closer look at my experience.",
+    "publicIntro": "Explore my professional experience, education, skills and selected projects.",
+    "documentLabel": "Kumar Saksham · Résumé (PDF)",
+    "tailoredHeading": "Hiring for a specific role?",
+    "tailoredIntro": "I can share a tailored résumé based on your requirements.",
+    "tailoredButton": "Request tailored résumé",
+    "publicFallbackUrl": "/resume/kumar-saksham-resume.pdf",
+    "notificationEmail": "kumarsaksham560@gmail.com",
+    "notifyOwner": true,
+    "sendAcknowledgement": true,
+    "heading": "Request a tailored résumé",
+    "intro": "Tell me a little about the role so I can share a tailored résumé.",
     "fields": [
       {
         "name": "name",

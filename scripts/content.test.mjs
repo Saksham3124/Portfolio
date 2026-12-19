@@ -1,7 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
+import {createServer} from 'node:net'
 import {projectData,hydratePortfolioData} from '../src/lib/project.js'
+import {mailerStatus,sendSubmissionNotifications,sendManualResumeShare} from '../src/server/mailer.js'
 const seed=JSON.parse(readFileSync('src/server/seed.json'))
 const source=JSON.parse(readFileSync('src/server/original.json'))
 test('migration retains portfolio records and hero files',()=>{
@@ -90,4 +92,88 @@ test('hydratePortfolioData upgrades legacy database records without dropping cus
   hydrated.experience.find(e=>e.id==='lnmiit-lusip-2025').certificates=[]
   const rehydrated=hydratePortfolioData(hydrated,seed)
   assert.equal(rehydrated.experience.find(e=>e.id==='lnmiit-lusip-2025').certificates.length,0)
+})
+test('resume fallback asset, direct-access copy, and resume hydration defaults are present',()=>{
+  assert(existsSync('public/resume/kumar-saksham-resume.pdf'),'Missing public/resume/kumar-saksham-resume.pdf')
+  assert.equal(seed.resume.publicHeading,'A closer look at my experience.')
+  assert.equal(seed.resume.tailoredHeading,'Hiring for a specific role?')
+  assert.equal(seed.resume.publicFallbackUrl,'/resume/kumar-saksham-resume.pdf')
+  assert(!/shared directly upon verified request|available exclusively/i.test(seed.contactSection.resumeCardDescription))
+  const legacy=structuredClone(seed)
+  delete legacy.resume.publicHeading
+  delete legacy.resume.tailoredHeading
+  delete legacy.resume.notificationEmail
+  legacy.contactSection.resumeCardDescription='To provide tailored versions aligned with specific role requirements, resumes are shared directly upon verified request.'
+  const hydrated=hydratePortfolioData(legacy,seed)
+  assert.equal(hydrated.resume.publicHeading,'A closer look at my experience.')
+  assert.equal(hydrated.resume.notificationEmail,seed.resume.notificationEmail)
+  assert.equal(hydrated.contactSection.resumeButtonText,'Open Résumé')
+})
+test('mailer sends owner notification, requester acknowledgement, and manual PDF share via SMTP wire protocol',async()=>{
+  const received=[]
+  const server=createServer(socket=>{
+    let mode='cmd',buf='',mail={from:'',to:[],raw:''}
+    socket.write('220 localhost SMTP Test Server\r\n')
+    socket.on('data',chunk=>{
+      buf+=chunk.toString('utf8')
+      if(mode==='data'){
+        const endIdx=buf.indexOf('\r\n.\r\n')
+        if(endIdx!==-1){
+          mail.raw+=buf.slice(0,endIdx)
+          buf=buf.slice(endIdx+5)
+          received.push(mail)
+          mail={from:'',to:[],raw:''}
+          mode='cmd'
+          socket.write('250 2.0.0 Ok: queued\r\n')
+        }
+        return
+      }
+      while(buf.includes('\r\n')){
+        const nl=buf.indexOf('\r\n')
+        const line=buf.slice(0,nl)
+        buf=buf.slice(nl+2)
+        const upper=line.toUpperCase()
+        if(upper.startsWith('EHLO'))socket.write('250-localhost\r\n250 AUTH PLAIN LOGIN\r\n')
+        else if(upper.startsWith('HELO'))socket.write('250 localhost\r\n')
+        else if(upper.startsWith('AUTH'))socket.write('235 2.7.0 Authentication successful\r\n')
+        else if(upper.startsWith('MAIL FROM:')){mail.from=line;socket.write('250 2.1.0 Ok\r\n')}
+        else if(upper.startsWith('RCPT TO:')){mail.to.push(line);socket.write('250 2.1.5 Ok\r\n')}
+        else if(upper==='DATA'){mode='data';socket.write('354 End data with <CR><LF>.<CR><LF>\r\n');break}
+        else if(upper==='QUIT'){socket.write('221 2.0.0 Bye\r\n');socket.end()}
+        else socket.write('250 Ok\r\n')
+      }
+    })
+  })
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+  const port=server.address().port
+  const prev={RESEND_API_KEY:process.env.RESEND_API_KEY,SMTP_URL:process.env.SMTP_URL,SMTP_HOST:process.env.SMTP_HOST,SMTP_PORT:process.env.SMTP_PORT,SMTP_SECURE:process.env.SMTP_SECURE,SMTP_USER:process.env.SMTP_USER,SMTP_PASS:process.env.SMTP_PASS,EMAIL_FROM:process.env.EMAIL_FROM}
+  try{
+    delete process.env.RESEND_API_KEY
+    delete process.env.SMTP_URL
+    process.env.SMTP_HOST='127.0.0.1'
+    process.env.SMTP_PORT=String(port)
+    process.env.SMTP_SECURE='false'
+    process.env.SMTP_USER='portfolio-test'
+    process.env.SMTP_PASS='secret-test'
+    process.env.EMAIL_FROM='portfolio@localhost'
+    assert.equal(mailerStatus().provider,'smtp')
+    const row={id:42,kind:'resume',created:'2026-12-19T12:00:00.000Z',fields:{name:'Aarav Mehta',organization:'Northstar Labs',email:'aarav@example.com',role:'Product Management / Product Ops',context:'Need PM background for fintech onboarding.'}}
+    const res=await sendSubmissionNotifications({row,site:seed})
+    assert.equal(res.ownerStatus,'sent')
+    assert.equal(res.requesterStatus,'sent')
+    assert.equal(received.length,2)
+    assert(received[0].to[0].includes('kumarsaksham560@gmail.com'))
+    assert(received[0].raw.includes('Northstar Labs'))
+    assert(received[0].raw.includes('Product Management / Product Ops'))
+    assert(received[1].to[0].includes('aarav@example.com'))
+    assert(received[1].raw.includes('Northstar Labs')&&received[1].raw.includes('/api/resume'))
+    await sendManualResumeShare({row,file:{name:'PM-Resume.pdf',bytes:Buffer.from('%PDF-1.4\n%test')},site:seed,note:'Tailored for Northstar Labs.'})
+    assert.equal(received.length,3)
+    assert(received[2].to[0].includes('aarav@example.com'))
+    assert(received[2].raw.includes('PM-Resume.pdf'))
+    assert(!received.some(m=>m.raw.includes('\u2014')))
+  }finally{
+    for(const [k,v] of Object.entries(prev)){if(v===undefined)delete process.env[k];else process.env[k]=v}
+    server.close()
+  }
 })

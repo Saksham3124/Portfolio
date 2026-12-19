@@ -5,8 +5,28 @@ import {cookies} from "next/headers"
 import seed from "./seed.json"
 import {limits,templates} from "../lib/editor"
 import {projectData,hydratePortfolioData} from '../lib/project'
+import {mailerStatus} from './mailer'
 const pool=globalThis.folioPool??=new pg.Pool({connectionString:process.env.DATABASE_URL,max:5,connectionTimeoutMillis:10000})
 export const sql=(query,args=[])=>pool.query(query,args)
+let schemaReady
+export async function ensureSchema(){
+ if(!schemaReady){
+  schemaReady=(async()=>{
+   await sql("alter table folio.file add column if not exists category text not null default 'media'")
+   await sql("update folio.file set category='resume' where category='media' and (private=true or active=true)")
+   await sql("alter table folio.inbox add column if not exists status text not null default 'pending'")
+   await sql("alter table folio.inbox add column if not exists shared_file_id uuid")
+   await sql("alter table folio.inbox add column if not exists owner_email_status text not null default 'pending'")
+   await sql("alter table folio.inbox add column if not exists owner_email_error text default ''")
+   await sql("alter table folio.inbox add column if not exists owner_email_sent_at timestamptz")
+   await sql("alter table folio.inbox add column if not exists requester_email_status text not null default 'pending'")
+   await sql("alter table folio.inbox add column if not exists requester_email_error text default ''")
+   await sql("alter table folio.inbox add column if not exists requester_email_sent_at timestamptz")
+   await sql("alter table folio.inbox add column if not exists last_notification_attempt timestamptz")
+  })().catch(err=>{schemaReady=undefined;throw err})
+ }
+ return schemaReady
+}
 export async function transaction(fn){
  const db=await pool.connect()
  try{await db.query('begin');const result=await fn(db);await db.query('commit');return result}
@@ -90,6 +110,7 @@ export function validate(body){
  }
  requireThat(body.hero.words.length>0&&body.hero.words.every(w=>w.trim()),'Enter at least one greeting')
  requireThat(body.personalInfo.name.trim()&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.personalInfo.contact.email),'Check name and email')
+ if(body.resume?.notificationEmail)requireThat(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.resume.notificationEmail.trim()),'Check notification email')
 }
 import {cache} from 'react'
 let last
@@ -100,13 +121,14 @@ export const published=dedupe(async()=>{
  return projectData(hydratePortfolioData(last||seed,seed))
 })
 export async function readAdmin(){
+ await ensureSchema()
  const [s,history,files,messages]=await Promise.all([
  sql('select * from folio.site where id=1'),
  sql('select id,created,reason from folio.revision order by id desc'),
- sql('select id,name,mime,private,active,archived,deleted,created,octet_length(bytes) as size from folio.file order by created desc'),
+ sql('select id,name,mime,private,active,archived,deleted,category,created,octet_length(bytes) as size from folio.file order by created desc'),
  sql('select * from folio.inbox order by id desc')])
  const row=s.rows[0]
- return {...row,live:hydratePortfolioData(row.live,seed),draft:hydratePortfolioData(row.draft,seed),history:history.rows,files:files.rows,messages:messages.rows}
+ return {...row,live:hydratePortfolioData(row.live,seed),draft:hydratePortfolioData(row.draft,seed),history:history.rows,files:files.rows,messages:messages.rows,mailer:mailerStatus()}
 }
 export async function save({action,version,body,id}){
  return transaction(async db=>{

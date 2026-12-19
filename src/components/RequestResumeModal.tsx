@@ -137,8 +137,8 @@ export const RequestResumeModal: React.FC<RequestResumeModalProps> = ({
           <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06] text-xs text-zinc-400 mb-6 flex items-start gap-2.5 leading-relaxed">
             <ShieldCheck className="w-4 h-4 text-zinc-300 shrink-0 mt-0.5" />
             <span>
-              To ensure hiring managers receive an up-to-date version tailored to their specific domain 
-              (Product Management, AI Workflows, Growth Strategy, or Analytics), résumés are provided via verified request.
+              View or download my standard résumé directly, or share details about a specific role 
+              (Product Management, AI Workflows, Growth Strategy, or Analytics) to receive a tailored version.
             </span>
           </div>
 

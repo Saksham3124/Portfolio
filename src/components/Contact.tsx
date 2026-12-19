@@ -26,10 +26,10 @@ export const Contact: React.FC<ContactProps> = ({ onRequestResume }) => {
     heading: "Start a Conversation",
     subheading:
       "Open to product, growth, strategy, AI workflows, and analytics opportunities. Reach out directly or send a message.",
-    resumeCardTitle: "Need an Official Résumé?",
+    resumeCardTitle: "Résumé",
     resumeCardDescription:
-      "To provide tailored versions aligned with specific role requirements, resumes are shared directly upon verified request.",
-    resumeButtonText: "Request Résumé Form",
+      "View or download my résumé directly, or request a tailored version for a specific role.",
+    resumeButtonText: "Open Résumé",
   };
   const shouldReduceMotion = useReducedMotion();
 

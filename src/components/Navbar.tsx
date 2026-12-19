@@ -190,7 +190,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onRequestResume }) => {
               className="inline-flex items-center gap-1.5 text-xs py-1.5 px-4 rounded-full bg-white text-zinc-950 hover:text-black font-semibold hover:bg-zinc-200 border border-white cursor-pointer shadow-sm transition-colors"
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>Request Résumé</span>
+              <span>Résumé</span>
             </motion.button>
           </div>
 

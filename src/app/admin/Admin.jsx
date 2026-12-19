@@ -115,47 +115,113 @@ function Crop({url,name,upload}){
 function Library({restricted}){
  const {data,draft,edit,task,refresh,q,manage}=useContext(ctx)
  const [filter,select]=useState('')
- async function upload(files,old){
+ const [previewId,setPreviewId]=useState('')
+ async function upload(files,old,replaceId){
  for(const file of files){
- const body=new FormData();body.set('file',file);body.set('private',String(restricted))
+ const body=new FormData()
+ body.set('file',file)
+ body.set('private',String(restricted))
+ body.set('category',restricted?'resume':'media')
+ if(replaceId)body.set('replaceId',replaceId)
  const {id}=await api(body)
  if(old)edit(d=>references(d,old).forEach(p=>assign(d,p,pathOf(id))))
  }
  await refresh()
  }
- const files=data.files.filter(f=>f.private===restricted&&!f.deleted&&matches(f.name,q)&&(!filter||filter==='archive'?f.archived===!!filter:!f.archived&&f.mime.includes(filter)))
+ const isResumeFile=f=>Boolean(f.private||f.category==='resume')
+ const files=data.files.filter(f=>(restricted?isResumeFile(f):!isResumeFile(f))&&!f.deleted&&matches(f.name,q)&&(!filter||filter==='archive'?f.archived===!!filter:!f.archived&&f.mime.includes(filter)))
+ const activeResume=restricted&&data.files.find(f=>isResumeFile(f)&&f.active&&!f.archived&&!f.deleted)
  const originals=new Set()
  JSON.stringify(draft,(k,v)=>{if(typeof v==='string'&&/^\/(?!api\/).+\.(png|webp|gif|jpe?g|mp4|svg)$/i.test(v))originals.add(v);return v})
- return <><label className="drop9" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();task(()=>upload(e.dataTransfer.files))}}>Drop {restricted?'résumé PDFs':'images, GIFs, MP4s or PDFs'} here · 20 MB each<input type="file" multiple onChange={e=>task(()=>upload(e.target.files))}/></label>
- <select value={filter} onChange={e=>select(e.target.value)}>{['','image','video','pdf','archive'].map(k=><option key={k} value={k}>{k||'Current files'}</option>)}</select>
+ return <>
+ {restricted&&<article className="notice9">
+  <b>Public résumé status</b>
+  {activeResume
+   ?<p>Public visitors currently see <b>{activeResume.name}</b> via <code>/api/resume</code>. All other uploaded versions remain private.</p>
+   :<p>No uploaded résumé version is marked publicly active yet. Visitors currently see fallback file <code>{draft.resume?.publicFallbackUrl||'/resume/kumar-saksham-resume.pdf'}</code>. Upload a PDF and click <b>Set as public résumé</b> to switch without redeploying.</p>}
+ </article>}
+ <label className="drop9" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();task(()=>upload(e.dataTransfer.files))}}>Drop {restricted?'résumé PDFs':'images, GIFs, MP4s or PDFs'} here · 20 MB each<input type="file" accept={restricted?'.pdf,application/pdf':undefined} multiple onChange={e=>task(()=>upload(e.target.files))}/></label>
+ <select value={filter} onChange={e=>select(e.target.value)}>{(restricted?['','pdf','archive']:['','image','video','pdf','archive']).map(k=><option key={k} value={k}>{k||'Current files'}</option>)}</select>
  <div className="assets9">{[...files,...(!restricted&&!filter?[...originals].filter(u=>matches(u,q)).map(url=>({url,name:url.split('/').pop(),mime:url.endsWith('mp4')?'video':'image'})):[])].map(f=>{
  const url=f.url||pathOf(f.id),paths=references(draft,url),live=references(data.live,url)
  const update=(key,value)=>manage('file',f.id,key,value)
- return <article key={url}>{f.mime.startsWith('image')?<img src={url} alt={f.name}/>:f.mime.startsWith('video')?<video controls src={url}/>:<iframe loading="lazy" title={f.name} src={url}/>}
- <PortfolioLink href={url}>{f.name} ↗</PortfolioLink>
- <small>{f.created?new Date(f.created).toLocaleString():'Bundled asset'} {f.active?' · Active':''}</small>
+ const showingPreview=previewId===f.id
+ return <article key={url}>
+ {!restricted&&(f.mime.startsWith('image')?<img src={url} alt={f.name}/>:f.mime.startsWith('video')?<video controls src={url}/>:<iframe loading="lazy" title={f.name} src={url}/>)}
+ <div className="tools9">
+  <PortfolioLink href={url} target="_blank" rel="noopener noreferrer">{f.name} ↗</PortfolioLink>
+  {restricted&&<span className={f.active?'badge9 active':'badge9'}>{f.active?'Publicly active':f.archived?'Archived':'Private'}</span>}
+ </div>
+ <small>{f.created?new Date(f.created).toLocaleString():'Bundled asset'}{f.size?' · '+Math.max(1,Math.round(f.size/1024))+' KB':''}{f.active?' · Served on /api/resume':restricted?' · Private (owner only)':''}</small>
+ {restricted&&showingPreview&&<div className="docPreview9"><iframe title={f.name} src={url}/></div>}
  {!restricted&&<><small>Live · {live.join(', ')||'Unused'}<br/>Draft · {paths.join(', ')||'Unused'}</small>
  {f.mime.startsWith("image")&&<Crop url={url} name={f.name} upload={upload}/>}<label>Replace everywhere in draft<input type="file" onChange={e=>task(()=>upload(e.target.files,url))}/></label>
  {paths.filter(p=>p.endsWith('.src')&&at(draft,p.slice(0,-4))?.crop).map(p=><details key={p}><summary>Crop, focus and caption · {p}</summary><Field path={p.slice(0,-4)} value={at(draft,p.slice(0,-4))}/></details>)}</>}
- {!f.url&&<div className="tools9"><button onClick={()=>{const n=prompt('File name',f.name);if(n)update('name',n)}}>Rename</button>
- {restricted&&!f.archived&&!f.active&&<button onClick={()=>update('active',true)}>Make default</button>}
- <button disabled={!!live.length||f.active} onClick={()=>update('archived',!f.archived)}>{f.archived?'Restore':'Archive'}</button>
- <button disabled={!!live.length||f.active} onClick={()=>update('deleted',true)}>Trash</button></div>}</article>
+ {!f.url&&<div className="tools9">
+  {restricted&&<button type="button" onClick={()=>setPreviewId(showingPreview?'':f.id)}>{showingPreview?'Hide preview':'Preview'}</button>}
+  {restricted&&<a className="btn9" href={url+(url.includes('?')?'&':'?')+'download=1'} download>Download ↓</a>}
+  {restricted&&<label className="btn9">Replace PDF<input type="file" hidden accept=".pdf,application/pdf" onChange={e=>task(()=>upload(e.target.files,undefined,f.id),'Replaced PDF')}/></label>}
+  <button onClick={()=>{const n=prompt('File name',f.name);if(n)update('name',n)}}>Rename</button>
+  {restricted&&!f.archived&&!f.active&&<button className="primary" onClick={()=>update('active',true)}>Set as public résumé</button>}
+  {restricted&&f.active&&<button onClick={()=>update('active',false)}>Make private</button>}
+  <button disabled={!!live.length||f.active} onClick={()=>update('archived',!f.archived)}>{f.archived?'Restore':'Archive'}</button>
+  <button disabled={!!live.length||f.active} onClick={()=>update('deleted',true)}>Trash</button>
+ </div>}</article>
  })}</div></>
 }
 function Inbox({kind}){
- const {data,q,manage}=useContext(ctx)
+ const {data,q,manage,task,refresh}=useContext(ctx)
  const [filter,set]=useState('Inbox')
- const rows=data.messages.filter(r=>r.kind===kind&&!r.deleted&&matches(r,q)&&(filter==='Archive'?r.archived:!r.archived&&(filter==='Inbox'||r.seen===(filter==='Read'))))
+ const [selectedFiles,setSelectedFiles]=useState({})
+ const isResume=kind==='resume'
+ const resumeFiles=data.files.filter(f=>(f.private||f.category==='resume')&&!f.deleted&&f.mime==='application/pdf')
+ const activeResume=resumeFiles.find(f=>f.active&&!f.archived)
+ const rows=data.messages.filter(r=>r.kind===kind&&!r.deleted&&matches(r,q)&&(filter==='Archive'?r.archived:!r.archived&&(filter==='Inbox'||(filter==='Unread'?!r.seen:filter==='Read'?r.seen:(r.status||'pending')===filter.toLowerCase()))))
  function csv(){
  const keys=[...new Set(rows.flatMap(r=>Object.keys(r.fields)))]
  const cell=v=>'"'+String(v??'').replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"'
- download(kind+'.csv',[['Received','Read',...keys],...rows.map(r=>[r.created,r.seen,...keys.map(k=>r.fields[k])])].map(line=>line.map(cell).join(',')).join('\r\n'))
+ download(kind+'.csv',[['Received','Read','Status',...keys],...rows.map(r=>[r.created,r.seen,r.status||'pending',...keys.map(k=>r.fields[k])])].map(line=>line.map(cell).join(',')).join('\r\n'))
  }
- return <section><h2>{kind==='resume'?'Résumé requests':'Contact messages'}</h2><div className="tools9"><select value={filter} onChange={e=>set(e.target.value)}>{['Inbox','Unread','Read','Archive'].map(k=><option key={k}>{k}</option>)}</select><button onClick={csv}>Export CSV</button></div>
+ return <section><h2>{isResume?'Résumé requests':'Contact messages'}</h2>
+ {isResume&&data.mailer&&<article className={data.mailer.configured?'notice9':'notice9 warn'}>
+  <b>Email notifications: {data.mailer.configured?`Configured (${data.mailer.provider})`:'Not configured'}</b>
+  {data.mailer.configured
+   ?<p>Sending from <code>{data.mailer.from}</code>. Adjust recipient and acknowledgement settings under <b>Résumé manager</b>.</p>
+   :<p>Requests are saved in Postgres, but automated email delivery needs <code>RESEND_API_KEY</code> or <code>SMTP_HOST</code> + <code>SMTP_USER</code> + <code>SMTP_PASS</code> configured in environment variables.</p>}
+ </article>}
+ <div className="tools9"><select value={filter} onChange={e=>set(e.target.value)}>{(isResume?['Inbox','Pending','Reviewed','Fulfilled','Unread','Read','Archive']:['Inbox','Unread','Read','Archive']).map(k=><option key={k}>{k}</option>)}</select><button onClick={csv}>Export CSV</button></div>
  {!rows.length&&<p>No matching submissions</p>}
- {rows.map(r=><article key={r.id}><small>{new Date(r.created).toLocaleString()} · {r.seen?'Read':'Unread'}</small>{Object.entries(r.fields).map(([key,v])=><p key={key}><b>{key}</b> {v}</p>)}
- <div className="tools9">{['seen','archived','deleted'].map(k=><button key={k} onClick={()=>manage('message',r.id,k,!r[k])}>{k==='seen'?r.seen?'Mark unread':'Mark read':k==='archived'?r.archived?'Unarchive':'Archive':'Trash'}</button>)}{r.fields.email&&<PortfolioLink href={'mailto:'+encodeURIComponent(r.fields.email)}>Reply ↗</PortfolioLink>}</div></article>)}</section>
+ {rows.map(r=>{
+  const reqStatus=r.status||'pending'
+  const chosenFileId=selectedFiles[r.id]??r.shared_file_id??activeResume?.id??''
+  return <article key={r.id}>
+   <div className="tools9">
+    <small>{new Date(r.created).toLocaleString()} · {r.seen?'Read':'Unread'}</small>
+    {isResume&&<span className={'badge9 '+reqStatus}>{reqStatus}</span>}
+   </div>
+   {Object.entries(r.fields).map(([key,v])=><p key={key}><b>{key}</b> {v}</p>)}
+   {isResume&&<div className="emailStatus9">
+    <small>Owner alert: <b>{r.owner_email_status||'pending'}</b>{r.owner_email_sent_at?' · '+new Date(r.owner_email_sent_at).toLocaleString():''}{r.owner_email_error?' · '+r.owner_email_error:''}</small>
+    <small>Requester receipt: <b>{r.requester_email_status||'pending'}</b>{r.requester_email_sent_at?' · '+new Date(r.requester_email_sent_at).toLocaleString():''}{r.requester_email_error?' · '+r.requester_email_error:''}</small>
+   </div>}
+   {isResume&&<div className="tools9">
+    <select aria-label="Request status" value={reqStatus} onChange={e=>manage('message',r.id,'status',e.target.value)}>
+     {['pending','reviewed','fulfilled'].map(s=><option key={s} value={s}>{s[0].toUpperCase()+s.slice(1)}</option>)}
+    </select>
+    <select aria-label="Résumé version to share" value={chosenFileId} onChange={e=>setSelectedFiles(s=>({...s,[r.id]:e.target.value}))}>
+     <option value="">Select résumé version…</option>
+     {resumeFiles.map(f=><option key={f.id} value={f.id}>{f.name}{f.active?' (Public)':''}</option>)}
+    </select>
+    <button disabled={!chosenFileId} onClick={()=>task(async()=>{await api({action:'manage',kind:'message',id:r.id,key:'shared_file_id',value:chosenFileId});await api({action:'manage',kind:'message',id:r.id,key:'status',value:'fulfilled'});await refresh()},'Marked fulfilled')}>Save version & mark fulfilled</button>
+    <button className="primary" disabled={!chosenFileId||!r.fields?.email} onClick={()=>task(async()=>{await api({action:'share_resume',id:r.id,fileId:chosenFileId});await refresh()},'Shared résumé email')}>Email selected résumé</button>
+   </div>}
+   <div className="tools9">
+    {isResume&&<button onClick={()=>task(async()=>{await api({action:'retry_notification',id:r.id});await refresh()},'Notification retry finished')}>Retry notification</button>}
+    {['seen','archived','deleted'].map(k=><button key={k} onClick={()=>manage('message',r.id,k,!r[k])}>{k==='seen'?r.seen?'Mark unread':'Mark read':k==='archived'?r.archived?'Unarchive':'Archive':'Trash'}</button>)}
+    {r.fields.email&&<PortfolioLink href={'mailto:'+encodeURIComponent(r.fields.email)}>Reply ↗</PortfolioLink>}
+   </div>
+  </article>
+ })}</section>
 }
 const groups={Overview:['Overview'],Content:['Homepage','About','Experience','Projects','Skills','Education','Certifications','Achievements','Contact'],Management:['Media library','Résumé manager','Résumé requests','Messages'],Customisation:['Navigation','Branding','Animations','SEO'],System:['Settings','History','Trash']}
 export default function Admin({signed}){
@@ -222,7 +288,7 @@ function Manager(){
  function go(t){open(t);document.title=t==="Overview"?"Dashboard | Kumar Saksham":t+" | Dashboard";search('');window.scrollTo(0,0);if(innerWidth<800)collapse(true)}
  if(!data)return <main className="cms login9">{note}</main>
  const resume=tab==='Résumé manager'
- const stats={'Published projects':data.live.projects.filter(p=>p.status==='published'&&!p.archived).length,'Experiences':draft.experience.length,'Media files':data.files.filter(f=>!f.deleted&&!f.private).length,'Résumé versions':data.files.filter(f=>f.private&&!f.deleted).length,'Unread submissions':data.messages.filter(m=>!m.seen&&!m.deleted).length,'Revisions':data.history.length}
+ const stats={'Published projects':data.live.projects.filter(p=>p.status==='published'&&!p.archived).length,'Experiences':draft.experience.length,'Media files':data.files.filter(f=>!f.deleted&&!f.private&&f.category!=='resume').length,'Résumé versions':data.files.filter(f=>(f.private||f.category==='resume')&&!f.deleted).length,'Unread submissions':data.messages.filter(m=>!m.seen&&!m.deleted).length,'Revisions':data.history.length}
  const backup=()=>download('portfolio.json',JSON.stringify({draft,live:data.live},null,2))
  return <ctx.Provider value={{data,files:data.files,change,edit,q,draft,task,refresh,manage}}><main className={'cms '+(collapsed?'closed9 ':'')+(preview?'split9 ':'')}>
  <aside><b>Portfolio studio</b><PortfolioLink href="/">View website ↗</PortfolioLink>{Object.entries(groups).map(([group,tabs])=><details key={group} open><summary>{group}</summary>{tabs.map(t=><button key={t} aria-current={tab===t} onClick={()=>go(t)}>{t}</button>)}</details>)}
@@ -238,6 +304,12 @@ function Manager(){
  {['Overview','History','Settings'].includes(tab)&&<div className="tools9"><button onClick={backup}>Export content</button><button onClick={()=>save('discard')}>Discard draft</button><button onClick={()=>task(()=>refresh())}>Refresh records</button></div>}
  {tab==='Animations'&&<button onClick={()=>change('motion',defaults)}>Reset to approved values</button>}
  {(tab==='Media library'||resume)&&<Library restricted={resume}/>}
+ {resume&&data.mailer&&<article className={data.mailer.configured?'notice9':'notice9 warn'}>
+  <b>Notification delivery: {data.mailer.configured?`Active (${data.mailer.provider})`:'Configuration required'}</b>
+  {data.mailer.configured
+   ?<p>Emails send from <code>{data.mailer.from}</code>. Manage recipient address, owner alerts, and requester acknowledgements below.</p>
+   :<p>Set <code>RESEND_API_KEY</code> (recommended) or <code>SMTP_HOST</code> + <code>SMTP_USER</code> + <code>SMTP_PASS</code> (+ optional <code>EMAIL_FROM</code>) in environment variables to enable live email alerts.</p>}
+ </article>}
  {(tab==='Messages'||tab==='Résumé requests')&&<Inbox kind={tab==='Résumé requests'?'resume':'contact'}/>}
  {sections[tab]?.map(p=><Field key={p} path={p} value={at(draft,p)}/>)}
  {tab==='History'&&data.history.map(x=><article key={x.id}>{x.reason} · {new Date(x.created).toLocaleString()} <button onClick={()=>save('restore',x.id)}>Restore to draft</button></article>)}

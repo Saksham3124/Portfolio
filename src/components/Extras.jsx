@@ -1,7 +1,7 @@
 import {PortfolioLink} from "@/components/PortfolioLink";
 import {useState} from 'react'
 import {useSite} from './Site'
-import {ArrowUpRight,Send} from 'lucide-react'
+import {ArrowDown,ArrowLeft,ArrowUpRight,Send} from 'lucide-react'
 import {Count} from './Polish'
 export function Metrics({items}){
  return <div className="numbers">{items.map((m,i)=><div key={i}><strong>{m.baseline&&<>{m.start}{m.suffix} → </>}{m.prefix}<Count metric fixed={!m.count} duration={m.duration} start={m.start} value={m.end.toLocaleString('en-US',{useGrouping:m.grouping,minimumFractionDigits:m.decimals,maximumFractionDigits:m.decimals})}/>{m.suffix}</strong>{m.label}{m.sub&&<small>{m.sub}</small>}</div>)}</div>
@@ -15,15 +15,57 @@ export function Submit({kind}){
  const form=e.currentTarget,values=Object.fromEntries(new FormData(form))
  wait(true)
  try{const r=await fetch('/api/cms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'submit',kind,values})})
- if(!r.ok)throw Error((await r.json()).error)
+ if(!r.ok){const body=await r.json().catch(()=>null);throw Error(body?.error||'Unable to submit request right now.')}
  form.reset();set(config.confirmation)
- }catch(e){set(e.message)}finally{wait(false)}
+ }catch(e){set(e.message||'Unable to submit request right now.')}finally{wait(false)}
  }
- return <>{resume&&<><small>Résumé access</small><h2>{config.heading}</h2><p>{config.intro}</p></>}
+ return <>{resume&&<><small>Tailored résumé</small><h2>{config.heading}</h2><p>{config.intro}</p></>}
  <form className="message" onSubmit={send}>{config.fields.map(f=>{
  const props={name:f.name,required:f.required,disabled:busy}
  return <label key={f.name}>{f.label}{f.kind==='textarea'?<textarea rows={resume?2:4} {...props}/>:f.kind==='select'?<select {...props}>{f.options.map(o=><option key={o}>{o}</option>)}</select>:<input type={f.kind} {...props}/>}</label>
  })}<button className={resume?'':'send'} disabled={busy}>{busy?'Sending…':config.button} {resume?<ArrowUpRight/>:<Send size={16}/>}</button><output aria-live="polite">{note}</output></form></>
+}
+export function ResumeDrawer(){
+ const config=useSite().resume||{}
+ const [mode,setMode]=useState('public')
+ return <div className="resumeDrawer">
+  {mode==='public'?<div key="public" className="resumeView">
+   <small>Résumé</small>
+   <h2>{config.publicHeading||'A closer look at my experience.'}</h2>
+   <p>{config.publicIntro||'Explore my professional experience, education, skills and selected projects.'}</p>
+   <div className="resumeCard">
+    <div className="resumeMeta">
+     <span className="resumeBadge">PDF</span>
+     <strong>{config.documentLabel||'Kumar Saksham · Résumé (PDF)'}</strong>
+    </div>
+    <div className="resumeActions">
+     <a className="resumeBtn primary pull" href="/api/resume" target="_blank" rel="noopener noreferrer">
+      <span className="ink">View résumé</span>
+      <ArrowUpRight size={16}/>
+     </a>
+     <a className="resumeBtn pull" href="/api/resume?download=1" download>
+      <span className="ink">Download</span>
+      <ArrowDown size={16}/>
+     </a>
+    </div>
+   </div>
+   <div className="resumeDivider"/>
+   <div className="resumeTailor">
+    <h3>{config.tailoredHeading||'Hiring for a specific role?'}</h3>
+    <p>{config.tailoredIntro||'I can share a tailored résumé based on your requirements.'}</p>
+    <button type="button" className="resumeTailorBtn pull" onClick={()=>setMode('request')}>
+     <span className="ink">{config.tailoredButton||'Request tailored résumé'}</span>
+     <ArrowUpRight size={16}/>
+    </button>
+   </div>
+  </div>:<div key="request" className="resumeView">
+   <button type="button" className="resumeBack pull" onClick={()=>setMode('public')}>
+    <ArrowLeft size={15}/>
+    <span className="ink">Back to résumé</span>
+   </button>
+   <Submit kind="resume"/>
+  </div>}
+ </div>
 }
 export function Assets({item:p,projectActions=false,omitCertificates=false}){
  return <>{<div className={projectActions?"links project-actions project-resources":undefined} style={projectActions?undefined:{display:"contents"}}>{[p.documentUrl,p.verifyUrl,p.documentationUrl].map((url,i)=>url&&<PortfolioLink key={i} href={url} target="_blank" rel="noopener noreferrer">{['Document','Verify','Documentation'][i]} ↗ </PortfolioLink>)}

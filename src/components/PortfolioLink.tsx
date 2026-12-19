@@ -11,20 +11,15 @@ export function PortfolioLink({ href, target, rel, ...props }: ComponentPropsWit
   const origin = useContext(Origin);
   let external = false;
   if (href) {
-    try {
-      const destination = new URL(href, origin);
-      external = /^https?:$/.test(destination.protocol) && destination.origin !== new URL(origin).origin;
-      if (destination.hostname === "mail.google.com" && destination.searchParams.has("to")) {
-        const query = new URLSearchParams();
-        for (const key of ["subject", "body", "cc", "bcc"]) {
-          const value = destination.searchParams.get(key === "subject" ? "su" : key);
-          if (value) query.set(key, value);
-        }
-        href = "mailto:" + destination.searchParams.get("to") + (query.size ? "?" + query.toString().replace(/\+/g, "%20") : "");
-        external = false;
+    const trimmed = href.trim();
+    href = trimmed;
+    if (!/^(mailto:|tel:)/i.test(trimmed)) {
+      try {
+        const destination = new URL(trimmed, origin);
+        external = /^https?:$/.test(destination.protocol) && destination.origin !== new URL(origin).origin;
+      } catch {
+        // Let the browser handle malformed or incomplete CMS links.
       }
-    } catch {
-      // Let the browser handle malformed or incomplete CMS links.
     }
   }
   const openInNewTab = target === "_blank" || external;

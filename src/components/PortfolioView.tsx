@@ -17,7 +17,7 @@ import "./signature.css";
 
 
 
-import {Submit,Metrics,Assets,Blocks} from "./Extras";
+import {Submit,ResumeDrawer,Metrics,Assets,Blocks} from "./Extras";
 function Tags({items}:{items:string[]}){
  return <div className="tags">{items.map((item,i)=>{const {name:t,icon}=typeof item==="string"?{name:item,icon:""}:item as {name:string,icon:string};return <span key={i} style={{"--brand":/excel|django|supabase/i.test(t)?"#178450":/power bi|javascript/i.test(t)?"#dcad07":/aws|git|matlab/i.test(t)?"#dc632f":/react|tableau/i.test(t)?"#198bb4":/sql|typescript|python/i.test(t)?"#3279cb":"var(--accent)","--edge":/python/i.test(t)?"#ffcc41":/matlab/i.test(t)?"#5794ff":"var(--brand)"} as React.CSSProperties}>{icon&&<img width={14} src={icon} alt=""/>}{t}</span>})}</div>
 }
@@ -133,9 +133,10 @@ export function PortfolioView({initial="home"}:{initial?:string}){
  window.scrollTo({top:Math.max(0,pos),behavior:page.smooth?"smooth":"instant"})
  },[page]);
  function link(key:string,text?:string,css=""){
- if(!enabled(key))return null;if(/^https?:\/\//.test(key))return <PortfolioLink key={key} href={key}>{text}</PortfolioLink>;
+ if(!enabled(key))return null;if(/^(https?:\/\/|mailto:|tel:)/i.test(key))return <PortfolioLink key={key} href={key}>{text}</PortfolioLink>;
  return <PortfolioLink href={route(key)} key={key} className={css} aria-current={key===menuCurrent?"page":undefined} onClick={e=>{
- if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ const href=e.currentTarget.getAttribute("href")||"";
+ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||/^(mailto:|tel:|https?:\/\/)/i.test(href))return;
  e.preventDefault();navigate({key},true)
  }}>{css==="circle pull"?<span className="touchFace"><span className="ink">{text}</span></span>:<span className="ink">{text||labels[key]}</span>}</PortfolioLink>
  }
@@ -157,8 +158,9 @@ export function PortfolioView({initial="home"}:{initial?:string}){
  {!work&&<div className="inlineMedia"><Frames p={p} interactive/></div>}
  <button className="rowLink" data-project={p.id} aria-label={p.title} onClick={()=>navigate({key:"case/"+p.id},true)}>
  <strong>{p.shortTitle||p.title}</strong><span>{p.category}</span>{work&&<span>{p.tags.slice(0,2).join(" · ")}</span>}</button></article>)}</div>}
+ const emailAddress=c.email.trim(),gmailComposeUrl=`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(emailAddress).replace(/%40/gi,"@")}`;
  async function copy(){
- try{await navigator.clipboard.writeText(c.email);confirm("Copied")}catch{confirm("Select address to copy")}setTimeout(()=>confirm(""),2200)
+ try{await navigator.clipboard.writeText(emailAddress);confirm("Copied")}catch{confirm("Select address to copy")}setTimeout(()=>confirm(""),2200)
  }
  useEffect(()=>{document.title=project?(project.shortTitle||project.title)+" | "+info.name:destination==="home"?info.name:((site.seo as Record<string,string>)[destination+"Title"]||((labels[destination]||destination)+" | "+info.name))},[destination,project,site.seo]);
  const primaryDocUrl=(t:CredentialItem)=>t.primaryAction==="document"?(t.documentUrl||t.verifyUrl||""):(t.verifyUrl||t.documentUrl||"");
@@ -216,9 +218,9 @@ export function PortfolioView({initial="home"}:{initial?:string}){
 </>,contact:pages.contact&&<> <section className="contact" data-anchor="contact" tabIndex={-1}>
  <div className="endWrap">
  <div className="bound">
- {contact?<div className="columns"><div><h1>{site.contact.heading}</h1><p>{d.contactSection?.subheading}</p><PortfolioLink href={"mailto:"+c.email}>{c.email}</PortfolioLink><button className="copy" aria-label="Copy email" onClick={copy}>{copied?<Check/>:<Copy/>}</button><p>{c.location} · <IndiaTime/> {site.contact.availability}</p>{c.phone&&<PortfolioLink href={"tel:"+c.phone}>{c.phone}</PortfolioLink>}</div><Submit kind="contact"/></div>:<>
+ {contact?<div className="columns"><div><h1>{site.contact.heading}</h1><p>{d.contactSection?.subheading}</p><div className="contactEmailRow"><PortfolioLink href={gmailComposeUrl}>{c.email}</PortfolioLink><button type="button" className="copy contactCopy" aria-label="Copy email" onClick={copy}>{copied?<><Check/><span>{copied}</span></>:<><Copy/><span>Copy email</span></>}</button></div><p>{c.location} · <IndiaTime/> {site.contact.availability}</p>{c.phone&&<PortfolioLink href={"tel:"+c.phone.replace(/\s/g,"")}>{c.phone}</PortfolioLink>}</div><Submit kind="contact"/></div>:<>
  <div className="closing"><h2><i style={{backgroundImage:"url("+site.contact.avatar.src+")",backgroundPosition:site.contact.avatar.focusX+"% "+site.contact.avatar.focusY+"%",backgroundSize:site.contact.avatar.crop===1?"cover":site.contact.avatar.crop*100+"%"}} role="img" aria-label={site.contact.avatar.alt}/>{site.contact.footer}</h2><ArrowDownLeft/><div>{link("contact",n.contact,"circle pull")}</div></div>
- <div className="reach"><div><PortfolioLink className="ink" href={"mailto:"+c.email}>{c.email}</PortfolioLink><button className="copy" aria-label="Copy email" title={copied||"Copy email"} onClick={copy}>{copied?<Check/>:<Copy/>}</button></div>{c.phone&&<PortfolioLink className="pull" href={"tel:"+c.phone.replace(/\s/g,"")}><span className="ink">{c.phone}</span></PortfolioLink>}</div></>}
+ <div className="reach"><div><PortfolioLink href={gmailComposeUrl}><span className="ink">{c.email}</span></PortfolioLink><button className="copy" aria-label="Copy email" title={copied||"Copy email"} onClick={copy}>{copied?<Check/>:<Copy/>}</button></div>{c.phone&&<PortfolioLink className="pull" href={"tel:"+c.phone.replace(/\s/g,"")}><span className="ink">{c.phone}</span></PortfolioLink>}</div></>}
  </div>
  <footer><div><small>Portfolio</small>© {info.name}</div><div><small>Local time</small><IndiaTime/></div><div><small>Connect</small>{socials}</div></footer>
  </div></section>
@@ -227,7 +229,7 @@ export function PortfolioView({initial="home"}:{initial?:string}){
  {m.greeting&&<Opening/>}<Clock/>{m.cursor&&<Tracker school={home&&!!school&&pages.education} docs={about?previewDocs:home?previewDocs.filter(x=>x.id.startsWith("exp-")):[]} key={home?"home":destination} items={home?featured:work?all:[]}/>}
  {curtain&&<div className="passage" key={curtain}><span>{curtain}</span></div>}
  <Controls home={home} off={off} blocked={!!(panel||cert||curtain)} menu={()=>set("menu")} label={previous==="work"?"Back to Work":"Back Home"} back={back}/>
- {home?<Hero social={<div className="roleLinks">{[{label:"LinkedIn",url:c.linkedin},{label:"GitHub",url:c.github},{label:"Email",url:"mailto:"+c.email},...site.extraSocial].map(x=><PortfolioLink key={x.label} className="pull" href={x.url}>{x.label} <span>↗</span></PortfolioLink>)}</div>} name={info.name} time={<IndiaTime/>}>{nav}</Hero>:nav}
+ {home?<Hero social={<div className="roleLinks">{[{label:"LinkedIn",url:c.linkedin},{label:"GitHub",url:c.github},{label:"Email",url:gmailComposeUrl},...site.extraSocial].map(x=><PortfolioLink key={x.label} className="pull" href={x.url}>{x.label} <span>↗</span></PortfolioLink>)}</div>} name={info.name} time={<IndiaTime/>}>{nav}</Hero>:nav}
  {home&&site.sections.map(x=><React.Fragment key={x.key}>{parts[x.key]}</React.Fragment>)}
  {about&&<Biography paragraphs={[info.coreNarrative,a.narrativeParagraph1,a.narrativeParagraph2]}/>}
  {about&&parts.experience}
@@ -314,7 +316,7 @@ export function PortfolioView({initial="home"}:{initial?:string}){
  {project&&<section tabIndex={-1} className="story bound" data-anchor="case"><Case p={project}/>{link("work",n.workReturn,"extra pull")}</section>}
  {!home&&parts.contact}
  {panel==="menu"&&<Panel label="Navigation" kind="menu" close={()=>set("")}><small>Navigation</small><nav>{link("home")}{menu}</nav><small>Connect</small>{socials}{!system&&<button className="motion-menu" aria-pressed={paused} onClick={()=>pause(!paused)}>{paused?"Resume motion":"Pause motion"}</button>}</Panel>}
- {panel==="resume"&&<Panel label="Request résumé" close={()=>set("")}><Submit kind="resume"/></Panel>}
+ {panel==="resume"&&<Panel label="Résumé" close={()=>set("")}><ResumeDrawer/></Panel>}
  {cert&&<Panel label="Credential" close={()=>view(undefined)}><small>{cert.issuer} · {cert.year}{cert.credentialType?" · "+cert.credentialType:""}</small><h2>{cert.name}</h2>{cert.issueDate&&<p><b>Issued:</b> {cert.issueDate}</p>}<p>{cert.highlight}</p>{cert.credentialId&&<p><b>Credential ID:</b> {cert.credentialId}</p>}<Assets item={cert}/></Panel>}
  </main></Still.Provider>
 }
