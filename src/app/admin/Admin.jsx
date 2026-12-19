@@ -169,8 +169,23 @@ function Library({restricted}){
  </div>}</article>
  })}</div></>
 }
+function MailerStatusCard({mailer,draft,task,onRefresh}){
+ if(!mailer)return null
+ const recipient=draft?.resume?.notificationEmail?.trim()||mailer.adminEmail||'ADMIN_EMAIL'
+ return <article className={mailer.configured?'notice9':'notice9 warn'}>
+  <div className="tools9" style={{justifyContent:'space-between'}}>
+   <div>
+    <b>Email notifications: {mailer.configured?`Active (${mailer.provider.toUpperCase()}${mailer.port?` · port ${mailer.port}${mailer.secure?' · TLS':''}`:''})`:'Not configured'}</b>
+    {mailer.configured
+     ?<p style={{margin:'4px 0 0'}}>Sender: <code>{mailer.from}</code> → Recipient: <code>{recipient}</code></p>
+     :<p style={{margin:'4px 0 0'}}>Submissions save to Postgres, but automated email delivery needs <code>SMTP_HOST</code> + <code>SMTP_USER</code> + <code>SMTP_PASS</code> + <code>ADMIN_EMAIL</code> (or <code>RESEND_API_KEY</code>) configured in environment variables.</p>}
+   </div>
+   {mailer.configured&&<button type="button" onClick={()=>task(async()=>{const r=await api({action:'test_email'});await onRefresh();return r},'Test email sent to '+recipient)}>Send test email</button>}
+  </div>
+ </article>
+}
 function Inbox({kind}){
- const {data,q,manage,task,refresh}=useContext(ctx)
+ const {data,draft,q,manage,task,refresh}=useContext(ctx)
  const [filter,set]=useState('Inbox')
  const [selectedFiles,setSelectedFiles]=useState({})
  const isResume=kind==='resume'
@@ -180,30 +195,29 @@ function Inbox({kind}){
  function csv(){
  const keys=[...new Set(rows.flatMap(r=>Object.keys(r.fields)))]
  const cell=v=>'"'+String(v??'').replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"'
- download(kind+'.csv',[['Received','Read','Status',...keys],...rows.map(r=>[r.created,r.seen,r.status||'pending',...keys.map(k=>r.fields[k])])].map(line=>line.map(cell).join(',')).join('\r\n'))
+ download(kind+'.csv',[['Received','Read','Status','Owner Email Status',...keys],...rows.map(r=>[r.created,r.seen,r.status||'pending',r.owner_email_status||'pending',...keys.map(k=>r.fields[k])])].map(line=>line.map(cell).join(',')).join('\r\n'))
  }
  return <section><h2>{isResume?'Résumé requests':'Contact messages'}</h2>
- {isResume&&data.mailer&&<article className={data.mailer.configured?'notice9':'notice9 warn'}>
-  <b>Email notifications: {data.mailer.configured?`Configured (${data.mailer.provider})`:'Not configured'}</b>
-  {data.mailer.configured
-   ?<p>Sending from <code>{data.mailer.from}</code>. Adjust recipient and acknowledgement settings under <b>Résumé manager</b>.</p>
-   :<p>Requests are saved in Postgres, but automated email delivery needs <code>RESEND_API_KEY</code> or <code>SMTP_HOST</code> + <code>SMTP_USER</code> + <code>SMTP_PASS</code> configured in environment variables.</p>}
- </article>}
+ <MailerStatusCard mailer={data.mailer} draft={draft} task={task} onRefresh={refresh}/>
  <div className="tools9"><select value={filter} onChange={e=>set(e.target.value)}>{(isResume?['Inbox','Pending','Reviewed','Fulfilled','Unread','Read','Archive']:['Inbox','Unread','Read','Archive']).map(k=><option key={k}>{k}</option>)}</select><button onClick={csv}>Export CSV</button></div>
  {!rows.length&&<p>No matching submissions</p>}
  {rows.map(r=>{
   const reqStatus=r.status||'pending'
   const chosenFileId=selectedFiles[r.id]??r.shared_file_id??activeResume?.id??''
+  const ackExpected=isResume&&draft?.resume?.sendAcknowledgement===true&&Boolean(r.fields?.email)
+  const ownerSent=r.owner_email_status==='sent'
+  const reqDone=!ackExpected||r.requester_email_status==='sent'
+  const alreadyDelivered=ownerSent&&reqDone
   return <article key={r.id}>
    <div className="tools9">
     <small>{new Date(r.created).toLocaleString()} · {r.seen?'Read':'Unread'}</small>
     {isResume&&<span className={'badge9 '+reqStatus}>{reqStatus}</span>}
    </div>
    {Object.entries(r.fields).map(([key,v])=><p key={key}><b>{key}</b> {v}</p>)}
-   {isResume&&<div className="emailStatus9">
-    <small>Owner alert: <b>{r.owner_email_status||'pending'}</b>{r.owner_email_sent_at?' · '+new Date(r.owner_email_sent_at).toLocaleString():''}{r.owner_email_error?' · '+r.owner_email_error:''}</small>
-    <small>Requester receipt: <b>{r.requester_email_status||'pending'}</b>{r.requester_email_sent_at?' · '+new Date(r.requester_email_sent_at).toLocaleString():''}{r.requester_email_error?' · '+r.requester_email_error:''}</small>
-   </div>}
+   <div className="emailStatus9">
+    <small>Owner notification: <b>{r.owner_email_status||'pending'}</b>{r.owner_email_sent_at?' · '+new Date(r.owner_email_sent_at).toLocaleString():''}{r.owner_email_error?' · '+r.owner_email_error:''}</small>
+    {isResume&&<small>Requester receipt / share: <b>{r.requester_email_status||'skipped'}</b>{r.requester_email_sent_at?' · '+new Date(r.requester_email_sent_at).toLocaleString():''}{r.requester_email_error?' · '+r.requester_email_error:''}</small>}
+   </div>
    {isResume&&<div className="tools9">
     <select aria-label="Request status" value={reqStatus} onChange={e=>manage('message',r.id,'status',e.target.value)}>
      {['pending','reviewed','fulfilled'].map(s=><option key={s} value={s}>{s[0].toUpperCase()+s.slice(1)}</option>)}
@@ -213,10 +227,10 @@ function Inbox({kind}){
      {resumeFiles.map(f=><option key={f.id} value={f.id}>{f.name}{f.active?' (Public)':''}</option>)}
     </select>
     <button disabled={!chosenFileId} onClick={()=>task(async()=>{await api({action:'manage',kind:'message',id:r.id,key:'shared_file_id',value:chosenFileId});await api({action:'manage',kind:'message',id:r.id,key:'status',value:'fulfilled'});await refresh()},'Marked fulfilled')}>Save version & mark fulfilled</button>
-    <button className="primary" disabled={!chosenFileId||!r.fields?.email} onClick={()=>task(async()=>{await api({action:'share_resume',id:r.id,fileId:chosenFileId});await refresh()},'Shared résumé email')}>Email selected résumé</button>
+    <button className="primary" disabled={!chosenFileId||!r.fields?.email} onClick={()=>task(async()=>{await api({action:'share_resume',id:r.id,fileId:chosenFileId,sendEmail:true});await refresh()},'Shared résumé email')}>Email selected résumé</button>
    </div>}
    <div className="tools9">
-    {isResume&&<button onClick={()=>task(async()=>{await api({action:'retry_notification',id:r.id});await refresh()},'Notification retry finished')}>Retry notification</button>}
+    <button disabled={alreadyDelivered} onClick={()=>task(async()=>{const res=await api({action:'retry_notification',id:r.id});await refresh();return res},alreadyDelivered?'Already delivered':'Notification retry finished')}>{alreadyDelivered?'Notification delivered':'Retry notification'}</button>
     {['seen','archived','deleted'].map(k=><button key={k} onClick={()=>manage('message',r.id,k,!r[k])}>{k==='seen'?r.seen?'Mark unread':'Mark read':k==='archived'?r.archived?'Unarchive':'Archive':'Trash'}</button>)}
     {r.fields.email&&<PortfolioLink href={'mailto:'+encodeURIComponent(r.fields.email)}>Reply ↗</PortfolioLink>}
    </div>
@@ -304,12 +318,7 @@ function Manager(){
  {['Overview','History','Settings'].includes(tab)&&<div className="tools9"><button onClick={backup}>Export content</button><button onClick={()=>save('discard')}>Discard draft</button><button onClick={()=>task(()=>refresh())}>Refresh records</button></div>}
  {tab==='Animations'&&<button onClick={()=>change('motion',defaults)}>Reset to approved values</button>}
  {(tab==='Media library'||resume)&&<Library restricted={resume}/>}
- {resume&&data.mailer&&<article className={data.mailer.configured?'notice9':'notice9 warn'}>
-  <b>Notification delivery: {data.mailer.configured?`Active (${data.mailer.provider})`:'Configuration required'}</b>
-  {data.mailer.configured
-   ?<p>Emails send from <code>{data.mailer.from}</code>. Manage recipient address, owner alerts, and requester acknowledgements below.</p>
-   :<p>Set <code>RESEND_API_KEY</code> (recommended) or <code>SMTP_HOST</code> + <code>SMTP_USER</code> + <code>SMTP_PASS</code> (+ optional <code>EMAIL_FROM</code>) in environment variables to enable live email alerts.</p>}
- </article>}
+ {resume&&<MailerStatusCard mailer={data.mailer} draft={draft} task={task} onRefresh={refresh}/>}
  {(tab==='Messages'||tab==='Résumé requests')&&<Inbox kind={tab==='Résumé requests'?'resume':'contact'}/>}
  {sections[tab]?.map(p=><Field key={p} path={p} value={at(draft,p)}/>)}
  {tab==='History'&&data.history.map(x=><article key={x.id}>{x.reason} · {new Date(x.created).toLocaleString()} <button onClick={()=>save('restore',x.id)}>Restore to draft</button></article>)}

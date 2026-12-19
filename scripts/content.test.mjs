@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
 import {createServer} from 'node:net'
 import {projectData,hydratePortfolioData} from '../src/lib/project.js'
-import {mailerStatus,sendSubmissionNotifications,sendManualResumeShare} from '../src/server/mailer.js'
+import {mailerStatus,sendSubmissionNotifications,sendManualResumeShare,sendTestNotification} from '../src/server/mailer.js'
 const seed=JSON.parse(readFileSync('src/server/seed.json'))
 const source=JSON.parse(readFileSync('src/server/original.json'))
 test('migration retains portfolio records and hero files',()=>{
@@ -98,6 +98,8 @@ test('resume fallback asset, direct-access copy, and resume hydration defaults a
   assert.equal(seed.resume.publicHeading,'A closer look at my experience.')
   assert.equal(seed.resume.tailoredHeading,'Hiring for a specific role?')
   assert.equal(seed.resume.publicFallbackUrl,'/resume/kumar-saksham-resume.pdf')
+  assert.equal(seed.resume.notificationEmail,'')
+  assert.equal(seed.resume.sendAcknowledgement,false)
   assert(!/shared directly upon verified request|available exclusively/i.test(seed.contactSection.resumeCardDescription))
   const legacy=structuredClone(seed)
   delete legacy.resume.publicHeading
@@ -146,31 +148,67 @@ test('mailer sends owner notification, requester acknowledgement, and manual PDF
   })
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
   const port=server.address().port
-  const prev={RESEND_API_KEY:process.env.RESEND_API_KEY,SMTP_URL:process.env.SMTP_URL,SMTP_HOST:process.env.SMTP_HOST,SMTP_PORT:process.env.SMTP_PORT,SMTP_SECURE:process.env.SMTP_SECURE,SMTP_USER:process.env.SMTP_USER,SMTP_PASS:process.env.SMTP_PASS,EMAIL_FROM:process.env.EMAIL_FROM}
+  const prev={RESEND_API_KEY:process.env.RESEND_API_KEY,SMTP_URL:process.env.SMTP_URL,SMTP_HOST:process.env.SMTP_HOST,SMTP_PORT:process.env.SMTP_PORT,SMTP_SECURE:process.env.SMTP_SECURE,SMTP_USER:process.env.SMTP_USER,SMTP_PASS:process.env.SMTP_PASS,EMAIL_FROM:process.env.EMAIL_FROM,ADMIN_EMAIL:process.env.ADMIN_EMAIL}
   try{
     delete process.env.RESEND_API_KEY
     delete process.env.SMTP_URL
+    delete process.env.EMAIL_FROM
     process.env.SMTP_HOST='127.0.0.1'
     process.env.SMTP_PORT=String(port)
     process.env.SMTP_SECURE='false'
-    process.env.SMTP_USER='portfolio-test'
+    process.env.SMTP_USER='sender-gmail@example.com'
     process.env.SMTP_PASS='secret-test'
-    process.env.EMAIL_FROM='portfolio@localhost'
-    assert.equal(mailerStatus().provider,'smtp')
+    process.env.ADMIN_EMAIL='primary-pro@example.com'
+    const st=mailerStatus()
+    assert.equal(st.provider,'smtp')
+    assert.equal(st.from,'sender-gmail@example.com')
+    assert.equal(st.adminEmail,'primary-pro@example.com')
+    assert(!JSON.stringify(st).includes('secret-test'))
+    // 1. Resume request with default sendAcknowledgement=false sends ONLY to ADMIN_EMAIL with visitor Reply-To
     const row={id:42,kind:'resume',created:'2026-12-19T12:00:00.000Z',fields:{name:'Aarav Mehta',organization:'Northstar Labs',email:'aarav@example.com',role:'Product Management / Product Ops',context:'Need PM background for fintech onboarding.'}}
-    const res=await sendSubmissionNotifications({row,site:seed})
-    assert.equal(res.ownerStatus,'sent')
-    assert.equal(res.requesterStatus,'sent')
-    assert.equal(received.length,2)
-    assert(received[0].to[0].includes('kumarsaksham560@gmail.com'))
+    const res1=await sendSubmissionNotifications({row,site:seed})
+    assert.equal(res1.ownerStatus,'sent')
+    assert.equal(res1.requesterStatus,'skipped')
+    assert.equal(received.length,1)
+    assert(received[0].from.includes('sender-gmail@example.com'))
+    assert(received[0].to[0].includes('primary-pro@example.com'))
+    assert(received[0].raw.includes('Reply-To: aarav@example.com'))
     assert(received[0].raw.includes('Northstar Labs'))
-    assert(received[0].raw.includes('Product Management / Product Ops'))
-    assert(received[1].to[0].includes('aarav@example.com'))
-    assert(received[1].raw.includes('Northstar Labs')&&received[1].raw.includes('/api/resume'))
+    // 2. Duplicate notification prevention: already-sent owner_email_status does not resend
+    const resDup=await sendSubmissionNotifications({row:{...row,owner_email_status:'sent'},site:seed})
+    assert.equal(resDup.ownerStatus,'sent')
+    assert.equal(resDup.ownerSent,false)
+    assert.equal(received.length,1)
+    // 3. Get in Touch (contact) form sends notification to ADMIN_EMAIL with visitor Reply-To
+    const contactRow={id:43,kind:'contact',created:'2026-12-19T12:05:00.000Z',fields:{name:'Meera Rao',email:'meera@example.com',subject:'PM Role',message:'Let us connect this week.'}}
+    const resContact=await sendSubmissionNotifications({row:contactRow,site:seed})
+    assert.equal(resContact.ownerStatus,'sent')
+    assert.equal(resContact.requesterStatus,'skipped')
+    assert.equal(received.length,2)
+    assert(received[1].to[0].includes('primary-pro@example.com'))
+    assert(received[1].raw.includes('Reply-To: meera@example.com'))
+    assert(received[1].raw.includes('PM Role'))
+    // 4. Enabling sendAcknowledgement sends both owner notification and requester receipt
+    const siteWithAck=structuredClone(seed)
+    siteWithAck.resume.sendAcknowledgement=true
+    const resAck=await sendSubmissionNotifications({row,site:siteWithAck})
+    assert.equal(resAck.ownerStatus,'sent')
+    assert.equal(resAck.requesterStatus,'sent')
+    assert.equal(received.length,4)
+    assert(received[3].to[0].includes('aarav@example.com'))
+    assert(received[3].raw.includes('Northstar Labs')&&received[3].raw.includes('/api/resume'))
+    // 5. Manual tailored resume share attaches PDF and targets requester
     await sendManualResumeShare({row,file:{name:'PM-Resume.pdf',bytes:Buffer.from('%PDF-1.4\n%test')},site:seed,note:'Tailored for Northstar Labs.'})
-    assert.equal(received.length,3)
-    assert(received[2].to[0].includes('aarav@example.com'))
-    assert(received[2].raw.includes('PM-Resume.pdf'))
+    assert.equal(received.length,5)
+    assert(received[4].to[0].includes('aarav@example.com'))
+    assert(received[4].raw.includes('PM-Resume.pdf'))
+    // 6. Test notification sends to ADMIN_EMAIL
+    const testRes=await sendTestNotification({site:seed})
+    assert.equal(testRes.ok,true)
+    assert.equal(testRes.to,'primary-pro@example.com')
+    assert.equal(received.length,6)
+    assert(received[5].to[0].includes('primary-pro@example.com'))
+    assert(received[5].raw.includes('Test Notification'))
     assert(!received.some(m=>m.raw.includes('\u2014')))
   }finally{
     for(const [k,v] of Object.entries(prev)){if(v===undefined)delete process.env[k];else process.env[k]=v}

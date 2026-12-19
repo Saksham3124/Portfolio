@@ -2,25 +2,38 @@ import nodemailer from "nodemailer";
 
 function smtpConfig() {
   if (process.env.SMTP_URL) {
-    return { url: process.env.SMTP_URL };
+    return {
+      url: process.env.SMTP_URL.trim(),
+      fromUser: process.env.SMTP_USER?.trim() || "",
+      port: Number(String(process.env.SMTP_PORT || 465).trim()) || 465,
+      secure: /^(true|1|yes)$/i.test(String(process.env.SMTP_SECURE || "true").trim()),
+    };
   }
   const host = process.env.SMTP_HOST?.trim();
   const user = process.env.SMTP_USER?.trim();
-  const pass = process.env.SMTP_PASS;
+  const pass = String(process.env.SMTP_PASS || "").replace(/[\r\n]/g, "");
   if (!host || !user || !pass) return null;
-  const port = Number(process.env.SMTP_PORT || 465);
-  const secure = process.env.SMTP_SECURE
-    ? process.env.SMTP_SECURE === "true"
-    : port === 465;
+  const port = Number(String(process.env.SMTP_PORT || 465).trim()) || 465;
+  const secureEnv = process.env.SMTP_SECURE;
+  const secure =
+    secureEnv !== undefined && String(secureEnv).trim() !== ""
+      ? /^(true|1|yes)$/i.test(String(secureEnv).trim())
+      : port === 465;
   return {
     host,
     port,
     secure,
     auth: { user, pass },
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
+    tls: { minVersion: "TLSv1.2" },
   };
 }
 
 export function mailerStatus() {
+  const adminEmail =
+    process.env.NOTIFY_EMAIL?.trim() || process.env.ADMIN_EMAIL?.trim() || "";
   if (process.env.RESEND_API_KEY?.trim()) {
     return {
       configured: true,
@@ -29,6 +42,9 @@ export function mailerStatus() {
         process.env.EMAIL_FROM?.trim() ||
         process.env.RESEND_FROM?.trim() ||
         "Portfolio <onboarding@resend.dev>",
+      adminEmail,
+      port: null,
+      secure: true,
     };
   }
   const smtp = smtpConfig();
@@ -39,16 +55,32 @@ export function mailerStatus() {
       from:
         process.env.EMAIL_FROM?.trim() ||
         process.env.SMTP_FROM?.trim() ||
-        process.env.SMTP_USER?.trim() ||
-        process.env.ADMIN_EMAIL?.trim() ||
-        "no-reply@localhost",
+        smtp.auth?.user ||
+        smtp.fromUser ||
+        "",
+      adminEmail,
+      port: smtp.port,
+      secure: smtp.secure,
     };
   }
   return {
     configured: false,
     provider: "none",
     from: "",
+    adminEmail,
+    port: null,
+    secure: false,
   };
+}
+
+export function resolveOwnerEmail(site, kind = "resume") {
+  const envEmail =
+    process.env.NOTIFY_EMAIL?.trim() || process.env.ADMIN_EMAIL?.trim() || "";
+  const override = site?.resume?.notificationEmail?.trim() || "";
+  if (kind === "contact") {
+    return envEmail || override || site?.personalInfo?.contact?.email?.trim() || "";
+  }
+  return override || envEmail || site?.personalInfo?.contact?.email?.trim() || "";
 }
 
 async function sendViaResend({ to, subject, text, html, replyTo, attachments }) {
@@ -86,18 +118,32 @@ async function sendViaSmtp({ to, subject, text, html, replyTo, attachments }) {
   const cfg = smtpConfig();
   if (!cfg) throw new Error("SMTP configuration is incomplete.");
   const { from } = mailerStatus();
+  if (!from) throw new Error("SMTP sender email (SMTP_USER or EMAIL_FROM) is missing.");
   const transporter = cfg.url
     ? nodemailer.createTransport(cfg.url)
-    : nodemailer.createTransport(cfg);
-  return transporter.sendMail({
-    from,
-    to,
-    subject,
-    text,
-    html,
-    ...(replyTo ? { replyTo } : {}),
-    ...(attachments?.length ? { attachments } : {}),
-  });
+    : nodemailer.createTransport({
+        host: cfg.host,
+        port: cfg.port,
+        secure: cfg.secure,
+        auth: cfg.auth,
+        connectionTimeout: cfg.connectionTimeout,
+        greetingTimeout: cfg.greetingTimeout,
+        socketTimeout: cfg.socketTimeout,
+        tls: cfg.tls,
+      });
+  try {
+    return await transporter.sendMail({
+      from,
+      to,
+      subject,
+      text,
+      html,
+      ...(replyTo ? { replyTo } : {}),
+      ...(attachments?.length ? { attachments } : {}),
+    });
+  } finally {
+    transporter.close();
+  }
 }
 
 export async function deliverEmail(message) {
@@ -121,15 +167,10 @@ function escapeHtml(value) {
     .replaceAll('"', "&quot;");
 }
 
-export async function sendSubmissionNotifications({ row, site, only }) {
+export async function sendSubmissionNotifications({ row, site, only, force = false }) {
   const fields = row.fields || {};
   const isResume = row.kind === "resume";
-  const ownerEmail =
-    site?.resume?.notificationEmail?.trim() ||
-    process.env.NOTIFY_EMAIL?.trim() ||
-    process.env.ADMIN_EMAIL?.trim() ||
-    site?.personalInfo?.contact?.email?.trim() ||
-    "";
+  const ownerEmail = resolveOwnerEmail(site, row.kind);
   const siteUrl = (process.env.SITE_URL || "http://localhost:3000").replace(/\/$/, "");
   const requesterName = String(fields.name || "Visitor").trim();
   const requesterEmail = String(fields.email || "").trim();
@@ -143,13 +184,16 @@ export async function sendSubmissionNotifications({ row, site, only }) {
     ownerStatus: row.owner_email_status || "pending",
     ownerError: row.owner_email_error || "",
     ownerSent: false,
+    ownerAlreadySent: row.owner_email_status === "sent",
     requesterStatus: row.requester_email_status || "pending",
     requesterError: row.requester_email_error || "",
     requesterSent: false,
+    requesterAlreadySent: row.requester_email_status === "sent",
   };
 
   const shouldSendOwner =
     (!only || only === "owner") &&
+    (force || row.owner_email_status !== "sent") &&
     (isResume ? site?.resume?.notifyOwner !== false : true);
 
   if (shouldSendOwner) {
@@ -212,15 +256,16 @@ export async function sendSubmissionNotifications({ row, site, only }) {
         result.ownerError = String(err?.message || "Owner email delivery failed.").slice(0, 500);
       }
     }
-  } else if (!only) {
+  } else if (!only && row.owner_email_status !== "sent") {
     result.ownerStatus = "skipped";
     result.ownerError = "";
   }
 
   const shouldSendAck =
     (!only || only === "requester") &&
+    (force || row.requester_email_status !== "sent") &&
     isResume &&
-    site?.resume?.sendAcknowledgement !== false &&
+    site?.resume?.sendAcknowledgement === true &&
     Boolean(requesterEmail);
 
   if (shouldSendAck) {
@@ -261,12 +306,59 @@ export async function sendSubmissionNotifications({ row, site, only }) {
       result.requesterStatus = "failed";
       result.requesterError = String(err?.message || "Acknowledgement delivery failed.").slice(0, 500);
     }
-  } else if (!only) {
+  } else if (!only && row.requester_email_status !== "sent") {
     result.requesterStatus = "skipped";
     result.requesterError = "";
   }
 
   return result;
+}
+
+export async function sendTestNotification({ site, to } = {}) {
+  const status = mailerStatus();
+  const recipient = String(to || resolveOwnerEmail(site, "contact") || "").trim();
+  if (!recipient) {
+    throw new Error("No recipient email found (set ADMIN_EMAIL).");
+  }
+  const siteUrl = (process.env.SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+  const sentAt = new Date().toISOString();
+  const subject = "[Portfolio] Test Notification | Email Integration Verified";
+  const text = [
+    "Portfolio email notification test succeeded.",
+    "",
+    `Provider: ${status.provider}${status.port ? ` (port ${status.port}, TLS: ${status.secure})` : ""}`,
+    `Sender: ${status.from}`,
+    `Recipient (ADMIN_EMAIL): ${recipient}`,
+    `Sent At: ${sentAt}`,
+    `Admin Panel: ${siteUrl}/admin`,
+  ].join("\n");
+  const html = `
+    <div style="font-family:Arial,sans-serif;line-height:1.55;color:#1c1d20;max-width:580px">
+      <h2 style="margin:0 0 12px;font-weight:500">${escapeHtml(subject)}</h2>
+      <p>Portfolio email notifications are configured and delivering properly.</p>
+      <table style="border-collapse:collapse;width:100%;margin:12px 0">
+        <tr><td style="padding:7px 10px;border-top:1px solid #e5e7eb;font-weight:600;width:180px">Provider</td><td style="padding:7px 10px;border-top:1px solid #e5e7eb">${escapeHtml(status.provider)}${status.port ? ` (port ${status.port}, TLS: ${status.secure})` : ""}</td></tr>
+        <tr><td style="padding:7px 10px;border-top:1px solid #e5e7eb;font-weight:600">Sender</td><td style="padding:7px 10px;border-top:1px solid #e5e7eb">${escapeHtml(status.from)}</td></tr>
+        <tr><td style="padding:7px 10px;border-top:1px solid #e5e7eb;font-weight:600">Recipient</td><td style="padding:7px 10px;border-top:1px solid #e5e7eb">${escapeHtml(recipient)}</td></tr>
+        <tr><td style="padding:7px 10px;border-top:1px solid #e5e7eb;font-weight:600">Sent At</td><td style="padding:7px 10px;border-top:1px solid #e5e7eb">${escapeHtml(sentAt)}</td></tr>
+      </table>
+      <p><a href="${escapeHtml(siteUrl)}/admin" style="color:#455ce9">Open Admin Dashboard</a></p>
+    </div>
+  `;
+  await deliverEmail({
+    to: recipient,
+    subject,
+    text,
+    html,
+    replyTo: recipient,
+  });
+  return {
+    ok: true,
+    to: recipient,
+    from: status.from,
+    provider: status.provider,
+    sentAt,
+  };
 }
 
 export async function sendManualResumeShare({ row, file, site, note }) {

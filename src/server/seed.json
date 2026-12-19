@@ -1709,9 +1709,9 @@
     "tailoredIntro": "I can share a tailored résumé based on your requirements.",
     "tailoredButton": "Request tailored résumé",
     "publicFallbackUrl": "/resume/kumar-saksham-resume.pdf",
-    "notificationEmail": "kumarsaksham560@gmail.com",
+    "notificationEmail": "",
     "notifyOwner": true,
-    "sendAcknowledgement": true,
+    "sendAcknowledgement": false,
     "heading": "Request a tailored résumé",
     "intro": "Tell me a little about the role so I can share a tailored résumé.",
     "fields": [

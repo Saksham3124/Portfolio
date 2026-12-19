@@ -1,10 +1,11 @@
 import {projectData} from "@/lib/project"
 import {owner,login,logout,save,readAdmin,sql,transaction,requireThat,rate,published,ensureSchema} from '@/server/store'
-import {sendSubmissionNotifications,sendManualResumeShare} from '@/server/mailer'
+import {sendSubmissionNotifications,sendManualResumeShare,sendTestNotification} from '@/server/mailer'
 import {randomUUID} from 'node:crypto'
 import sharp from 'sharp'
 import {PDFDocument} from 'pdf-lib'
 export const dynamic='force-dynamic'
+export const runtime='nodejs'
 const respond=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private,no-store'}})
 const dbFail=e=>{
  const code=e?.code
@@ -74,11 +75,18 @@ async function submit({kind,values}){
  requireThat((v||!f.required)&&v.length<=5000&&(!v||f.kind!=='email'||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))&&(!v||f.kind!=='select'||f.options.includes(v)),'Check '+f.label)
  fields[f.name]=v
  }
- const ackExpected=kind==='resume'&&site?.resume?.sendAcknowledgement!==false&&Boolean(fields.email)
+ const ackExpected=kind==='resume'&&site?.resume?.sendAcknowledgement===true&&Boolean(fields.email)
  const inserted=await sql('insert into folio.inbox(kind,fields,status,owner_email_status,requester_email_status) values($1,$2,$3,$4,$5) returning *',[kind,fields,'pending','pending',ackExpected?'pending':'skipped'])
  const row=inserted.rows[0]
- const notif=await sendSubmissionNotifications({row,site})
- await sql("update folio.inbox set owner_email_status=$1,owner_email_error=$2,owner_email_sent_at=case when $1='sent' then now() else owner_email_sent_at end,requester_email_status=$3,requester_email_error=$4,requester_email_sent_at=case when $3='sent' then now() else requester_email_sent_at end,last_notification_attempt=now() where id=$5",[notif.ownerStatus,notif.ownerError,notif.requesterStatus,notif.requesterError,row.id])
+ let notif={ownerStatus:'failed',ownerError:'Notification dispatch failed.',requesterStatus:ackExpected?'failed':'skipped',requesterError:''}
+ try{
+  notif=await sendSubmissionNotifications({row,site})
+ }catch(err){
+  notif.ownerError=String(err?.message||'Notification dispatch failed.').slice(0,500)
+ }
+ try{
+  await sql("update folio.inbox set owner_email_status=$1,owner_email_error=$2,owner_email_sent_at=case when $1='sent' then now() else owner_email_sent_at end,requester_email_status=$3,requester_email_error=$4,requester_email_sent_at=case when $3='sent' then now() else requester_email_sent_at end,last_notification_attempt=now() where id=$5",[notif.ownerStatus,notif.ownerError,notif.requesterStatus,notif.requesterError,row.id])
+ }catch{}
  return {ok:true,id:row.id,notification:{ownerStatus:notif.ownerStatus,ownerError:notif.ownerError,requesterStatus:notif.requesterStatus,requesterError:notif.requesterError}}
 }
 async function manage({action,id,key,value}){
@@ -118,9 +126,23 @@ async function retryNotification({id,target}){
  const row=res.rows[0]
  requireThat(row,'Request not found',404)
  const only=target==='owner'||target==='requester'?target:undefined
+ const ackEnabled=row.kind==='resume'&&site?.resume?.sendAcknowledgement===true&&Boolean(row.fields?.email)
+ const ownerAlready=row.owner_email_status==='sent'
+ const reqAlready=!ackEnabled||row.requester_email_status==='sent'
+ if((only==='owner'&&ownerAlready)||(only==='requester'&&reqAlready)||(!only&&ownerAlready&&reqAlready)){
+  return {ok:true,alreadySent:true,message:'Notification already delivered.',notification:{ownerStatus:row.owner_email_status,ownerError:row.owner_email_error||'',requesterStatus:row.requester_email_status,requesterError:row.requester_email_error||''}}
+ }
  const notif=await sendSubmissionNotifications({row,site,only})
  await sql("update folio.inbox set owner_email_status=$1,owner_email_error=$2,owner_email_sent_at=case when $1='sent' then now() else owner_email_sent_at end,requester_email_status=$3,requester_email_error=$4,requester_email_sent_at=case when $3='sent' then now() else requester_email_sent_at end,last_notification_attempt=now() where id=$5",[notif.ownerStatus,notif.ownerError,notif.requesterStatus,notif.requesterError,row.id])
  return {ok:true,notification:notif}
+}
+async function testEmail({to}){
+ try{
+  const result=await sendTestNotification({site:await published(),to})
+  return result
+ }catch(err){
+  throw Object.assign(Error(String(err?.message||'Test email failed.')),{status:502})
+ }
 }
 async function shareResume({id,fileId,note,sendEmail}){
  await ensureSchema()
@@ -139,12 +161,16 @@ async function shareResume({id,fileId,note,sendEmail}){
    await sendManualResumeShare({row,file,site,note})
    emailed=true
   }catch(err){
-   emailError=String(err?.message||'Could not email selected résumé.')
-   await sql('update folio.inbox set shared_file_id=$1,status=$2,seen=true where id=$3',[fileId,'reviewed',id])
+   emailError=String(err?.message||'Could not email selected résumé.').slice(0,500)
+   await sql("update folio.inbox set shared_file_id=$1,status=$2,seen=true,requester_email_status='failed',requester_email_error=$3,last_notification_attempt=now() where id=$4",[fileId,'reviewed',emailError,id])
    throw Object.assign(Error(emailError),{status:502})
   }
  }
- await sql('update folio.inbox set shared_file_id=$1,status=$2,seen=true where id=$3',[fileId,'fulfilled',id])
+ if(emailed){
+  await sql("update folio.inbox set shared_file_id=$1,status=$2,seen=true,requester_email_status='sent',requester_email_error='',requester_email_sent_at=now(),last_notification_attempt=now() where id=$3",[fileId,'fulfilled',id])
+ }else{
+  await sql('update folio.inbox set shared_file_id=$1,status=$2,seen=true where id=$3',[fileId,'fulfilled',id])
+ }
  return {ok:true,emailed}
 }
 function sameOrigin(req){
@@ -178,6 +204,7 @@ export async function POST(req){
  if(a==='logout')await logout()
  else if(['file','message'].includes(a))await manage(b)
  else if(a==='retry_notification')return respond(await retryNotification(b))
+ else if(a==='test_email')return respond(await testEmail(b))
  else if(a==='share_resume')return respond(await shareResume(b))
  else{requireThat(['draft','autosave','publish','discard','restore'].includes(a));return respond(await save(b))}
  }
