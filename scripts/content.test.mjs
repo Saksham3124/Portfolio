@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
 import {createServer} from 'node:net'
 import {projectData,hydratePortfolioData} from '../src/lib/project.js'
-import {mailerStatus,sendSubmissionNotifications,sendManualResumeShare,sendTestNotification} from '../src/server/mailer.js'
+import {mailerStatus,sendSubmissionNotifications,sendTestNotification} from '../src/server/mailer.js'
 const seed=JSON.parse(readFileSync('src/server/seed.json'))
 const source=JSON.parse(readFileSync('src/server/original.json'))
 test('migration retains portfolio records and hero files',()=>{
@@ -197,18 +197,13 @@ test('mailer sends owner notification, requester acknowledgement, and manual PDF
     assert.equal(received.length,4)
     assert(received[3].to[0].includes('aarav@example.com'))
     assert(received[3].raw.includes('Northstar Labs')&&received[3].raw.includes('/api/resume'))
-    // 5. Manual tailored resume share attaches PDF and targets requester
-    await sendManualResumeShare({row,file:{name:'PM-Resume.pdf',bytes:Buffer.from('%PDF-1.4\n%test')},site:seed,note:'Tailored for Northstar Labs.'})
-    assert.equal(received.length,5)
-    assert(received[4].to[0].includes('aarav@example.com'))
-    assert(received[4].raw.includes('PM-Resume.pdf'))
-    // 6. Test notification sends to ADMIN_EMAIL
+    // 5. Test notification sends to ADMIN_EMAIL
     const testRes=await sendTestNotification({site:seed})
     assert.equal(testRes.ok,true)
     assert.equal(testRes.to,'primary-pro@example.com')
-    assert.equal(received.length,6)
-    assert(received[5].to[0].includes('primary-pro@example.com'))
-    assert(received[5].raw.includes('Test Notification'))
+    assert.equal(received.length,5)
+    assert(received[4].to[0].includes('primary-pro@example.com'))
+    assert(received[4].raw.includes('Test Notification'))
     assert(!received.some(m=>m.raw.includes('\u2014')))
   }finally{
     for(const [k,v] of Object.entries(prev)){if(v===undefined)delete process.env[k];else process.env[k]=v}

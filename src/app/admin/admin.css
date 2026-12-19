@@ -77,7 +77,8 @@ body:has(.cms) { overflow: visible !important; }
   text-decoration: none;
   cursor: pointer;
 }
-.cms .btn9:hover {
+.cms .btn9:hover,
+.cms .btn9.primary {
   background: var(--blue);
   color: white;
   border-color: transparent;

@@ -23,6 +23,8 @@ export async function ensureSchema(){
    await sql("alter table folio.inbox add column if not exists requester_email_error text default ''")
    await sql("alter table folio.inbox add column if not exists requester_email_sent_at timestamptz")
    await sql("alter table folio.inbox add column if not exists last_notification_attempt timestamptz")
+   await sql("alter table folio.site add column if not exists ack_default_disabled boolean not null default false")
+   await sql("update folio.site set live=jsonb_set(live,'{resume,sendAcknowledgement}','false'::jsonb,true),draft=jsonb_set(draft,'{resume,sendAcknowledgement}','false'::jsonb,true),ack_default_disabled=true where id=1 and ack_default_disabled=false")
   })().catch(err=>{schemaReady=undefined;throw err})
  }
  return schemaReady
@@ -116,7 +118,7 @@ import {cache} from 'react'
 let last
 const dedupe=typeof cache==='function'?cache:fn=>fn
 export const published=dedupe(async()=>{
- try{last=(await sql('select live from folio.site where id=1')).rows[0].live}
+ try{await ensureSchema();last=(await sql('select live from folio.site where id=1')).rows[0].live}
  catch{console.error('Portfolio storage unavailable, using published fallback')}
  return projectData(hydratePortfolioData(last||seed,seed))
 })

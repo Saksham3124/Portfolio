@@ -1,6 +1,6 @@
 import {projectData} from "@/lib/project"
 import {owner,login,logout,save,readAdmin,sql,transaction,requireThat,rate,published,ensureSchema} from '@/server/store'
-import {sendSubmissionNotifications,sendManualResumeShare,sendTestNotification} from '@/server/mailer'
+import {sendSubmissionNotifications,sendTestNotification} from '@/server/mailer'
 import {randomUUID} from 'node:crypto'
 import sharp from 'sharp'
 import {PDFDocument} from 'pdf-lib'
@@ -144,34 +144,17 @@ async function testEmail({to}){
   throw Object.assign(Error(String(err?.message||'Test email failed.')),{status:502})
  }
 }
-async function shareResume({id,fileId,note,sendEmail}){
+async function shareResume({id,fileId}){
  await ensureSchema()
  requireThat(/^[a-f0-9-]{36}$/.test(String(fileId)),'Select a résumé version.')
- const [site,msgRes,fileRes]=await Promise.all([
-  published(),
-  sql('select * from folio.inbox where id=$1 and not deleted',[id]),
-  sql("select id,name,mime,bytes from folio.file where id=$1 and not deleted and mime='application/pdf'",[fileId])
+ const [msgRes,fileRes]=await Promise.all([
+  sql('select id from folio.inbox where id=$1 and not deleted',[id]),
+  sql("select id from folio.file where id=$1 and not deleted and mime='application/pdf'",[fileId])
  ])
- const row=msgRes.rows[0],file=fileRes.rows[0]
- requireThat(row,'Request not found',404)
- requireThat(file,'Selected résumé not found',404)
- let emailed=false,emailError=''
- if(sendEmail){
-  try{
-   await sendManualResumeShare({row,file,site,note})
-   emailed=true
-  }catch(err){
-   emailError=String(err?.message||'Could not email selected résumé.').slice(0,500)
-   await sql("update folio.inbox set shared_file_id=$1,status=$2,seen=true,requester_email_status='failed',requester_email_error=$3,last_notification_attempt=now() where id=$4",[fileId,'reviewed',emailError,id])
-   throw Object.assign(Error(emailError),{status:502})
-  }
- }
- if(emailed){
-  await sql("update folio.inbox set shared_file_id=$1,status=$2,seen=true,requester_email_status='sent',requester_email_error='',requester_email_sent_at=now(),last_notification_attempt=now() where id=$3",[fileId,'fulfilled',id])
- }else{
-  await sql('update folio.inbox set shared_file_id=$1,status=$2,seen=true where id=$3',[fileId,'fulfilled',id])
- }
- return {ok:true,emailed}
+ requireThat(msgRes.rows[0],'Request not found',404)
+ requireThat(fileRes.rows[0],'Selected résumé not found',404)
+ await sql('update folio.inbox set shared_file_id=$1,status=$2,seen=true where id=$3',[fileId,'fulfilled',id])
+ return {ok:true}
 }
 function sameOrigin(req){
  const origin=req.headers.get('origin')

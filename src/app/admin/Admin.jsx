@@ -208,6 +208,23 @@ function Inbox({kind}){
   const ownerSent=r.owner_email_status==='sent'
   const reqDone=!ackExpected||r.requester_email_status==='sent'
   const alreadyDelivered=ownerSent&&reqDone
+  const selectedFile=resumeFiles.find(f=>f.id===chosenFileId)
+  const ownerName=draft?.personalInfo?.name||'Kumar Saksham'
+  const draftSubject=isResume
+   ?`Tailored Résumé${r.fields?.role?' for '+r.fields.role:''} | ${ownerName}`
+   :`Re: ${r.fields?.subject||'Portfolio Inquiry'}`
+  const draftBody=isResume
+   ?[
+     `Hi ${r.fields?.name||'there'},`,
+     '',
+     `Thank you for reaching out${r.fields?.organization?' from '+r.fields.organization:''}. Please find attached my résumé${r.fields?.role?' tailored for '+r.fields.role:''}${selectedFile?' ('+selectedFile.name+')':''}.`,
+     selectedFile?.active&&typeof window!=='undefined'?`Direct portfolio résumé link: ${window.location.origin}/api/resume`:'',
+     '',
+     'Best regards,',
+     ownerName,
+    ].filter(Boolean).join('\n')
+   :`Hi ${r.fields?.name||'there'},\n\nThank you for reaching out.\n\nBest regards,\n${ownerName}`
+  const gmailDraftHref=`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(r.fields?.email||'')}&su=${encodeURIComponent(draftSubject)}&body=${encodeURIComponent(draftBody)}`
   return <article key={r.id}>
    <div className="tools9">
     <small>{new Date(r.created).toLocaleString()} · {r.seen?'Read':'Unread'}</small>
@@ -216,7 +233,7 @@ function Inbox({kind}){
    {Object.entries(r.fields).map(([key,v])=><p key={key}><b>{key}</b> {v}</p>)}
    <div className="emailStatus9">
     <small>Owner notification: <b>{r.owner_email_status||'pending'}</b>{r.owner_email_sent_at?' · '+new Date(r.owner_email_sent_at).toLocaleString():''}{r.owner_email_error?' · '+r.owner_email_error:''}</small>
-    {isResume&&<small>Requester receipt / share: <b>{r.requester_email_status||'skipped'}</b>{r.requester_email_sent_at?' · '+new Date(r.requester_email_sent_at).toLocaleString():''}{r.requester_email_error?' · '+r.requester_email_error:''}</small>}
+    {isResume&&<small>Requester acknowledgement: <b>{r.requester_email_status||'skipped'}</b>{r.requester_email_sent_at?' · '+new Date(r.requester_email_sent_at).toLocaleString():''}{r.requester_email_error?' · '+r.requester_email_error:''}</small>}
    </div>
    {isResume&&<div className="tools9">
     <select aria-label="Request status" value={reqStatus} onChange={e=>manage('message',r.id,'status',e.target.value)}>
@@ -226,13 +243,14 @@ function Inbox({kind}){
      <option value="">Select résumé version…</option>
      {resumeFiles.map(f=><option key={f.id} value={f.id}>{f.name}{f.active?' (Public)':''}</option>)}
     </select>
-    <button disabled={!chosenFileId} onClick={()=>task(async()=>{await api({action:'manage',kind:'message',id:r.id,key:'shared_file_id',value:chosenFileId});await api({action:'manage',kind:'message',id:r.id,key:'status',value:'fulfilled'});await refresh()},'Marked fulfilled')}>Save version & mark fulfilled</button>
-    <button className="primary" disabled={!chosenFileId||!r.fields?.email} onClick={()=>task(async()=>{await api({action:'share_resume',id:r.id,fileId:chosenFileId,sendEmail:true});await refresh()},'Shared résumé email')}>Email selected résumé</button>
+    {chosenFileId&&<a className="btn9" href={'/api/files?id='+chosenFileId+'&download=1'} download>Download PDF ↓</a>}
+    {r.fields?.email&&<PortfolioLink className="btn9 primary" href={gmailDraftHref} target="_blank" rel="noopener noreferrer">Open Gmail draft ↗</PortfolioLink>}
+    <button disabled={!chosenFileId} onClick={()=>task(async()=>{await api({action:'share_resume',id:r.id,fileId:chosenFileId});await refresh()},'Marked fulfilled')}>Save version & mark fulfilled</button>
    </div>}
    <div className="tools9">
     <button disabled={alreadyDelivered} onClick={()=>task(async()=>{const res=await api({action:'retry_notification',id:r.id});await refresh();return res},alreadyDelivered?'Already delivered':'Notification retry finished')}>{alreadyDelivered?'Notification delivered':'Retry notification'}</button>
     {['seen','archived','deleted'].map(k=><button key={k} onClick={()=>manage('message',r.id,k,!r[k])}>{k==='seen'?r.seen?'Mark unread':'Mark read':k==='archived'?r.archived?'Unarchive':'Archive':'Trash'}</button>)}
-    {r.fields.email&&<PortfolioLink href={'mailto:'+encodeURIComponent(r.fields.email)}>Reply ↗</PortfolioLink>}
+    {r.fields.email&&<PortfolioLink href={gmailDraftHref} target="_blank" rel="noopener noreferrer">Reply in Gmail ↗</PortfolioLink>}
    </div>
   </article>
  })}</section>
