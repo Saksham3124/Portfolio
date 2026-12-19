@@ -39,7 +39,7 @@ export function ResumeDrawer(){
      <strong>{config.documentLabel||'Kumar Saksham · Résumé (PDF)'}</strong>
     </div>
     <div className="resumeActions">
-     <a className="resumeBtn primary pull" href="/api/resume" target="_blank" rel="noopener noreferrer">
+     <a className="resumeBtn primary pull" href="/resume" target="_blank" rel="noopener noreferrer">
       <span className="ink">View résumé</span>
       <ArrowUpRight size={16}/>
      </a>

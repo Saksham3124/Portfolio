@@ -61,6 +61,7 @@ export async function GET(req) {
       "X-Content-Type-Options": "nosniff",
       "Cross-Origin-Resource-Policy": "same-origin",
       "Content-Security-Policy": "default-src 'none'; frame-ancestors 'self'",
+      "Link": '</favicon.svg?ks=2>; rel="icon"; type="image/svg+xml", </favicon.ico?ks=2>; rel="shortcut icon"',
     },
   });
 }

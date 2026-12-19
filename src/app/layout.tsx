@@ -20,11 +20,18 @@ const geistMono = localFont({
 
 export async function generateMetadata():Promise<Metadata>{
  const {seo:s}=await published()
- const icon = !s.favicon || s.favicon === '/favicon.svg'
-   ? { url: '/favicon.svg?ks=1', type: 'image/svg+xml', sizes: 'any' }
-   : s.favicon
+ const icons = !s.favicon || s.favicon === '/favicon.svg' || s.favicon === '/icon.svg'
+   ? {
+       icon: [
+         { url: '/favicon.svg?ks=2', type: 'image/svg+xml', sizes: 'any' },
+         { url: '/favicon.ico?ks=2', sizes: '32x32', type: 'image/x-icon' },
+       ],
+       shortcut: '/favicon.svg?ks=2',
+       apple: '/apple-touch-icon.png?ks=2',
+     }
+   : { icon: s.favicon, apple: '/apple-touch-icon.png?ks=2' }
  const share={title:s.shareTitle||s.title,description:s.shareDescription||s.description,images:[{url:s.image||"/social-preview.png",width:1200,height:630}]}
- return {metadataBase:new URL(process.env.SITE_URL||'http://localhost:3420'),title:s.title,description:s.description,openGraph:{...share,siteName:s.siteName,type:'website'},twitter:{...share,card:'summary'},manifest:"/manifest.webmanifest",alternates:{canonical:"/"},icons:{icon,apple:"/apple-touch-icon.png"}}
+ return {metadataBase:new URL(process.env.SITE_URL||'http://localhost:3420'),title:s.title,description:s.description,openGraph:{...share,siteName:s.siteName,type:'website'},twitter:{...share,card:'summary'},manifest:"/manifest.webmanifest",alternates:{canonical:"/"},icons}
 }
 export default async function RootLayout({
   children,
