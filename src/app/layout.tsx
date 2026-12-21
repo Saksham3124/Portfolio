@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { PortfolioOrigin } from "@/components/PortfolioLink";
+import { PortfolioAnalytics } from "@/components/PortfolioAnalytics";
 import { Providers } from "@/components/Providers";
 import {published} from "@/server/store"
 
@@ -64,6 +65,7 @@ export default async function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased bg-[#030304] text-[#fafafa] min-h-screen`}
       >
         <PortfolioOrigin value={new URL(process.env.SITE_URL || "http://localhost:3420").origin}><Providers initialData={initialData}>{children}</Providers></PortfolioOrigin>
+        {process.env.VERCEL_ENV === "production" && <PortfolioAnalytics />}
         
       </body>
     </html>
