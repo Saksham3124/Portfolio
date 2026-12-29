@@ -130,8 +130,30 @@ html[data-opening],html:has(.sheet[open],.passage){overflow:hidden;scrollbar-gut
 .location{position:absolute;left:0;top:50svh;translate:0 -50%;background:#1c1d20;line-height:1.18;display:flex;align-items:center;justify-content:space-between;border-radius:0 100px 100px 0;padding:1vw 1vw 1vw 3vw;width:17.8vw}
 .location i{width:5vw;height:5vw;display:grid;place-items:center;background:#999d9e;border-radius:50%}
 .location svg{width:56%;height:56%;rotate:18deg}
-[data-opening] .hero :is(.subject,h1,.topnav,.location,.role){animation:land .94s var(--ease) 2.25s backwards}
-@keyframes land{from{transform:translateY(10vh);opacity:.18}}
+.hero.heroWait :is(.subject,h1,.topnav,.location,.role){opacity:0;transform:translate3d(0,12vh,0)}
+.hero.heroWait .subject{clip-path:inset(100% 0 0 0);transform:translate3d(0,14vh,0) scale(1.065)}
+.hero.heroWait h1{clip-path:inset(100% 0 0 0);transform:translate3d(0,5.5vh,0)}
+.hero.heroWait .topnav{transform:translate3d(0,-14px,0)}
+.hero.heroWait .location{transform:translate3d(-24px,0,0);clip-path:inset(0 100% 0 0 round 0 100px 100px 0)}
+.hero.heroWait .role{transform:translate3d(0,22px,0)}
+.hero.heroEnter .subject{animation:heroPortraitReveal 1.3s cubic-bezier(.16,1,.3,1) 0ms both}
+.hero.heroEnter h1{animation:heroNameReveal 1.16s cubic-bezier(.16,1,.3,1) 120ms both}
+.hero.heroEnter .topnav{animation:heroNavReveal .85s cubic-bezier(.16,1,.3,1) 220ms both}
+.hero.heroEnter .location{animation:heroLocationReveal .92s cubic-bezier(.16,1,.3,1) 300ms both}
+.hero.heroEnter .location i{animation:heroGlobeReveal .78s cubic-bezier(.16,1,.3,1) 420ms both}
+.hero.heroEnter .role{animation:heroRoleReveal .9s cubic-bezier(.16,1,.3,1) 360ms both}
+.hero.heroEnter .roleLinks>*{animation:heroRoleLinkReveal .82s cubic-bezier(.16,1,.3,1) both}
+.hero.heroEnter .roleLinks>*:nth-child(1){animation-delay:460ms}
+.hero.heroEnter .roleLinks>*:nth-child(2){animation-delay:515ms}
+.hero.heroEnter .roleLinks>*:nth-child(3){animation-delay:570ms}
+.hero.heroEnter .roleLinks>*:nth-child(4){animation-delay:625ms}
+@keyframes heroPortraitReveal{0%{opacity:0;clip-path:inset(100% 0 0 0);transform:translate3d(0,14vh,0) scale(1.065)}18%{opacity:1}100%{opacity:1;clip-path:inset(0 0 0 0);transform:translate3d(0,0,0) scale(1)}}
+@keyframes heroNameReveal{0%{opacity:0;clip-path:inset(100% 0 0 0);transform:translate3d(0,5.5vh,0)}100%{opacity:1;clip-path:inset(0 0 0 0);transform:translate3d(0,0,0)}}
+@keyframes heroNavReveal{from{opacity:0;transform:translate3d(0,-14px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes heroLocationReveal{from{opacity:0;transform:translate3d(-24px,0,0);clip-path:inset(0 100% 0 0 round 0 100px 100px 0)}to{opacity:1;transform:translate3d(0,0,0);clip-path:inset(0 0 0 0 round 0 100px 100px 0)}}
+@keyframes heroGlobeReveal{from{opacity:0;transform:scale(.84)}to{opacity:1;transform:scale(1)}}
+@keyframes heroRoleReveal{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes heroRoleLinkReveal{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 @keyframes settle{from{opacity:0;transform:translateY(28px)}}
 .studio .circle,.burger,.dismiss,.stop{border-radius:50%;display:grid;place-items:center;width:var(--diam);height:var(--diam);background:#1c1d20;color:white;position:relative;isolation:isolate;overflow:hidden}
 .studio .burger,.stop{position:fixed;right:2vw;top:2vw;width:var(--menu);height:var(--menu);align-content:center;gap:6px;border:1px solid #ffffff26;z-index:30;animation:grow .4s var(--ease)}
@@ -480,8 +502,8 @@ html:has(.passage) .burger{visibility:hidden}
 .bio .lead{border-bottom:1px solid var(--rule);padding-bottom:8vw}
 .orb{width:var(--diam);aspect-ratio:1;position:absolute;bottom:0;right:4%;transform:translateY(50%);background:var(--accent);color:white;border-radius:50%;display:grid;place-items:center}
 .orb svg{width:52%;height:52%}
-.photoPair{display:grid;grid-template-columns:36% 53%;justify-content:space-between;margin:11vw 0 8vw}
-.photoPair svg{transform:rotate(270deg);margin-bottom:2em}
+.photoPair{display:grid;grid-template-columns:44% 50%;justify-content:space-between;align-items:start;margin:9vw 0 7vw}
+.photoPair>div:first-child>svg{transform:rotate(270deg);margin-bottom:2em}
 .photo{overflow:hidden;aspect-ratio:4/5}
 .photo div{height:120%;background:center/cover url(/about-photo.svg)}
 @supports(animation-timeline:view()){
@@ -1291,5 +1313,274 @@ html[data-opening] .studio :is(.controls,.stop),.studio:has(dialog[open],.passag
 @media (prefers-reduced-motion: reduce) {
   .studio .resumeView {
     animation: none;
+  }
+}
+.studio .idStage {
+  position: relative;
+  width: 100%;
+  min-height: 590px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: visible;
+  perspective: 1100px;
+  touch-action: pan-y;
+}
+.studio .idAnchorPin {
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  width: 48px;
+  height: 8px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #1c1d20;
+  box-shadow: 0 2px 6px rgba(28, 29, 32, 0.24);
+  z-index: 6;
+}
+.studio .idRig {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 5;
+}
+.studio .idCard {
+  position: relative;
+  width: 294px;
+  border-radius: 19px;
+  background: linear-gradient(165deg, #ffffff 0%, #f3f3f2 62%, #eaeae8 100%);
+  color: #1c1d20;
+  border: 1px solid rgba(28, 29, 32, 0.16);
+  transform-origin: 50% 21px;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: grab;
+  overflow: hidden;
+  z-index: 4;
+}
+.studio .idCard:active {
+  cursor: grabbing;
+}
+.studio .idCard:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+.studio .idSlot {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 11px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.45);
+  z-index: 5;
+}
+.studio .idSheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  mix-blend-mode: overlay;
+}
+.studio .idGrain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.035;
+  pointer-events: none;
+  background-image: radial-gradient(#1c1d20 0.6px, transparent 0.6px);
+  background-size: 3px 3px;
+  z-index: 1;
+}
+.studio .idBand {
+  background: #1c1d20;
+  color: #ffffff;
+  padding: 33px 20px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 2;
+}
+.studio .idBrandMark {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+}
+.studio .idBrandMark i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: inline-block;
+}
+.studio .idTag {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.66);
+}
+.studio .idBody {
+  padding: 21px 22px 17px;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+.studio .idAvatarFrame {
+  width: 158px;
+  height: 172px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #e4e4e2;
+  border: 1px solid rgba(28, 29, 32, 0.12);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.studio .idAvatarFrame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  display: block;
+}
+.studio .idIdentity {
+  display: grid;
+  gap: 5px;
+}
+.studio .idIdentity h3 {
+  margin: 0;
+  font-size: 22.5px;
+  font-weight: 520;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: #1c1d20;
+}
+.studio .idIdentity p {
+  margin: 0;
+}
+.studio .idIdentity .idRole {
+  font-size: 14px;
+  font-weight: 480;
+  letter-spacing: -0.01em;
+  color: #46484e;
+}
+.studio .idIdentity .idCohort {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b6e75;
+  margin-top: 2px;
+}
+.studio .idFoot {
+  padding: 12px 24px 19px;
+  border-top: 1px dashed rgba(28, 29, 32, 0.16);
+  display: flex;
+  justify-content: center;
+  color: #2b2d32;
+  position: relative;
+  z-index: 2;
+}
+.studio .idBarcode {
+  width: 100%;
+  height: 26px;
+  opacity: 0.82;
+}
+.studio .idHint {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7c7e85;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+.studio .idHint.muted {
+  opacity: 0;
+}
+@media (max-width: 900px) {
+  .studio .idStage {
+    min-height: 516px;
+    margin-top: 8px;
+  }
+  .studio .idCard {
+    width: 260px;
+    border-radius: 17px;
+    transform-origin: 50% 18px;
+  }
+  .studio .idSlot {
+    top: 12px;
+    width: 36px;
+    height: 10px;
+  }
+  .studio .idBand {
+    padding: 30px 18px 13px;
+  }
+  .studio .idBrandMark {
+    font-size: 14px;
+  }
+  .studio .idTag {
+    font-size: 10.5px;
+  }
+  .studio .idBody {
+    padding: 18px 18px 15px;
+    gap: 14px;
+  }
+  .studio .idAvatarFrame {
+    width: 138px;
+    height: 150px;
+    border-radius: 11px;
+  }
+  .studio .idIdentity h3 {
+    font-size: 20px;
+  }
+  .studio .idIdentity .idRole {
+    font-size: 12.5px;
+  }
+  .studio .idIdentity .idCohort {
+    font-size: 11px;
+  }
+  .studio .idFoot {
+    padding: 10px 20px 16px;
+  }
+  .studio .idBarcode {
+    height: 23px;
+  }
+}
+@media (max-width: 640px) {
+  .studio .idStage {
+    min-height: 494px;
+  }
+  .studio .idCard {
+    width: 244px;
+  }
+  .studio .idAvatarFrame {
+    width: 130px;
+    height: 142px;
+  }
+  .studio .idIdentity h3 {
+    font-size: 19px;
+  }
+  .studio .idIdentity .idRole {
+    font-size: 12px;
+  }
+  .studio .idIdentity .idCohort {
+    font-size: 10.5px;
   }
 }

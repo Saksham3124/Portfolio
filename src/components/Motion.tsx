@@ -1,10 +1,12 @@
 import {useSite} from "./Site";
-import React,{useContext,useEffect,useRef} from "react";
+import React,{useContext,useEffect,useLayoutEffect,useRef,useState} from "react";
 import {ArrowDownRight} from "lucide-react";
 import {Globe} from "./Kinetics";
 import {Still} from "./Studio";
 import {Photo} from "./Personal";
 import {Project} from "@/data/portfolioData";
+
+let heroEntrancePlayed=false;
 
 export function Opening(){const hello=useSite().hero.words,step=980/Math.max(1,hello.length-2);
  return <div aria-hidden className="curtain">{hello.map((word,i)=><span key={i} lang={["en","hi","fr","es","it","ja","de","ko","en"][i]} style={{animationDelay:(i?850+step*(i-1):0)+"ms",animationDuration:(i===0?850:i===hello.length-1?630:step)+"ms"}}>{word}</span>)}</div>
@@ -13,6 +15,29 @@ export function Hero({name,children,time,social}:{social:React.ReactNode,time:Re
  const {hero:h,motion:m,personalInfo}=useSite();
  const track=useRef<HTMLDivElement>(null),hero=useRef<HTMLElement>(null);
  const off=useContext(Still);
+ const [phase,setPhase]=useState<"idle"|"wait"|"enter"|"done">(()=>(heroEntrancePlayed?"done":"idle"));
+ useLayoutEffect(()=>{
+  if(off||heroEntrancePlayed){heroEntrancePlayed=true;setPhase("done");return}
+  let doneTimer=0,curtainTimer=0,started=false;
+  const trigger=()=>{
+   if(started)return;
+   started=true;
+   setPhase("enter");
+   doneTimer=window.setTimeout(()=>{heroEntrancePlayed=true;setPhase("done")},1500);
+  };
+  const root=document.documentElement;
+  if(root.hasAttribute("data-opening")){
+   setPhase("wait");
+   const onAnim=(e:AnimationEvent)=>{if(e.animationName==="curtain")trigger()};
+   const mo=new MutationObserver(()=>{if(!root.hasAttribute("data-opening"))trigger()});
+   mo.observe(root,{attributes:true,attributeFilter:["data-opening"]});
+   window.addEventListener("animationstart",onAnim);
+   curtainTimer=window.setTimeout(trigger,2320);
+   return ()=>{clearTimeout(doneTimer);clearTimeout(curtainTimer);mo.disconnect();window.removeEventListener("animationstart",onAnim)};
+  }
+  trigger();
+  return ()=>{clearTimeout(doneTimer);clearTimeout(curtainTimer)};
+ },[off]);
  useEffect(()=>{
  if(off)return;
  const row=track.current!,box=hero.current!;
@@ -50,7 +75,7 @@ export function Hero({name,children,time,social}:{social:React.ReactNode,time:Re
  io.observe(box);document.addEventListener("visibilitychange",update);
  return ()=>{io.disconnect();observer.disconnect();window.removeEventListener("scroll",scroll);document.removeEventListener("visibilitychange",update);cancelAnimationFrame(id)}
  },[off,m]);
- return <section className="hero" id="home" data-anchor="home" tabIndex={-1} ref={hero}>
+ return <section className={"hero"+(phase==="wait"?" heroWait":phase==="enter"?" heroEnter":"")} id="home" data-anchor="home" tabIndex={-1} ref={hero}>
  <div className="heroPlane">
  <img className="subject hoodie" width={1086} height={1448} alt={h.portrait.alt||name} src={h.portrait.src} srcSet={h.portrait.src==="/images/personal/hoodie1086.webp"?"/images/personal/hoodie600.webp 600w, /images/personal/hoodie1086.webp 1086w":undefined} sizes="(max-width:600px) 95vw, 72vh" fetchPriority="high"/>
  {h.showLocation&&<button className="location" aria-label={h.locationLabel+" "+personalInfo.contact.location+", show local time"}><span><b>{h.locationLabel}<br/>{personalInfo.contact.location}</b><b>Local time<br/>{time}</b></span>{h.showGlobe&&<i><Globe/></i>}</button>}

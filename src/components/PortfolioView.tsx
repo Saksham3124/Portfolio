@@ -2,6 +2,7 @@
 import {useSite} from "./Site";
 
 import React,{useEffect,useState} from "react";
+import dynamic from "next/dynamic";
 
 import {ArrowUpRight,ArrowDownLeft,Check,Copy,Plus} from "lucide-react";
 import {usePortfolio} from "@/context/PortfolioContext";
@@ -18,6 +19,7 @@ import "./signature.css";
 
 
 import {Submit,ResumeDrawer,Metrics,Assets,Blocks} from "./Extras";
+const IdCard=dynamic(()=>import("./IdCard"),{ssr:false,loading:()=><div className="idStage idPlaceholder" aria-hidden/>});
 function Tags({items}:{items:string[]}){
  return <div className="tags">{items.map((item,i)=>{const {name:t,icon}=typeof item==="string"?{name:item,icon:""}:item as {name:string,icon:string};return <span key={i} style={{"--brand":/excel|django|supabase/i.test(t)?"#178450":/power bi|javascript/i.test(t)?"#dcad07":/aws|git|matlab/i.test(t)?"#dc632f":/react|tableau/i.test(t)?"#198bb4":/sql|typescript|python/i.test(t)?"#3279cb":"var(--accent)","--edge":/python/i.test(t)?"#ffcc41":/matlab/i.test(t)?"#5794ff":"var(--brand)"} as React.CSSProperties}>{icon&&<img width={14} src={icon} alt=""/>}{t}</span>})}</div>
 }
@@ -53,7 +55,7 @@ function Clock(){useGallery();return null}
 function Biography({paragraphs}:{paragraphs:string[]}){
  const {bio,sectionNames:n}=useSite();return <section className="bio bound" data-anchor="about" tabIndex={-1}>
  <div className="lead"><h1>{bio.headline}</h1><div className="orb"><Globe/></div></div>
- <div className="photoPair"><div><ArrowDownLeft/>{paragraphs.map(p=><p key={p}>{p}</p>)}</div><div className="photo navy"><Photo name="navy"/></div></div>
+ <div className="photoPair"><div><ArrowDownLeft/>{paragraphs.map(p=><p key={p}>{p}</p>)}</div><IdCard/></div>
  <div className="traits"><h2>{n.capabilities}</h2><div>
  {bio.capabilities.map(({title,description:copy},i)=><article key={title}><small>0{i+1}</small><h3>{title}</h3><p>{copy}</p></article>)}</div></div>
  <div className="journey"><h2>{n.journey}</h2><div className="columns"><div className="photo talk"><Photo name="presentation"/></div><div>{bio.journey.map((p,i)=><p key={i}>{p}</p>)}</div></div></div><Blocks/>
