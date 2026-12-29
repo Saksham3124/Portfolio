@@ -25,6 +25,19 @@ export async function ensureSchema(){
    await sql("alter table folio.inbox add column if not exists last_notification_attempt timestamptz")
    await sql("alter table folio.site add column if not exists ack_default_disabled boolean not null default false")
    await sql("update folio.site set live=jsonb_set(live,'{resume,sendAcknowledgement}','false'::jsonb,true),draft=jsonb_set(draft,'{resume,sendAcknowledgement}','false'::jsonb,true),ack_default_disabled=true where id=1 and ack_default_disabled=false")
+   await sql("alter table folio.site add column if not exists edu_above_skills_migrated boolean not null default false")
+   const mig=(await sql("select live,draft,edu_above_skills_migrated from folio.site where id=1")).rows[0]
+   if(mig&&!mig.edu_above_skills_migrated){
+    const reorder=s=>{
+     if(!Array.isArray(s?.sections))return s
+     const si=s.sections.findIndex(x=>x?.key==='skills'),ei=s.sections.findIndex(x=>x?.key==='education')
+     if(si>-1&&ei>-1&&si<ei){
+      const next=s.sections.slice(),[sk]=next.splice(si,1);next.splice(ei,0,sk);return {...s,sections:next}
+     }
+     return s
+    }
+    await sql("update folio.site set live=$1,draft=$2,edu_above_skills_migrated=true where id=1",[reorder(mig.live),reorder(mig.draft)])
+   }
   })().catch(err=>{schemaReady=undefined;throw err})
  }
  return schemaReady

@@ -65,7 +65,7 @@ export function projectData(input,preview=false){
  const d=visible(input)
  if(d.seo.title==="Kumar Saksham | Product · Growth · Strategy · Analytics")d.seo.title=d.personalInfo.name
  if(!d.seo.image)d.seo.image="/social-preview.png"
- if(!input.sections.some(x=>x.key==="skills")){const i=d.sections.findIndex(x=>x.key==="education");d.sections.splice(i<0?d.sections.length:i,0,{key:"skills",hidden:false})}
+ if(!input.sections.some(x=>x.key==="skills")){const i=d.sections.findIndex(x=>x.key==="education");d.sections.splice(i<0?d.sections.length:i+1,0,{key:"skills",hidden:false})}
  d.pages={leadership:true,...d.pages}
  d.sectionNames={leadership:'Leadership & Campus Involvement.',...d.sectionNames}
  if(!Array.isArray(d.leadership))d.leadership=[]

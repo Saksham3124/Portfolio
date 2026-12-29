@@ -12,6 +12,7 @@ test('migration retains portfolio records and hero files',()=>{
  assert.deepEqual(ids(seed.experience),ids(source.experience))
  for(const k of ['telemetry','educationList','skillGroups','certifications','achievements'])assert.equal(seed[k].length,source[k].length)
  assert.equal(projectData(seed).featuredProjects[0].id,'propflow')
+ assert.deepEqual(projectData(seed).sections.map(s=>s.key),['about','metrics','experience','projects','education','skills','contact'])
  for(const pic of [seed.hero.portrait,seed.bio.portrait,seed.bio.presentation,seed.bio.graduation,seed.contact.avatar])assert(existsSync('public'+pic.src))
 })
 test('public projection omits drafts, archived records, hidden data and trash',()=>{
